@@ -655,7 +655,7 @@ function App() {
           <p className="sidebar-note" data-tip={note}>
             {note}
           </p>
-          <GraphicsStatus />
+          <GraphicsStatus game={connection?.game.pid ?? null} />
         </div>
       </footer>
 

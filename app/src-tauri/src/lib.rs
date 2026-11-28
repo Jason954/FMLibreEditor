@@ -13,9 +13,9 @@ use fmlibre_core::{
     Arranged, ArrangedPlan, ArraySource, Buyer, COHESION_RANGE, CaptainRole, CaptainSet, Change, ChangeRow, Check,
     Clause, ClauseSet, ClubDetails, ClubFilter, ClubIndex, ClubMove, ClubSummary, Coded, CohesionSet,
     CompetitionPrizes, CompetitionRules, DIRECTOR_OF_FOOTBALL, Earlier, EditError, Entity, EntityArrays, ExportFormat,
-    ExportHeader, Exported, FeePlan, Field, FmDate, GAME_EXE, GAME_PLUGIN, GameInfo, GraphicsCounts, GraphicsIndex,
-    HOMEGROWN_RULES, Healed, Health, Kind, LOAN_EXPIRES, LOAN_OPTION_FEE, Lifted, Listed, Loan, LoanDeal, Lock,
-    MANAGER, MoveError, MovePlan, MoveTerms, NameChange, NameKind, Nation, NationalIndex, NationalSide,
+    ExportHeader, Exported, FeePlan, Field, FmDate, GAME_EXE, GAME_PLUGIN, GameInfo, GamePictures, GraphicsCounts,
+    GraphicsIndex, HOMEGROWN_RULES, Healed, Health, Kind, LOAN_EXPIRES, LOAN_OPTION_FEE, Lifted, Listed, Loan,
+    LoanDeal, Lock, MANAGER, MoveError, MovePlan, MoveTerms, NameChange, NameKind, Nation, NationalIndex, NationalSide,
     NationalTeamSummary, NationalUnavailable, NewContract, NewStaffContract, Operation, Paid, People, PersonNames,
     Picture, Planned, PlayerDetails, PlayerFilter, PlayerIndex, PlayerOrder, PlayerSummary, PrizeAmount, PrizeChange,
     PrizeError, PrizeMoney, PrizeReadError, PrizeUnavailable, Progress, RECIPES, ROLES, Recipe, RecipeError,
@@ -3160,13 +3160,28 @@ fn now_ms() -> u64 {
 #[derive(Default)]
 struct AppState(Mutex<Option<Connection>>);
 
-/// The pictures of the user's graphics packs, once the packs have been read.
+/// The pictures the app shows: those of the user's graphics packs, once the packs have been read, and the game's own,
+/// once the app has connected to it.
 #[derive(Default)]
-struct Graphics(Arc<Mutex<Option<Arc<GraphicsIndex>>>>);
+struct Graphics {
+    packs: Arc<Mutex<Option<Arc<GraphicsIndex>>>>,
+    game: Mutex<Option<Arc<GamePictures>>>,
+}
 
 impl Graphics {
     fn index(&self) -> Option<Arc<GraphicsIndex>> {
-        self.0.lock().ok()?.clone()
+        self.packs.lock().ok()?.clone()
+    }
+
+    fn game(&self) -> Option<Arc<GamePictures>> {
+        self.game.lock().ok()?.clone()
+    }
+
+    /// The game's own pictures, read anew for every connection, as the game may have been updated in between.
+    fn set_game(&self, pictures: Option<GamePictures>) {
+        if let Ok(mut slot) = self.game.lock() {
+            *slot = pictures.map(Arc::new);
+        }
     }
 }
 
@@ -3178,18 +3193,23 @@ struct GraphicsInfo {
     /// False while the packs are still being read.
     ready: bool,
     counts: GraphicsCounts,
+    /// How many pictures the game itself has, which are shown where the packs have none: none before the app has
+    /// connected to the game, or where its pictures cannot be read.
+    game: Option<GraphicsCounts>,
 }
 
-/// Where the graphics packs are and how many pictures they hold.
+/// Where the graphics packs are and how many pictures they hold, and how many the game has.
 #[tauri::command]
 fn graphics_info(graphics: State<'_, Graphics>) -> GraphicsInfo {
+    let game = graphics.game().map(|game| game.counts());
     match graphics.index() {
         Some(index) => GraphicsInfo {
             root: Some(index.root().display().to_string()).filter(|root| !root.is_empty()),
             ready: true,
             counts: index.counts(),
+            game,
         },
-        None => GraphicsInfo { root: None, ready: false, counts: GraphicsCounts::default() },
+        None => GraphicsInfo { root: None, ready: false, counts: GraphicsCounts::default(), game },
     }
 }
 
@@ -3203,8 +3223,9 @@ fn app_bundle(exe: &Path) -> Option<&Path> {
     inside.then_some(bundle)
 }
 
-/// Serves `fmgfx` requests such as `/club/728`, `/face/7458500` or `/flag/765` from the
-/// graphics packs; anything unknown or missing is a 404.
+/// Serves `fmgfx` requests such as `/club/728`, `/face/7458500` or `/flag/765`: from the graphics packs, or where they
+/// have none, from the game's own pictures; anything unknown or missing is a 404. Until the packs have been read every
+/// picture is a 404, so that one the packs have is never shown from the game instead (the window asks again then).
 fn picture_response(graphics: &Graphics, path: &str) -> tauri::http::Response<Vec<u8>> {
     // The window's own origin differs from fmgfx's, so let it read the answers, not only show them.
     let not_found = || {
@@ -3228,15 +3249,17 @@ fn picture_response(graphics: &Graphics, path: &str) -> tauri::http::Response<Ve
     let Some(index) = graphics.index() else {
         return not_found();
     };
-    let Some(file) = index.file(picture, id) else {
+    let from_pack = index.file(picture, id).and_then(|file| {
+        let bytes = std::fs::read(file).ok()?;
+        let png = file.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("png"));
+        Some((bytes, if png { "image/png" } else { "image/jpeg" }))
+    });
+    let found = from_pack.or_else(|| Some((graphics.game()?.png(picture, id)?.to_vec(), "image/png")));
+    let Some((bytes, content_type)) = found else {
         return not_found();
     };
-    let Ok(bytes) = std::fs::read(file) else {
-        return not_found();
-    };
-    let png = file.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("png"));
     tauri::http::Response::builder()
-        .header("Content-Type", if png { "image/png" } else { "image/jpeg" })
+        .header("Content-Type", content_type)
         .header("Cache-Control", "max-age=3600")
         .header("Access-Control-Allow-Origin", "*")
         .body(bytes)
@@ -3422,19 +3445,25 @@ async fn connect(
     state: State<'_, AppState>,
     file: State<'_, FrozenFile>,
     folders: State<'_, DataFolders>,
+    graphics: State<'_, Graphics>,
 ) -> Result<ConnectionInfo, Failure> {
     let started = Instant::now();
     let path = file.0.clone();
     let folders = DataFolders::clone(&folders);
-    let (connection, refrozen) = tauri::async_runtime::spawn_blocking(move || -> Result<_, Failure> {
+    let (connection, refrozen, pictures) = tauri::async_runtime::spawn_blocking(move || -> Result<_, Failure> {
         let pid = find_game(None)?;
         let process = Process::open_read_write(pid).or_else(|_| Process::open_read(pid))?;
         let session = Session::connect(process, ArraySource::ProfileFirst)?;
+        // The game's own logos, faces and flags, for where the graphics packs have none: only their catalog is read
+        // now, which takes a few hundredths of a second.
+        let pictures =
+            GamePictures::folder_of(&session.game.exe_path).and_then(|folder| GamePictures::open(&folder).ok());
         let mut connection = Connection::load(session, &folders, None)?;
         let refrozen = connection.restore_frozen(path.as_deref());
-        Ok((connection, refrozen))
+        Ok((connection, refrozen, pictures))
     })
     .await??;
+    graphics.set_game(pictures);
 
     let mut info = connection.info(started.elapsed().as_millis());
     info.refrozen = (!refrozen.is_empty()).then_some(refrozen);
@@ -6213,7 +6242,7 @@ pub fn run() {
                     }
                 }
             });
-            let graphics = app.state::<Graphics>().0.clone();
+            let graphics = app.state::<Graphics>().packs.clone();
             std::thread::spawn(move || {
                 let index = root.map_or_else(GraphicsIndex::default, |root| GraphicsIndex::scan(&root));
                 if let Ok(mut slot) = graphics.lock() {
@@ -6222,9 +6251,13 @@ pub fn run() {
             });
             Ok(())
         })
-        .register_uri_scheme_protocol("fmgfx", |ctx, request| {
-            let graphics = ctx.app_handle().state::<Graphics>();
-            picture_response(&graphics, request.uri().path())
+        .register_asynchronous_uri_scheme_protocol("fmgfx", |ctx, request, responder| {
+            // A picture from the game is decoded when it is asked for: off the window's thread.
+            let app = ctx.app_handle().clone();
+            let path = request.uri().path().to_owned();
+            tauri::async_runtime::spawn_blocking(move || {
+                responder.respond(picture_response(&app.state::<Graphics>(), &path));
+            });
         })
         .invoke_handler(tauri::generate_handler![
             detect_game,

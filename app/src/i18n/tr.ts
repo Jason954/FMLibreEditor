@@ -1570,6 +1570,9 @@ export const tr: Strings = {
       `Grafikler: ${format(clubLogos)} kulüp logosu · ${format(flags)} bayrak · ${format(faces)} yüz`,
     none: "Grafik paketi bulunamadı",
     noneHint: "Logo ve yüz paketleri FM27'nin graphics klasörüne kurulur.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Oyundan: ${format(clubLogos)} kulüp logosu · ${format(flags)} bayrak · ${format(faces)} yüz`,
+    gameHint: "Pakette olmayan resmin yerine oyunun kendi resmi gösterilir. Oyunda yalnızca lisanslı liglerin resimleri var.",
   },
 
   compatibility: {

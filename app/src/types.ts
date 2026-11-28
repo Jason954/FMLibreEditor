@@ -1630,6 +1630,11 @@ export interface GraphicsInfo {
   /** False while the packs are still being read. */
   ready: boolean;
   counts: GraphicsCounts;
+  /**
+   * How many pictures the game itself has, which are shown where the packs have none: null before the app has
+   * connected to the game, or where its pictures cannot be read.
+   */
+  game: GraphicsCounts | null;
 }
 
 /** When the team has the ball, or when it has not. */

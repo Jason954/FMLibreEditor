@@ -1638,6 +1638,10 @@ export const it: Strings = {
       `${format(flags)} ${flags === 1 ? "bandiera" : "bandiere"} · ${format(faces)} ${faces === 1 ? "volto" : "volti"}`,
     none: "Nessun pacchetto grafico trovato",
     noneHint: "I pacchetti di loghi e volti vanno nella cartella graphics di FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Dal gioco: ${format(clubLogos)} ${clubLogos === 1 ? "logo" : "loghi"} di società · ` +
+      `${format(flags)} ${flags === 1 ? "bandiera" : "bandiere"} · ${format(faces)} ${faces === 1 ? "volto" : "volti"}`,
+    gameHint: "Dove un pacchetto non ha l'immagine, si vede quella del gioco. Il gioco le ha solo per i campionati su licenza.",
   },
 
   compatibility: {

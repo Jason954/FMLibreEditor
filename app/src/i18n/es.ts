@@ -1596,6 +1596,10 @@ export const es: Strings = {
       `${format(flags)} ${flags === 1 ? "bandera" : "banderas"} · ${format(faces)} ${faces === 1 ? "cara" : "caras"}`,
     none: "No se han encontrado paquetes gráficos",
     noneHint: "Los paquetes de escudos y caras van en la carpeta de gráficos de FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Del juego: ${format(clubLogos)} ${clubLogos === 1 ? "escudo" : "escudos"} · ` +
+      `${format(flags)} ${flags === 1 ? "bandera" : "banderas"} · ${format(faces)} ${faces === 1 ? "cara" : "caras"}`,
+    gameHint: "Donde un paquete no tiene la imagen, se muestra la del propio juego. El juego solo las tiene de sus ligas con licencia.",
   },
 
   compatibility: {

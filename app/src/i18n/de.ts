@@ -1668,6 +1668,10 @@ export const de: Strings = {
       `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
     none: "Keine Grafikpakete gefunden",
     noneHint: "Logo- und Gesichterpakete gehören in den Ordner graphics von FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Aus dem Spiel: ${format(clubLogos)} ${clubLogos === 1 ? "Vereinslogo" : "Vereinslogos"} · ` +
+      `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
+    gameHint: "Wo ein Paket kein Bild hat, wird das des Spiels gezeigt. Das Spiel hat sie nur für seine lizenzierten Ligen.",
   },
 
   compatibility: {

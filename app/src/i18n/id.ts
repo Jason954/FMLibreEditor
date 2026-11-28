@@ -1534,6 +1534,9 @@ export const id: Strings = {
       `Grafis: ${format(clubLogos)} logo klub · ${format(flags)} bendera · ${format(faces)} wajah`,
     none: "Tidak ada paket grafis",
     noneHint: "Paket logo dan wajah diletakkan di folder graphics FM27.",
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `Dari game: ${format(clubLogos)} logo klub · ${format(flags)} bendera · ${format(faces)} wajah`,
+    gameHint: "Jika paket tidak punya gambarnya, gambar dari game sendiri yang ditampilkan. Game hanya punya gambar liga berlisensinya.",
   },
 
   compatibility: {
