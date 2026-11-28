@@ -3,6 +3,7 @@
 
 #![cfg(any(windows, target_os = "macos"))]
 
+mod addressables;
 mod arranged;
 #[cfg(target_os = "macos")]
 pub mod bridge_setup;
@@ -20,6 +21,7 @@ mod export;
 mod familiarity;
 mod filter;
 mod game;
+mod game_pictures;
 mod graphics;
 mod health;
 mod heap;
@@ -58,6 +60,7 @@ mod text;
 mod timeline;
 mod transfer;
 mod tree;
+mod unity;
 mod youth_intake;
 
 pub use arranged::{Arranged, ArrangedPlan, LoanDeal, season_loan_end};
@@ -87,6 +90,7 @@ pub use filter::{
     sort_players, sort_staff,
 };
 pub use game::{GAME_EXE, GAME_PLUGIN, GameInfo, Storefront};
+pub use game_pictures::GamePictures;
 pub use graphics::{GraphicsCounts, GraphicsIndex, Picture};
 pub use health::{Check, CheckResult, DateEvidence, DateFit, Health, Lock, STRUCTURE};
 pub use index::{Listed, SearchIndex};

@@ -1580,6 +1580,9 @@ export const ko: Strings = {
       `그래픽: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
     none: "그래픽 팩을 찾지 못했습니다",
     noneHint: "로고와 얼굴 사진 팩은 FM27 graphics 폴더에 넣습니다.",
+    game: ({ clubLogos, flags, faces }) =>
+      `게임 내장: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
+    gameHint: "팩에 이미지가 없으면 게임 자체의 이미지를 보여 줍니다. 게임에는 라이선스가 있는 리그의 이미지만 있습니다.",
   },
 
   compatibility: {

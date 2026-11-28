@@ -4711,8 +4711,13 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return { ...info, refrozen: again } as T;
     }
     case "graphics_info":
-      // A plain browser has no graphics packs: every picture falls back.
-      return { root: null, ready: true, counts: { clubLogos: 0, faces: 0, flags: 0, competitionLogos: 0 } } as T;
+      // A plain browser has no graphics packs, nor the game's pictures: every picture falls back.
+      return {
+        root: null,
+        ready: true,
+        counts: { clubLogos: 0, faces: 0, flags: 0, competitionLogos: 0 },
+        game: null,
+      } as T;
     case "allow_editing": {
       if (!mockConnection) {
         throw failure("app.notConnected", "Not connected to the game");

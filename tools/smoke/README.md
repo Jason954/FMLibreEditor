@@ -111,4 +111,5 @@ CDP:
   screen with `VIS` and `SHOWN`;
 - `Runtime.evaluate` cannot hand a DOM node back by value;
 - mouse coordinates are CSS pixels, right at any display scaling;
-- missing logos and faces show up as failed requests to `fmgfx.localhost`, which is expected without a graphics pack.
+- missing logos and faces show up as failed requests to `fmgfx.localhost`, which is expected where neither a graphics
+  pack nor the game has the picture.

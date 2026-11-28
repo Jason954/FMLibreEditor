@@ -124,6 +124,11 @@ before trusting them.
   - club logos, flags and faces, in the lists and the profiles;
   - read from the packs' `config.xml` mappings in the FM27 graphics folder;
   - initials stand in where a pack has no picture.
+- [x] The game's own pictures where the packs have none (see `docs/recon/fm27-game-pictures.md`):
+  - club logos, photos of players, flags and competition logos, which FM27 ships for the leagues it has licences
+    for (900 logos and 16,049 photos in 27.1.1), found by the UIDs the editor already reads;
+  - read from the game's asset bundles when shown and kept in memory only: nothing is copied out of the game;
+  - set aside: kits, the look-alike faces of the other players and the badges of clubs without a licence.
 - [x] Player comparisons and saved filters:
   - up to four players side by side, with the best value of each row marked;
   - player filters and sort saved under a name.

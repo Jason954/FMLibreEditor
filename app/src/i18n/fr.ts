@@ -1692,6 +1692,10 @@ export const fr: Strings = {
       `${counted(flags, "drapeau", "drapeaux")} · ${counted(faces, "visage", "visages")}`,
     none: "Aucun pack graphique trouvé",
     noneHint: "Les packs de logos et de visages vont dans le dossier graphics de FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Du jeu\u00a0: ${counted(clubLogos, "logo de club", "logos de club")} · ` +
+      `${counted(flags, "drapeau", "drapeaux")} · ${counted(faces, "visage", "visages")}`,
+    gameHint: "Là où un pack n'a pas l'image, celle du jeu est affichée. Le jeu n'en a que pour ses championnats sous licence.",
   },
 
   compatibility: {

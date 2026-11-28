@@ -1759,6 +1759,12 @@ export const en = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "No graphics packs found",
     noneHint: "Logo and face packs go in the FM27 graphics folder.",
+    /** The game's own pictures, which are shown where the packs have none: "From the game: 900 club logos · …". */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `From the game: ${format(clubLogos)} club ${clubLogos === 1 ? "logo" : "logos"} · ` +
+      `${format(flags)} ${flags === 1 ? "flag" : "flags"} · ${format(faces)} ${faces === 1 ? "face" : "faces"}`,
+    /** The hover text of that line. */
+    gameHint: "Where a pack has no picture, the game's own is shown. The game has them for its licensed leagues only.",
   },
 
   /**

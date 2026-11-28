@@ -1693,6 +1693,11 @@ export const zhCN: Strings = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "未找到图像包",
     noneHint: "队徽和头像包应放入 FM27 的 graphics 文件夹。",
+    /** The game's own pictures, which are shown where the packs have none. */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `游戏自带：${format(clubLogos)} 个队徽 · ${format(flags)} 面旗帜 · ${format(faces)} 张头像`,
+    /** The hover text of that line. */
+    gameHint: "图像包中没有的图片，会显示游戏自带的图片。游戏只带有其授权联赛的图片。",
   },
 
   /**

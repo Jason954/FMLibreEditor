@@ -1552,6 +1552,9 @@ export const ja: Strings = {
       `グラフィック：クラブロゴ ${format(clubLogos)} · 国旗 ${format(flags)} · 顔写真 ${format(faces)}`,
     none: "グラフィックパックが見つかりません",
     noneHint: "ロゴや顔写真のパックは FM27 の graphics フォルダに入れます。",
+    game: ({ clubLogos, flags, faces }) =>
+      `ゲーム内蔵：クラブロゴ ${format(clubLogos)} · 国旗 ${format(flags)} · 顔写真 ${format(faces)}`,
+    gameHint: "パックに画像がない場合は、ゲーム自体の画像を表示します。ゲームにはライセンスのあるリーグの画像しかありません。",
   },
 
   compatibility: {

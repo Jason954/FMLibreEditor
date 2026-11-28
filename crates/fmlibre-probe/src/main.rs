@@ -14,12 +14,12 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use fmlibre_core::{
     ATTRIBUTE_GROUPS, ArrayCandidate, ArrayRvas, ArraySource, AttributeBound, BuildProfile, Buyer, CaptainRole,
     ClubIndex, Entity, ExportFormat, ExportHeader, Exported, Field, FmDate, Found, GAME_EXE, GAME_PLUGIN, GameInfo,
-    GraphicsIndex, Kind, Loan, LoanDeal, MANAGER, Manager, MoveTerms, NameKind, PERSONALITY, POSITIONS, PersonNames,
-    Picture, PlayerFilter, PlayerIndex, PlayerOrder, PlayerSort, PrizeAmount, PrizeMoney, PrizeStage, ProfileNotes,
-    Purpose, STAFF_ATTRIBUTE_GROUPS, SUPPORTER_MIX, SUPPORTER_TRAITS, Scale, ScanOptions, ScoutOrder, ScoutRequest,
-    Season, Session, SessionError, SponsorshipReadError, SquadRule, StaffIndex, Target, Tie, TieTarget, date_line,
-    diagnostics_report, find_game, job_name, layout_line, manager_line, nations, profile_text, retirement_line,
-    saves_loaded_line, scan_object_arrays, sort_players,
+    GamePictures, GraphicsIndex, Kind, Loan, LoanDeal, MANAGER, Manager, MoveTerms, NameKind, PERSONALITY, POSITIONS,
+    PersonNames, Picture, PlayerFilter, PlayerIndex, PlayerOrder, PlayerSort, PrizeAmount, PrizeMoney, PrizeStage,
+    ProfileNotes, Purpose, STAFF_ATTRIBUTE_GROUPS, SUPPORTER_MIX, SUPPORTER_TRAITS, Scale, ScanOptions, ScoutOrder,
+    ScoutRequest, Season, Session, SessionError, SponsorshipReadError, SquadRule, StaffIndex, Target, Tie, TieTarget,
+    date_line, diagnostics_report, find_game, job_name, layout_line, manager_line, nations, profile_text,
+    retirement_line, saves_loaded_line, scan_object_arrays, sort_players,
 };
 #[cfg(target_os = "macos")]
 use fmlibre_mem::MachImage;
@@ -795,6 +795,19 @@ enum Command {
         /// Club UIDs to look up.
         clubs: Vec<u32>,
     },
+    /// Read the game's own pictures (club logos, faces, flags, competition logos) from its install folder and
+    /// check that they decode, as the app does where the graphics packs have none. Needs no running game, and
+    /// writes nothing.
+    GamePictures {
+        /// The game's AddrData folder, or its executable; by default FM27 in Steam's own library folder.
+        #[arg(long)]
+        folder: Option<PathBuf>,
+        /// Make every picture rather than the first few of each kind.
+        #[arg(long)]
+        all: bool,
+        /// Pictures to make, as KIND:UID with KIND club, face, flag or competition, e.g. club:728.
+        pictures: Vec<String>,
+    },
     /// macOS: show whether Football Manager loads the FMLibreEditor bridge when Steam starts it,
     /// or set it up or take it out (Steam must not be running). Needs no game.
     #[cfg(target_os = "macos")]
@@ -1330,6 +1343,9 @@ fn run(cli: Cli) -> Result<()> {
     if let Some(Command::Graphics { root, clubs }) = cli.command {
         return graphics(root, &clubs);
     }
+    if let Some(Command::GamePictures { folder, all, pictures }) = cli.command {
+        return game_pictures(folder, all, &pictures);
+    }
     #[cfg(target_os = "macos")]
     if let Some(Command::Bridge { action }) = cli.command {
         return bridge(action);
@@ -1629,7 +1645,7 @@ fn run(cli: Cli) -> Result<()> {
             let session = connect(process, ArraySource::ProfileFirst)?;
             captain(&session, club, team, role, uid, restore.then_some(hold))
         }
-        Command::Graphics { .. } => unreachable!("handled before attaching"),
+        Command::Graphics { .. } | Command::GamePictures { .. } => unreachable!("handled before attaching"),
         #[cfg(target_os = "macos")]
         Command::Bridge { .. } => unreachable!("handled before attaching"),
         Command::Scan { min, max, top } => {
@@ -4952,6 +4968,97 @@ fn graphics(root: Option<PathBuf>, clubs: &[u32]) -> Result<()> {
         match index.file(Picture::ClubLogo, uid) {
             Some(file) => println!("  club {uid}: {}", file.display()),
             None => println!("  club {uid}: no logo"),
+        }
+    }
+    Ok(())
+}
+
+/// FM27's executable in Steam's own library folder.
+fn default_game_exe() -> Result<PathBuf> {
+    #[cfg(windows)]
+    let exe = PathBuf::from(r"C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27\fm.exe");
+    #[cfg(target_os = "macos")]
+    let exe = PathBuf::from(std::env::var_os("HOME").context("HOME is not set; pass --folder")?)
+        .join("Library/Application Support/Steam/steamapps/common/Football Manager 27/fm.app/Contents/MacOS/Football Manager 27");
+    Ok(exe)
+}
+
+/// The width and height a PNG file gives in its header.
+fn png_size(png: &[u8]) -> Option<(u32, u32)> {
+    let number = |at: usize| Some(u32::from_be_bytes(png.get(at..at + 4)?.try_into().ok()?));
+    Some((number(16)?, number(20)?))
+}
+
+fn game_pictures(folder: Option<PathBuf>, all: bool, wanted: &[String]) -> Result<()> {
+    let folder = match folder {
+        Some(folder) if folder.is_dir() => folder,
+        Some(exe) => GamePictures::folder_of(&exe).context("not a folder, nor a game executable")?,
+        None => GamePictures::folder_of(&default_game_exe()?).context("no game executable")?,
+    };
+    let started = Instant::now();
+    let pictures = GamePictures::open(&folder).with_context(|| format!("could not read {}", folder.display()))?;
+    let c = pictures.counts();
+    println!("Read the catalog of {} in {} ms.", folder.display(), started.elapsed().as_millis());
+    println!(
+        "  club logos {}, faces {}, flags {}, competition logos {}",
+        c.club_logos, c.faces, c.flags, c.competition_logos
+    );
+
+    let kinds = [
+        ("club", Picture::ClubLogo),
+        ("face", Picture::Face),
+        ("flag", Picture::Flag),
+        ("competition", Picture::CompetitionLogo),
+    ];
+    for item in wanted {
+        let (kind, uid) = item.split_once(':').with_context(|| format!("{item}: not KIND:UID"))?;
+        let picture = kinds.iter().find(|(name, _)| *name == kind).with_context(|| format!("{kind}: no such kind"))?.1;
+        let uid: u32 = uid.parse().with_context(|| format!("{uid}: not a UID"))?;
+        let started = Instant::now();
+        match pictures.make(picture, uid) {
+            Ok(Some(png)) => {
+                let (width, height) = png_size(&png).unwrap_or_default();
+                let ms = started.elapsed().as_secs_f64() * 1000.0;
+                println!("  {item}: {width}x{height}, {} KB, {ms:.1} ms", png.len().div_ceil(1024));
+            }
+            Ok(None) => println!("  {item}: the game has none"),
+            Err(err) => println!("  {item}: could not be made: {err}"),
+        }
+    }
+
+    for (name, picture) in kinds {
+        let mut ids = pictures.ids(picture);
+        ids.sort_unstable();
+        if !all {
+            ids.truncate(25);
+        }
+        let started = Instant::now();
+        let (mut made, mut bytes, mut sizes) = (0, 0, BTreeMap::new());
+        let mut failures = Vec::new();
+        for &uid in &ids {
+            match pictures.make(picture, uid) {
+                Ok(Some(png)) => {
+                    made += 1;
+                    bytes += png.len();
+                    *sizes.entry(png_size(&png).unwrap_or_default()).or_insert(0) += 1;
+                }
+                Ok(None) => failures.push(format!("{name}:{uid}: listed but not found")),
+                Err(err) => failures.push(format!("{name}:{uid}: {err}")),
+            }
+        }
+        let sizes: Vec<String> = sizes.iter().map(|((w, h), n)| format!("{w}x{h} x{n}")).collect();
+        println!(
+            "  {name}: {made} of {} made in {:.1} s, {} KB on average; {}",
+            ids.len(),
+            started.elapsed().as_secs_f64(),
+            bytes.checked_div(made).unwrap_or(0).div_ceil(1024),
+            sizes.join(", ")
+        );
+        for failure in failures.iter().take(10) {
+            println!("    {failure}");
+        }
+        if failures.len() > 10 {
+            println!("    … and {} more", failures.len() - 10);
         }
     }
     Ok(())

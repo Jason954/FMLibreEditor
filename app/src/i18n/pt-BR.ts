@@ -1742,6 +1742,12 @@ export const ptBR: Strings = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "Nenhum pacote gráfico encontrado",
     noneHint: "Pacotes de escudos e rostos vão na pasta de gráficos do FM27.",
+    /** The game's own pictures, which are shown where the packs have none. */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `Do jogo: ${format(clubLogos)} ${clubLogos === 1 ? "escudo" : "escudos"} · ` +
+      `${format(flags)} ${flags === 1 ? "bandeira" : "bandeiras"} · ${format(faces)} ${faces === 1 ? "rosto" : "rostos"}`,
+    /** The hover text of that line. */
+    gameHint: "Onde um pacote não tem a imagem, aparece a do próprio jogo. O jogo só tem imagens das ligas licenciadas.",
   },
 
   /**
