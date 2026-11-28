@@ -380,7 +380,7 @@ const CLAUSE_NAMES_RU: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask. */
-const TRAIT_NAMES_RU: readonly string[] = [
+const TRAIT_NAMES_RU: readonly (string | undefined)[] = [
   "Проходит с мячом по левому флангу",
   "Проходит с мячом по правому флангу",
   "Проходит с мячом через центр",
@@ -442,6 +442,9 @@ const TRAIT_NAMES_RU: readonly string[] = [
   "Смещается в центр с правого фланга",
   "Рано навешивает",
   "Выводит мяч из обороны",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Играет ногами",
 ];
 

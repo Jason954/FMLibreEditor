@@ -237,8 +237,11 @@ const CLAUSE_NAMES_EN: Partial<Record<number, string>> = {
   63: "Not shown in the game (63)",
 };
 
-/** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_EN: readonly string[] = [
+/**
+ * Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. Seen in the game: no
+ * trait for bits 61 and 62 (Harry Wilson has 61, Harry Kane 62), and Plays Ball With Feet for bit 63.
+ */
+const TRAIT_NAMES_EN: readonly (string | undefined)[] = [
   "Runs with ball down left",
   "Runs with ball down right",
   "Runs with ball through centre",
@@ -300,6 +303,9 @@ const TRAIT_NAMES_EN: readonly string[] = [
   "Cuts inside from right wing",
   "Crosses early",
   "Brings ball out of defence",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Plays ball with feet"
 ];
 

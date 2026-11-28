@@ -359,8 +359,8 @@ changes many at once, and undo.
 - Wave 2, new memory research:
   - [x] Traits (preferred moves): a `u64` bitmask at player `+0x348`, bit n the n-th of FMRTE's list read row by
     row; checked against Messi, Olise, Gvardiol, Kane and Güler. The profile lists them and edits each as a checkbox;
-    the mass edit has them as a group. 62 are named; bits 62 and 63 by number. On the Mac at `+0x308`, where Messi
-    reads the same bits.
+    the mass edit has them as a group. 62 are named, Plays Ball With Feet as bit 63 (seen in the game); bits 61 and
+    62, which the game shows no trait for, go by number. On the Mac at `+0x308`, where Messi reads the same bits.
   - [x] Prevent retirement. The game's retirement manager (`RETIREMENT_MANAGER`, from a static each build profile
     places) lists the retirements it has planned twice: pointers to 24-byte entries (the person's id, which a player
     keeps at `+0x290`, and the date he retires at `+0x0C`) and an index of them by person id. The profile shows the

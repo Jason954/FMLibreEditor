@@ -154,7 +154,7 @@ const CLAUSE_NAMES_ES: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`). */
-const TRAIT_NAMES_ES: readonly string[] = [
+const TRAIT_NAMES_ES: readonly (string | undefined)[] = [
   "Conduce el balón por la izquierda",
   "Conduce el balón por la derecha",
   "Conduce el balón por el centro",
@@ -216,6 +216,9 @@ const TRAIT_NAMES_ES: readonly string[] = [
   "Recorta hacia dentro desde la banda derecha",
   "Centra pronto",
   "Saca el balón jugado desde la defensa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Juega el balón con los pies",
 ];
 

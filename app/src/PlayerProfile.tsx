@@ -605,7 +605,10 @@ function ConcernList({ uid, concerns }: { uid: number; concerns: Concern[] }) {
   );
 }
 
-/** The bits a player's traits are kept in: `trait.0` to `trait.63`. FMRTE's list names the first 62. */
+/**
+ * The bits a player's traits are kept in: `trait.0` to `trait.63`. All are named but 61 and 62, which the game shows
+ * no trait for.
+ */
 const TRAIT_BITS = Array.from({ length: 64 }, (_, bit) => bit);
 
 /**

@@ -335,7 +335,7 @@ const CLAUSE_NAMES_JA: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`). */
-const TRAIT_NAMES_JA: readonly string[] = [
+const TRAIT_NAMES_JA: readonly (string | undefined)[] = [
   "左サイドをドリブルで駆け上がる",
   "右サイドをドリブルで駆け上がる",
   "中央をドリブルで突破する",
@@ -397,6 +397,9 @@ const TRAIT_NAMES_JA: readonly string[] = [
   "右サイドからカットインする",
   "早めにクロスを上げる",
   "守備ラインからボールを持ち上がる",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "足元でボールを扱う"
 ];
 
