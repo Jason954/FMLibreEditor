@@ -231,7 +231,7 @@ const CLAUSE_NAMES_EN: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_EN: readonly string[] = [
+const TRAIT_NAMES_EN: readonly (string | undefined)[] = [
   "Corre com a bola pela esquerda",
   "Corre com a bola pela direita",
   "Corre com a bola pelo meio",
@@ -293,6 +293,9 @@ const TRAIT_NAMES_EN: readonly string[] = [
   "Corta para dentro pela ponta direita",
   "Cruza cedo",
   "Sai jogando com a bola da defesa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Joga com os pés"
 ];
 

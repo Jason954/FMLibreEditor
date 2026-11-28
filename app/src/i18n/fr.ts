@@ -200,7 +200,7 @@ const CLAUSE_NAMES_FR: Partial<Record<number, string>> = {
  * Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's French names, and for
  * the few it has none for (48, 49, 53, 54) a name in its words.
  */
-const TRAIT_NAMES_FR: readonly string[] = [
+const TRAIT_NAMES_FR: readonly (string | undefined)[] = [
   "Court avec le ballon sur le flanc gauche",
   "Court avec le ballon sur le flanc droit",
   "Court avec le ballon dans l'axe",
@@ -262,6 +262,9 @@ const TRAIT_NAMES_FR: readonly string[] = [
   "Repique dans l'axe depuis l'aile droite",
   "Centre rapidement",
   "Sort de la défense balle au pied",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Joue au pied",
 ];
 

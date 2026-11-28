@@ -187,7 +187,7 @@ const CLAUSE_NAMES_KO: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's Korean names. */
-const TRAIT_NAMES_KO: readonly string[] = [
+const TRAIT_NAMES_KO: readonly (string | undefined)[] = [
   "왼쪽 측면 돌파 선호",
   "오른쪽 측면 돌파 선호",
   "중앙 돌파 선호",
@@ -249,6 +249,9 @@ const TRAIT_NAMES_KO: readonly string[] = [
   "오른쪽 측면에서 중앙으로 침투",
   "얼리 크로스",
   "수비 진영에서 드리블하기",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "발로 공을 다룸",
 ];
 

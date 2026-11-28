@@ -178,7 +178,7 @@ const CLAUSE_NAMES_IT: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's Italian names. */
-const TRAIT_NAMES_IT: readonly string[] = [
+const TRAIT_NAMES_IT: readonly (string | undefined)[] = [
   "Corre con la palla verso sinistra",
   "Corre con la palla verso destra",
   "Corre con la palla per vie centrali",
@@ -240,6 +240,9 @@ const TRAIT_NAMES_IT: readonly string[] = [
   "Si accentra dalla fascia destra palla al piede",
   "Cross anticipati",
   "Esce palla al piede dalla difesa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Gioca la palla con i piedi",
 ];
 

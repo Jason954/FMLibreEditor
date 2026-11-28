@@ -180,7 +180,7 @@ const CLAUSE_NAMES_DE: Partial<Record<number, string>> = {
  * its "Cuts Inside From Both Wings"). The game names 48, 53 and 54 nowhere, so they are worded here as it words the
  * others.
  */
-const TRAIT_NAMES_DE: readonly string[] = [
+const TRAIT_NAMES_DE: readonly (string | undefined)[] = [
   "Dribbelt über links",
   "Dribbelt über rechts",
   "Dribbelt durch die Mitte",
@@ -242,6 +242,9 @@ const TRAIT_NAMES_DE: readonly string[] = [
   "Zieht vom rechten Flügel nach innen",
   "Schlägt frühe Flanken",
   "Trägt den Ball aus der Defensive",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Spielt den Ball mit den Füßen",
 ];
 

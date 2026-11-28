@@ -328,7 +328,7 @@ const CLAUSE_NAMES_ID: Partial<Record<number, string>> = {
   63: "Tidak ditampilkan di game (63)",
 };
 
-const TRAIT_NAMES_ID: readonly string[] = [
+const TRAIT_NAMES_ID: readonly (string | undefined)[] = [
   "Menggiring bola dari sisi kiri",
   "Menggiring bola di sayap kanan",
   "Menggiring bola melalui area tengah",
@@ -390,6 +390,9 @@ const TRAIT_NAMES_ID: readonly string[] = [
   "Memotong ke dalam dari sayap kanan",
   "Umpan silang cepat",
   "Membawa bola keluar dari pertahanan",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Bermain bola dengan kaki",
 ];
 

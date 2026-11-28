@@ -292,7 +292,7 @@ const errors: ErrorTexts = {
   "mass.outOfDate": () => "Bu önizleme eskidi. Toplu düzenlemeyi yeniden önizleyin.",
 };
 
-const TRAIT_NAMES_TR: readonly string[] = [
+const TRAIT_NAMES_TR: readonly (string | undefined)[] = [
   "Topla sol kanattan ilerler",
   "Topla sağ kanattan ilerler",
   "Topla merkezden ilerler",
@@ -354,6 +354,9 @@ const TRAIT_NAMES_TR: readonly string[] = [
   "Sağ kanattan içeri kat eder",
   "Erken orta yapar",
   "Topu savunmadan çıkarır",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Topu ayaklarıyla oynar"
 ];
 

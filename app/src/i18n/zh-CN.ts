@@ -346,7 +346,7 @@ const CLAUSE_NAMES_ZH: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_ZH: readonly string[] = [
+const TRAIT_NAMES_ZH: readonly (string | undefined)[] = [
   "带球从左路推进",
   "带球从右路推进",
   "带球从中路推进",
@@ -408,6 +408,9 @@ const TRAIT_NAMES_ZH: readonly string[] = [
   "从右边锋位置内切",
   "提前传中",
   "后场带球推进",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "用脚处理球"
 ];
 
