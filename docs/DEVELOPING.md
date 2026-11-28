@@ -199,9 +199,8 @@ read-only until `profiles/fm27/layout.toml` is fixed.
 
 Some of what the layout places has no check of its own among those, and a change there is meant to leave something
 unread, by a guard of its own (see below for how far that holds). The update of 17 November 2026 made two such changes:
-- The club finance record moved corporate facilities from 0x8A9 to 0x8AD. The full record is told from the smaller one
-  of the clubs outside the leagues being played by values that look real (`finances_look_real` in `clubs.rs`), so no
-  club's finances were read.
+- The club finance record moved corporate facilities from 0x8A9 to 0x8AD. A club's finances are read only where the
+  record's values look real (`finances_look_real` in `clubs.rs`), so no club's finances were read.
 - A team's tactics moved the list of tactics from 0x1010 to 0x1018 and the index of the one in use from 0x1028 to
   0x1030, so no tactic was found in use, and the players' familiarity with it was not read (nor Max tactics offered).
 
@@ -228,13 +227,17 @@ says where, as on 17 November.
 Nobody has read the borrowed fields on the new build, so every field a profile may override has to be one a check
 guards, which leaves it unread rather than read wrong. A unit test (`every_override_is_a_field_a_check_guards` in
 `profile.rs`) refuses an override of any other; add one only with such a check, and say here which. Those of today:
-- `club_finance.corporate`. A club's finances are read only where the whole record looks real (`finances_look_real` in
-  `clubs.rs`: corporate facilities of 1–20, a ticket price of £1–1,000, budgets not below zero), and written only to
-  records of the class nearly all such records share. That alone does not hold: read at 0x8B1 on Game Pass 0.9.2562.0,
-  ten records of the smaller class, `db::CLUB_FINANCE_BASE`, looked real with values read past their end, and their
-  class passed for the full record's. So on a build without a profile that class must also be the one
-  `[club_finance]` names, `db::CLUB_FINANCE`, by the name of its type (`Session::finance_class`), and only the records
-  of that class show finances (`Session::club_details`).
+- `club_finance.corporate`. A club's finances are read and written only where its record is of the class
+  `[club_finance]` names, `db::CLUB_FINANCE`, found by the name of its type (`Session::finance_class`), and the whole
+  record looks real (`finances_look_real` in `clubs.rs`: corporate facilities of 1–20, a ticket price of £1–1,000, wage
+  budgets not below zero; a transfer budget can be below zero). On a build without a profile, most records of that class
+  must look real too: on Game Pass 0.9.2562.0 all 386 did with corporate facilities at 0x8AD, and at most one with them
+  read at 0x8A9, 0x8B1 or 0x8B5. Values alone do not tell the full record from the smaller one of the clubs outside the
+  leagues being played, `db::CLUB_FINANCE_BASE`: that one ends long before the budgets, so they are read from the small
+  records after it, and a few of those look real (ten with corporate facilities at 0x8B1). The editor used to take the
+  class that nearly all records that look real share, which a save with enough such records leaves without a class, so
+  that no club's money can be written. It does so now only on a build with a profile where the game names no class as
+  the layout does (the name has not been read on the Mac yet).
 - `tactics.tactics` and `tactics.current`. On a build without a profile a team's tactics are taken only where their
   list is that of a `simatch::PREPARED_TACTICS_CREATOR_ARRAY`, by its vtable 8 bytes before the list
   (`Session::tactic_in_use`): the team's tactics hold one, after the set-piece routines. The index of the tactic in use
@@ -244,7 +247,8 @@ Where the borrowed places are wrong, the app shows what it showed before it borr
 finances only for clubs in the leagues being played." and no money to edit or freeze; in the Squad tab no tactical
 familiarity, Max tactics off with its hover text, and Team at its best skipping it (`team.noTactics`). Nothing is
 written to them. Tried on Game Pass 0.9.2562.0 with the lender's places moved on purpose (corporate facilities at
-0x8B1, the tactics at 0x1020 and 0x1038): no class of the full finance record, no club's finances, no tactic in use.
+0x8B1, the tactics at 0x1020 and 0x1038): no club's finances, as none of the 386 records of the full finance record's
+class looked real, and no tactic in use.
 
 #### On the day of an update
 
@@ -255,15 +259,16 @@ written to them. Tried on Game Pass 0.9.2562.0 with the lender's places moved on
    without a profile, runs the checks with what it found, and writes the profile. It lists the values that read as a
    plausible date, and whether the guessed and the searched places of the retirement manager, the game object and the
    tactics and training managers agree. It writes the `[layout.*]` tables the session read with: for a new build those
-   of the newest build of its kind (see above), which only what it says next vouches for. It says whether the class of
-   the full finance record is found, and whether the tactic in use is found for each human manager's club: where the
-   game keeps finances for the clubs of the leagues being played and the class is not found, the record moved.
+   of the newest build of its kind (see above), which only what it says next vouches for. It says how many records of
+   the full finance record's class look real, and whether the tactic in use is found for each human manager's club:
+   where the game keeps finances for the clubs of the leagues being played and none of its records look real, the record
+   moved.
    Compare a club's record (the pointer at +0x150 of the object `fmlibre-probe club UID` names, dumped with
    `fmlibre-probe dump`) with what the build before read for the same club (an export of the clubs, `fmlibre-probe
    clubs --export`), and put what moved under the profile's `[layout.club_finance]`; `fmlibre-probe fields club
-   --stats` then finds the class. Likewise, where a human manager picks his team's tactic and none is found in use
-   (`fmlibre-probe training-history <his club>`), follow the tactics manager's map to the team's tactics as `[tactics]`
-   in layout.toml describes it, and put what moved under `[layout.tactics]`. It does not look for the national teams'
+   --stats` then says that nearly all of them look real. Likewise, where a human manager picks his team's tactic and
+   none is found in use (`fmlibre-probe training-history <his club>`), follow the tactics manager's map to the team's
+   tactics as `[tactics]` in layout.toml describes it, and put what moved under `[layout.tactics]`. It does not look for the national teams'
    arrays (it keeps those of the built-in profile, where there is one; for a new build, find them as their notes in the
    other profiles say).
 3. Add the file to `BUILDS` in `crates/fmlibre-core/src/profile.rs`; a unit test fails until it is there.

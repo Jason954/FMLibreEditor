@@ -1168,7 +1168,8 @@ impl Session {
                 };
                 let bytes = self.process.read_bytes(record, self.layout.club_finance.end() as usize)?;
                 let class = u64::from_le_bytes(bytes[..8].try_into().expect("8 bytes"));
-                let full = self.finance_class() == Some(class) && finances_look_real(&bytes, &self.layout.club_finance);
+                let full = self.finance_class().is_some_and(|full| full.vtable() == class)
+                    && finances_look_real(&bytes, &self.layout.club_finance);
                 full.then_some(record)
             }
             (Place::SeniorTeam, Entity::Club) => {
