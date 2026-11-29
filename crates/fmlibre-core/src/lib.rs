@@ -20,6 +20,7 @@ mod edit;
 mod export;
 mod familiarity;
 mod filter;
+mod fixtures;
 mod game;
 mod game_pictures;
 mod graphics;
@@ -91,6 +92,7 @@ pub use filter::{
     AttributeBound, ClubFilter, PlayerFilter, PlayerOrder, PlayerSort, StaffFilter, StaffOrder, StaffSort,
     sort_players, sort_staff,
 };
+pub use fixtures::{FixtureError, Fixtures, Match};
 pub use game::{GAME_EXE, GAME_PLUGIN, GameInfo, Storefront};
 pub use game_pictures::GamePictures;
 pub use graphics::{GraphicsCounts, GraphicsIndex, Picture};
@@ -116,9 +118,9 @@ pub use prize_money::{
     PrizeReadError, PrizeStage, PrizeUnavailable, StagePrizes, competition_prizes,
 };
 pub use profile::{
-    ArrayRvas, BuildProfile, ContractLayout, GameLayout, Layout, LayoutOverrides, PlayerLayout, PluginFingerprint,
-    ProfileNotes, SelectionLayout, StaffLayout, TacticLayout, TacticsLayout, built_in_profiles, layout_for,
-    layout_lender, layout_of, profile_for, profile_text,
+    ArrayRvas, BuildProfile, ContractLayout, FixtureLayout, GameLayout, Layout, LayoutOverrides, PlayerLayout,
+    PluginFingerprint, ProfileNotes, SelectionLayout, StaffLayout, TacticLayout, TacticsLayout, built_in_profiles,
+    layout_for, layout_lender, layout_of, profile_for, profile_text,
 };
 pub use recipes::{Kept, LeftOut, RECIPES, Recipe, RecipeError, RecipePlan, Subject, recipe};
 pub use relations::{HOMEGROWN_RULES, Relation, RelationPlan, RelationSet, Tie, TieTarget};
