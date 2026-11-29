@@ -531,9 +531,11 @@ youth_facilities = 0x12B
 youth_coaching = 0x12C
 youth_recruitment = 0x12D
 
-# The class of the full record by its name, as on Windows (see layout.toml); not yet read on the Mac (`fmlibre-probe
-# types FINANC` lists the classes). Where the game names no class so, a build with a profile goes by the class nearly
-# all records that look real share, and a build without one reads no club's finances.
+# The class of the full record by its name, as on Windows (see layout.toml). The Mac's game names it so: on Steam build
+# 26797085 (Apple silicon, a save of 18 July 2027) 336 clubs' records were of it, all looking real, and the Intel half
+# of the file holds the same name (`fmlibre-probe types FINANC` lists the classes). Where the game names no class so, a
+# build with a profile goes by the class nearly all records that look real share, and a build without one reads no
+# club's finances.
 [club_finance]
 balance = 0x0C
 transfer_budget = 0x7C4

@@ -232,12 +232,13 @@ guards, which leaves it unread rather than read wrong. A unit test (`every_overr
   record looks real (`finances_look_real` in `clubs.rs`: corporate facilities of 1–20, a ticket price of £1–1,000, wage
   budgets not below zero; a transfer budget can be below zero). On a build without a profile, most records of that class
   must look real too: on Game Pass 0.9.2562.0 all 386 did with corporate facilities at 0x8AD, and at most one with them
-  read at 0x8A9, 0x8B1 or 0x8B5. Values alone do not tell the full record from the smaller one of the clubs outside the
-  leagues being played, `db::CLUB_FINANCE_BASE`: that one ends long before the budgets, so they are read from the small
-  records after it, and a few of those look real (ten with corporate facilities at 0x8B1). The editor used to take the
-  class that nearly all records that look real share, which a save with enough such records leaves without a class, so
-  that no club's money can be written. It does so now only on a build with a profile where the game names no class as
-  the layout does (the name has not been read on the Mac yet).
+  read at 0x8A9, 0x8B1 or 0x8B5; on the Mac's Steam build 26797085 all 336, two at 0x8A9 and none at 0x8B1. Values
+  alone do not tell the full record from the smaller one of the clubs outside the leagues being played,
+  `db::CLUB_FINANCE_BASE`: that one ends long before the budgets, so they are read from the small records after it, and
+  a few of those look real (ten with corporate facilities at 0x8B1). The editor used to take the class that nearly all
+  records that look real share, which a save with enough such records leaves without a class, so that no club's money
+  can be written. It does so now only on a build with a profile where the game names no class as the layout does; the
+  Mac's game names it as Windows' does (Steam build 26797085).
 - `tactics.tactics` and `tactics.current`. On a build without a profile a team's tactics are taken only where their
   list is that of a `simatch::PREPARED_TACTICS_CREATOR_ARRAY`, by its vtable 8 bytes before the list
   (`Session::tactic_in_use`): the team's tactics hold one, after the set-piece routines. The index of the tactic in use
