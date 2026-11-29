@@ -389,6 +389,11 @@ The app remembers what was frozen in each save in `frozen.json` in its data fold
 apart by the storefront and the UIDs of its human managers. To test without touching that
 file, set `FMLIBRE_DATA` to another folder before starting the app.
 
+On Windows one copy of the app runs at a time: starting another brings the open one's window
+to the front (`tauri-plugin-single-instance`, see `run` in `app/src-tauri/src/lib.rs`). A copy
+started with `FMLIBRE_DATA` set is not held back and holds no one back, so the smoke tests can
+start copies beside each other and beside the one you have open.
+
 The changes written to each career are kept in the same data folder, in
 `history\<storefront>-<UIDs of the human managers>.jsonl`: one JSON line per change or undo, added
 to the end as they are made, so the Changes view lists them again after a restart (see `History`

@@ -6618,9 +6618,31 @@ fn undo_batch(state: State<'_, AppState>, batch: u32) -> Result<BatchUndo, Failu
     Ok(report)
 }
 
+/// Brings the app's window to the front, restored if it was minimized: what a second copy of the app asks for.
+#[cfg(windows)]
+fn show_window(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // One copy of the app at a time on Windows: two would each write to the game without knowing what the other wrote,
+    // holds frozen or would undo. Starting a second brings the first one's window to the front, and the second quits
+    // before it sets anything up, which is why the plugin goes first. A copy started with DATA_FOLDER set is not held
+    // back, and holds no one back: the smoke tests start their copies so, beside each other and beside the one the
+    // user has open. On macOS, starting a running app brings it to the front by itself.
+    #[cfg(windows)]
+    let builder = if std::env::var_os(DATA_FOLDER).is_some() {
+        builder
+    } else {
+        builder.plugin(tauri_plugin_single_instance::init(|app, _, _| show_window(app)))
+    };
+    builder
         // Opens the page of a new release in the browser (see app/src/update.ts).
         .plugin(tauri_plugin_opener::init())
         // Downloads a new version, checks its signature against the key in tauri.conf.json and installs it: the
