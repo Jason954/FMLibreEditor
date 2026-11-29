@@ -187,7 +187,7 @@ const CLAUSE_NAMES_KO: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's Korean names. */
-const TRAIT_NAMES_KO: readonly string[] = [
+const TRAIT_NAMES_KO: readonly (string | undefined)[] = [
   "왼쪽 측면 돌파 선호",
   "오른쪽 측면 돌파 선호",
   "중앙 돌파 선호",
@@ -249,6 +249,9 @@ const TRAIT_NAMES_KO: readonly string[] = [
   "오른쪽 측면에서 중앙으로 침투",
   "얼리 크로스",
   "수비 진영에서 드리블하기",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "발로 공을 다룸",
 ];
 
@@ -708,6 +711,11 @@ export const ko: Strings = {
     potentialAbility: "잠재 능력",
     potentialAbilityShort: "PA",
     potentialRange: "잠재 능력이 범위로 설정됨",
+    recommendedAbility: "권장",
+    recommendedAbilityTip: "이 능력치를 유지하는 CA입니다. 게임은 능력치를 CA 쪽으로 맞춰 갑니다.",
+    abilityOverMost: (fitted: number) => `능력치 기준 ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA는 최대 ${most}입니다.`,
+    abilityAbovePotential: "PA 초과",
 
     // Attributes
     technical: "기술",
@@ -1590,6 +1598,9 @@ export const ko: Strings = {
       `그래픽: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
     none: "그래픽 팩을 찾지 못했습니다",
     noneHint: "로고와 얼굴 사진 팩은 FM27 graphics 폴더에 넣습니다.",
+    game: ({ clubLogos, flags, faces }) =>
+      `게임 내장: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
+    gameHint: "팩에 이미지가 없으면 게임 자체의 이미지를 보여 줍니다. 게임에는 라이선스가 있는 리그의 이미지만 있습니다.",
   },
 
   compatibility: {
@@ -3089,8 +3100,10 @@ export const ko: Strings = {
       hb: "하프백",
       ddm: "처진 수비형 미드필더",
       pdm: "압박형 수비형 미드필더",
+      wdm: "와이드 커버링 수비형 미드필더",
       bbm: "박스 투 박스 미드필더",
       bbp: "박스 투 박스 플레이메이커",
+      dlp: "딥라잉 플레이메이커",
       cm: "중앙 미드필더",
       pcm: "압박형 중앙 미드필더",
       scm: "스크리닝 중앙 미드필더",
@@ -3101,12 +3114,15 @@ export const ko: Strings = {
       oam: "중앙 지향 공격형 미드필더",
       w: "윙어",
       if: "인사이드 포워드",
+      iw: "인사이드 윙어",
       pw: "플레이메이킹 윙어",
       wfd: "와이드 포워드",
       tw: "추적형 윙어",
       iow: "인사이드 지향 윙어",
+      wow: "측면 지향 윙어",
       cfd: "센터 포워드",
       dlf: "딥라잉 포워드",
+      chf: "채널 포워드",
       p: "포처",
       tcf: "추적형 센터 포워드",
       ocf: "중앙 지향 센터 포워드",

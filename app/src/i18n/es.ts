@@ -154,7 +154,7 @@ const CLAUSE_NAMES_ES: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`). */
-const TRAIT_NAMES_ES: readonly string[] = [
+const TRAIT_NAMES_ES: readonly (string | undefined)[] = [
   "Conduce el balón por la izquierda",
   "Conduce el balón por la derecha",
   "Conduce el balón por el centro",
@@ -216,6 +216,9 @@ const TRAIT_NAMES_ES: readonly string[] = [
   "Recorta hacia dentro desde la banda derecha",
   "Centra pronto",
   "Saca el balón jugado desde la defensa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Juega el balón con los pies",
 ];
 
@@ -686,6 +689,11 @@ export const es: Strings = {
     potentialAbility: "Habilidad potencial",
     potentialAbilityShort: "HP",
     potentialRange: "Potencial fijado como un rango",
+    recommendedAbility: "Recomendada",
+    recommendedAbilityTip: "La HA que mantiene estos atributos. El juego acerca los atributos a la HA.",
+    abilityOverMost: (fitted: number) => `Los atributos valen ${fitted}`,
+    abilityOverMostTip: (most: number) => `La HA llega hasta ${most}.`,
+    abilityAbovePotential: "Por encima de la HP",
 
     // Atributos
     technical: "Técnicos",
@@ -1607,6 +1615,10 @@ export const es: Strings = {
       `${format(flags)} ${flags === 1 ? "bandera" : "banderas"} · ${format(faces)} ${faces === 1 ? "cara" : "caras"}`,
     none: "No se han encontrado paquetes gráficos",
     noneHint: "Los paquetes de escudos y caras van en la carpeta de gráficos de FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Del juego: ${format(clubLogos)} ${clubLogos === 1 ? "escudo" : "escudos"} · ` +
+      `${format(flags)} ${flags === 1 ? "bandera" : "banderas"} · ${format(faces)} ${faces === 1 ? "cara" : "caras"}`,
+    gameHint: "Donde un paquete no tiene la imagen, se muestra la del propio juego. El juego solo las tiene de sus ligas con licencia.",
   },
 
   compatibility: {
@@ -3186,8 +3198,10 @@ export const es: Strings = {
       hb: "Medio escudo",
       ddm: "Mediocentro defensivo escalonado",
       pdm: "Mediocentro defensivo presionante",
+      wdm: "Mediocentro de amplia cobertura",
       bbm: "Centrocampista de área a área",
       bbp: "Organizador de área a área",
+      dlp: "Pivote organizador",
       cm: "Centrocampista",
       pcm: "Centrocampista presionante",
       scm: "Centrocampista escudo",
@@ -3198,12 +3212,15 @@ export const es: Strings = {
       oam: "Mediapunta de contraataque",
       w: "Extremo",
       if: "Delantero interior",
+      iw: "Extremo por dentro",
       pw: "Extremo organizador",
       wfd: "Delantero de banda",
       tw: "Extremo de ayuda",
       iow: "Extremo interior de contraataque",
+      wow: "Extremo de salida",
       cfd: "Delantero centro",
       dlf: "Delantero escalonado",
+      chf: "Delantero buscaespacios",
       p: "Ariete oportunista",
       tcf: "Delantero centro de ayuda",
       ocf: "Delantero centro de contraataque",

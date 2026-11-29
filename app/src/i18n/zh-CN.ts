@@ -354,7 +354,7 @@ const CLAUSE_NAMES_ZH: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_ZH: readonly string[] = [
+const TRAIT_NAMES_ZH: readonly (string | undefined)[] = [
   "带球从左路推进",
   "带球从右路推进",
   "带球从中路推进",
@@ -416,6 +416,9 @@ const TRAIT_NAMES_ZH: readonly string[] = [
   "从右边锋位置内切",
   "提前传中",
   "后场带球推进",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "用脚处理球"
 ];
 
@@ -707,6 +710,11 @@ export const zhCN: Strings = {
     potentialAbilityShort: "PA",
     /** Hover text of a potential ability that is set as a range (the game stores it as a negative number). */
     potentialRange: "潜力以范围形式设定",
+    recommendedAbility: "推荐",
+    recommendedAbilityTip: "能保住这些属性的 CA。游戏会让属性逐渐向 CA 靠拢。",
+    abilityOverMost: (fitted: number) => `属性相当于 ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA 最高为 ${most}。`,
+    abilityAbovePotential: "高于 PA",
 
     // Attributes
     technical: "技术",
@@ -1703,6 +1711,11 @@ export const zhCN: Strings = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "未找到图像包",
     noneHint: "队徽和头像包应放入 FM27 的 graphics 文件夹。",
+    /** The game's own pictures, which are shown where the packs have none. */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `游戏自带：${format(clubLogos)} 个队徽 · ${format(flags)} 面旗帜 · ${format(faces)} 张头像`,
+    /** The hover text of that line. */
+    gameHint: "图像包中没有的图片，会显示游戏自带的图片。游戏只带有其授权联赛的图片。",
   },
 
   /**
@@ -3447,8 +3460,10 @@ export const zhCN: Strings = {
       hb: "半后卫",
       ddm: "回撤型防守中场",
       pdm: "逼抢型防守中场",
+      wdm: "边路补位型后腰",
       bbm: "全能中场",
       bbp: "全能组织核心",
+      dlp: "拖后组织核心",
       cm: "中场",
       pcm: "逼抢型中场",
       scm: "屏障型中场",
@@ -3459,12 +3474,15 @@ export const zhCN: Strings = {
       oam: "出球点型攻击中场",
       w: "边锋",
       if: "内锋",
+      iw: "内收型边锋",
       pw: "组织型边锋",
       wfd: "边路前锋",
       tw: "回防型边锋",
       iow: "内切出球边锋",
+      wow: "边路支点边锋",
       cfd: "中锋",
       dlf: "拖后前锋",
+      chf: "肋部前锋",
       p: "偷猎者",
       tcf: "回防型中锋",
       ocf: "出球点型中锋",

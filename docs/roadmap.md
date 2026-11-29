@@ -124,6 +124,11 @@ before trusting them.
   - club logos, flags and faces, in the lists and the profiles;
   - read from the packs' `config.xml` mappings in the FM27 graphics folder;
   - initials stand in where a pack has no picture.
+- [x] The game's own pictures where the packs have none (see `docs/recon/fm27-game-pictures.md`):
+  - club logos, photos of players, flags and competition logos, which FM27 ships for the leagues it has licences
+    for (900 logos and 16,049 photos in 27.1.1), found by the UIDs the editor already reads;
+  - read from the game's asset bundles when shown and kept in memory only: nothing is copied out of the game;
+  - set aside: kits, the look-alike faces of the other players and the badges of clubs without a licence.
 - [x] Player comparisons and saved filters:
   - up to four players side by side, with the best value of each row marked;
   - player filters and sort saved under a name.
@@ -370,8 +375,8 @@ changes many at once, and undo.
 - Wave 2, new memory research:
   - [x] Traits (preferred moves): a `u64` bitmask at player `+0x348`, bit n the n-th of FMRTE's list read row by
     row; checked against Messi, Olise, Gvardiol, Kane and Güler. The profile lists them and edits each as a checkbox;
-    the mass edit has them as a group. 62 are named; bits 62 and 63 by number. On the Mac at `+0x308`, where Messi
-    reads the same bits.
+    the mass edit has them as a group. 62 are named, Plays Ball With Feet as bit 63 (seen in the game); bits 61 and
+    62, which the game shows no trait for, go by number. On the Mac at `+0x308`, where Messi reads the same bits.
   - [x] Prevent retirement. The game's retirement manager (`RETIREMENT_MANAGER`, from a static each build profile
     places) lists the retirements it has planned twice: pointers to 24-byte entries (the person's id, which a player
     keeps at `+0x290`, and the date he retires at `+0x0C`) and an index of them by person id. The profile shows the

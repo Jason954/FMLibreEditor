@@ -1170,8 +1170,9 @@ pub struct ClubFinanceLayout {
     pub ticket_price: u64,
     pub corporate: u64,
     /// The class of the full record, as written in C++: the clubs outside the leagues being played have a smaller one,
-    /// which values read past its end can make look real. A build without a profile reads only records of this class
-    /// (see `Session::finance_class`); none where the layout does not name it.
+    /// which values read past its end can make look real. Only records of this class, found by its name, are read and
+    /// written (see `Session::finance_class`); where the layout names none, or the game names no class so, a build with
+    /// a profile goes by the class nearly all records that look real share.
     #[serde(default)]
     pub class: Option<String>,
 }
@@ -1321,7 +1322,8 @@ pub struct NationalArrays {
 /// A build without a profile reads its layout with the overrides of the newest build of its kind ([`layout_lender`]),
 /// which nobody has read on it. So each field named here must be one a check guards: read from the wrong place, it has
 /// to leave something unread, not show or write it wrong. Corporate facilities are read only where the whole finance
-/// record looks real (`finances_look_real` in `clubs.rs`), and a team's tactics, on such a build, only where their
+/// record looks real (`finances_look_real` in `clubs.rs`), on such a build only where most records of its class do (see
+/// `Session::finance_class`), and a team's tactics, on such a build, only where their
 /// list is the one of the class that keeps it (`tactical_areas.rs`). A unit test refuses an override of any other
 /// field until it has such a check.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]

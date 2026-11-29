@@ -343,7 +343,7 @@ const CLAUSE_NAMES_JA: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`). */
-const TRAIT_NAMES_JA: readonly string[] = [
+const TRAIT_NAMES_JA: readonly (string | undefined)[] = [
   "左サイドをドリブルで駆け上がる",
   "右サイドをドリブルで駆け上がる",
   "中央をドリブルで突破する",
@@ -405,6 +405,9 @@ const TRAIT_NAMES_JA: readonly string[] = [
   "右サイドからカットインする",
   "早めにクロスを上げる",
   "守備ラインからボールを持ち上がる",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "足元でボールを扱う"
 ];
 
@@ -678,6 +681,11 @@ export const ja: Strings = {
     potentialAbility: "潜在能力",
     potentialAbilityShort: "PA",
     potentialRange: "潜在能力が範囲で設定されています",
+    recommendedAbility: "推奨",
+    recommendedAbilityTip: "この能力値を保てるCA。ゲームは能力値をCAに近づけていきます。",
+    abilityOverMost: (fitted: number) => `能力値は${fitted}相当`,
+    abilityOverMostTip: (most: number) => `CAの上限は${most}です。`,
+    abilityAbovePotential: "PA超え",
 
     // Attributes
     technical: "テクニカル",
@@ -1562,6 +1570,9 @@ export const ja: Strings = {
       `グラフィック：クラブロゴ ${format(clubLogos)} · 国旗 ${format(flags)} · 顔写真 ${format(faces)}`,
     none: "グラフィックパックが見つかりません",
     noneHint: "ロゴや顔写真のパックは FM27 の graphics フォルダに入れます。",
+    game: ({ clubLogos, flags, faces }) =>
+      `ゲーム内蔵：クラブロゴ ${format(clubLogos)} · 国旗 ${format(flags)} · 顔写真 ${format(faces)}`,
+    gameHint: "パックに画像がない場合は、ゲーム自体の画像を表示します。ゲームにはライセンスのあるリーグの画像しかありません。",
   },
 
   compatibility: {
@@ -3057,8 +3068,10 @@ export const ja: Strings = {
       hb: "ハーフバック",
       ddm: "下がり目の守備的MF",
       pdm: "プレス型守備的MF",
+      wdm: "ワイドカバーリング守備的ミッドフィルダー",
       bbm: "ボックス・トゥ・ボックスMF",
       bbp: "ボックス・トゥ・ボックス型プレーメイカー",
+      dlp: "ディープライイングプレイメーカー",
       cm: "セントラルMF",
       pcm: "プレス型セントラルMF",
       scm: "スクリーン型セントラルMF",
@@ -3069,12 +3082,15 @@ export const ja: Strings = {
       oam: "アウトレット型攻撃的MF",
       w: "ウインガー",
       if: "インサイドフォワード",
+      iw: "インサイドウィング",
       pw: "プレーメイカー型ウインガー",
       wfd: "ワイドフォワード",
       tw: "守備型ウインガー",
       iow: "インサイド・アウトレット・ウインガー",
+      wow: "ワイドアウトレットウィング",
       cfd: "センターフォワード",
       dlf: "下がり目のフォワード",
+      chf: "チャンネルフォワード",
       p: "ポーチャー",
       tcf: "守備型センターフォワード",
       ocf: "アウトレット型センターフォワード",

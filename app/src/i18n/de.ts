@@ -180,7 +180,7 @@ const CLAUSE_NAMES_DE: Partial<Record<number, string>> = {
  * its "Cuts Inside From Both Wings"). The game names 48, 53 and 54 nowhere, so they are worded here as it words the
  * others.
  */
-const TRAIT_NAMES_DE: readonly string[] = [
+const TRAIT_NAMES_DE: readonly (string | undefined)[] = [
   "Dribbelt über links",
   "Dribbelt über rechts",
   "Dribbelt durch die Mitte",
@@ -242,6 +242,9 @@ const TRAIT_NAMES_DE: readonly string[] = [
   "Zieht vom rechten Flügel nach innen",
   "Schlägt frühe Flanken",
   "Trägt den Ball aus der Defensive",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Spielt den Ball mit den Füßen",
 ];
 
@@ -747,6 +750,11 @@ export const de: Strings = {
     potentialAbility: "Potenzielle Fähigkeit",
     potentialAbilityShort: "PA",
     potentialRange: "Potenzial als Spanne festgelegt",
+    recommendedAbility: "Empfohlen",
+    recommendedAbilityTip: "Die CA, bei der diese Attribute bleiben. Das Spiel gleicht die Attribute der CA an.",
+    abilityOverMost: (fitted: number) => `Attribute entsprechen ${fitted}`,
+    abilityOverMostTip: (most: number) => `Die CA reicht bis ${most}.`,
+    abilityAbovePotential: "Über PA",
 
     // Attribute
     technical: "Technik",
@@ -1679,6 +1687,10 @@ export const de: Strings = {
       `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
     none: "Keine Grafikpakete gefunden",
     noneHint: "Logo- und Gesichterpakete gehören in den Ordner graphics von FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Aus dem Spiel: ${format(clubLogos)} ${clubLogos === 1 ? "Vereinslogo" : "Vereinslogos"} · ` +
+      `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
+    gameHint: "Wo ein Paket kein Bild hat, wird das des Spiels gezeigt. Das Spiel hat sie nur für seine lizenzierten Ligen.",
   },
 
   compatibility: {
@@ -3250,8 +3262,10 @@ export const de: Strings = {
       hb: "Abkippender Sechser",
       ddm: "Halbverteidiger",
       pdm: "Pressender Sechser",
+      wdm: "Flügelsichernder Sechser",
       bbm: "Box-to-Box-Spieler",
       bbp: "Box-to-Box-Spielmacher",
+      dlp: "Tiefer Spielmacher",
       cm: "Zentraler Mittelfeldspieler",
       pcm: "Pressender Achter",
       scm: "Abschirmender Achter",
@@ -3262,12 +3276,15 @@ export const de: Strings = {
       oam: "Umschaltzehner",
       w: "Flügelspieler",
       if: "Inverser Außenstürmer",
+      iw: "Halbraumflügel",
       pw: "Äußerer Spielmacher",
       wfd: "Außenstürmer",
       tw: "Mitarbeitender Flügelspieler",
       iow: "Inverser Umschaltflügel",
+      wow: "Umschaltflügel",
       cfd: "Mittelstürmer",
       dlf: "Hängende Spitze",
+      chf: "Halbraumstürmer",
       p: "Knipser",
       tcf: "Mitarbeitender Mittelstürmer",
       ocf: "Umschaltstürmer",

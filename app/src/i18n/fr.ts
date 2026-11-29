@@ -200,7 +200,7 @@ const CLAUSE_NAMES_FR: Partial<Record<number, string>> = {
  * Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's French names, and for
  * the few it has none for (48, 49, 53, 54) a name in its words.
  */
-const TRAIT_NAMES_FR: readonly string[] = [
+const TRAIT_NAMES_FR: readonly (string | undefined)[] = [
   "Court avec le ballon sur le flanc gauche",
   "Court avec le ballon sur le flanc droit",
   "Court avec le ballon dans l'axe",
@@ -262,6 +262,9 @@ const TRAIT_NAMES_FR: readonly string[] = [
   "Repique dans l'axe depuis l'aile droite",
   "Centre rapidement",
   "Sort de la défense balle au pied",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Joue au pied",
 ];
 
@@ -772,6 +775,11 @@ export const fr: Strings = {
     potentialAbility: "Niveau potentiel",
     potentialAbilityShort: "PA",
     potentialRange: "Potentiel défini comme une plage",
+    recommendedAbility: "Recommandée",
+    recommendedAbilityTip: "La CA qui garde ces attributs. Le jeu ramène les attributs vers la CA.",
+    abilityOverMost: (fitted: number) => `Attributs valant ${fitted}`,
+    abilityOverMostTip: (most: number) => `La CA va jusqu'à ${most}.`,
+    abilityAbovePotential: "Au-dessus du PA",
 
     // Attributs
     technical: "Technique",
@@ -1703,6 +1711,10 @@ export const fr: Strings = {
       `${counted(flags, "drapeau", "drapeaux")} · ${counted(faces, "visage", "visages")}`,
     none: "Aucun pack graphique trouvé",
     noneHint: "Les packs de logos et de visages vont dans le dossier graphics de FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Du jeu\u00a0: ${counted(clubLogos, "logo de club", "logos de club")} · ` +
+      `${counted(flags, "drapeau", "drapeaux")} · ${counted(faces, "visage", "visages")}`,
+    gameHint: "Là où un pack n'a pas l'image, celle du jeu est affichée. Le jeu n'en a que pour ses championnats sous licence.",
   },
 
   compatibility: {
@@ -3285,8 +3297,10 @@ export const fr: Strings = {
       hb: "Demi-centre",
       ddm: "Milieu défensif en retrait",
       pdm: "Milieu défensif de pressing",
+      wdm: "Milieu défensif de couverture dans la largeur",
       bbm: "Milieu relayeur",
       bbp: "Meneur de jeu relayeur",
+      dlp: "Meneur de jeu en retrait",
       cm: "Milieu axial",
       pcm: "Milieu axial de pressing",
       scm: "Milieu axial de couverture",
@@ -3297,12 +3311,15 @@ export const fr: Strings = {
       oam: "Milieu de terrain offensif de contre-attaque axiale",
       w: "Ailier",
       if: "Attaquant intérieur",
+      iw: "Ailier intérieur",
       pw: "Ailier meneur de jeu",
       wfd: "Attaquant désaxé",
       tw: "Ailier de couverture",
       iow: "Ailier inversé de contre-attaque",
+      wow: "Ailier de contre-attaque",
       cfd: "Attaquant central",
       dlf: "Attaquant en retrait",
+      chf: "Attaquant de couloir",
       p: "Renard des surfaces",
       tcf: "Avant-centre de couverture",
       ocf: "Avant-centre point d'appui axial",

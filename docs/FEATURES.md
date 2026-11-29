@@ -22,13 +22,18 @@ The game shows a change once you press **Continue** in FM.
   switch), with the players the game lists for its senior team. On Apple silicon Macs, its
   profile also shows, read only, the year its federation was founded, the nation's continent and
   the federation's staff, team by team, each with their job in the national team.
-- Logos, flags and faces come from your graphics packs.
+- Logos, flags and faces come from your graphics packs. Where a pack has none, the app shows the
+  game's own: FM27 ships club logos, photos of players, flags and competition logos for the leagues
+  it has licences for. Initials stand in where neither has a picture.
 
 ![The player list and a player's profile](images/players.png)
 
 ## Edit a player or a member of staff
 
 - Attributes, abilities, positions, personality, traits, reputation and more.
+- While you edit a player, the current ability his attributes and positions fit, as FM's own
+  editors recommend one: one click puts it in, so raised attributes are not pulled back down by
+  the game.
 - Contracts with their bonuses and clauses. One click extends a contract by five years.
 - Rename a player: first, last, common and full name. The game keeps names in its saves, so a
   new name stays once you save.

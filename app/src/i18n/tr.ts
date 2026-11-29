@@ -300,7 +300,7 @@ const errors: ErrorTexts = {
   "mass.outOfDate": () => "Bu önizleme eskidi. Toplu düzenlemeyi yeniden önizleyin.",
 };
 
-const TRAIT_NAMES_TR: readonly string[] = [
+const TRAIT_NAMES_TR: readonly (string | undefined)[] = [
   "Topla sol kanattan ilerler",
   "Topla sağ kanattan ilerler",
   "Topla merkezden ilerler",
@@ -362,6 +362,9 @@ const TRAIT_NAMES_TR: readonly string[] = [
   "Sağ kanattan içeri kat eder",
   "Erken orta yapar",
   "Topu savunmadan çıkarır",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Topu ayaklarıyla oynar"
 ];
 
@@ -681,6 +684,11 @@ export const tr: Strings = {
     potentialAbility: "Potansiyel yetenek",
     potentialAbilityShort: "PY",
     potentialRange: "Potansiyel bir aralık olarak belirlenmiş",
+    recommendedAbility: "Önerilen",
+    recommendedAbilityTip: "Bu nitelikleri koruyan MY. Oyun nitelikleri zamanla MY'ye çeker.",
+    abilityOverMost: (fitted: number) => `Nitelikler ${fitted} tutuyor`,
+    abilityOverMostTip: (most: number) => `MY en çok ${most} olur.`,
+    abilityAbovePotential: "PY'nin üstünde",
 
     // Attributes
     technical: "Teknik",
@@ -1580,6 +1588,9 @@ export const tr: Strings = {
       `Grafikler: ${format(clubLogos)} kulüp logosu · ${format(flags)} bayrak · ${format(faces)} yüz`,
     none: "Grafik paketi bulunamadı",
     noneHint: "Logo ve yüz paketleri FM27'nin graphics klasörüne kurulur.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Oyundan: ${format(clubLogos)} kulüp logosu · ${format(flags)} bayrak · ${format(faces)} yüz`,
+    gameHint: "Pakette olmayan resmin yerine oyunun kendi resmi gösterilir. Oyunda yalnızca lisanslı liglerin resimleri var.",
   },
 
   compatibility: {
@@ -3116,8 +3127,10 @@ export const tr: Strings = {
       hb: "Gerideki Ön Libero",
       ddm: "Geri Düşen Ön Libero",
       pdm: "Baskı Yapan Ön Libero",
+      wdm: "Geniş Alanda Oynayan Defansif Orta Saha",
       bbm: "Box-to-Box Orta Saha",
       bbp: "Box-to-Box Oyun Kurucu",
+      dlp: "Derin Oyun Kurucu",
       cm: "Merkez Orta Saha",
       pcm: "Baskı Yapan Orta Saha",
       scm: "Perdeleyen Orta Saha",
@@ -3128,12 +3141,15 @@ export const tr: Strings = {
       oam: "Kontra Çıkışlı Ofansif Orta Saha",
       w: "Kanat",
       if: "İçe Kat Eden Forvet",
+      iw: "İç Kanat Oyuncusu",
       pw: "Oyun Kurucu Kanat",
       wfd: "Kanat Forvet",
       tw: "Takip Eden Kanat",
       iow: "İçeriden Kontra Kanadı",
+      wow: "Hareketli Kanat Oyuncusu",
       cfd: "Santrfor",
       dlf: "Geride Oynayan Forvet",
+      chf: "İç Forvet",
       p: "Fırsatçı Forvet",
       tcf: "Takip Eden Santrfor",
       ocf: "Kontra Santrforu",

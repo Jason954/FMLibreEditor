@@ -388,7 +388,7 @@ const CLAUSE_NAMES_RU: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask. */
-const TRAIT_NAMES_RU: readonly string[] = [
+const TRAIT_NAMES_RU: readonly (string | undefined)[] = [
   "Проходит с мячом по левому флангу",
   "Проходит с мячом по правому флангу",
   "Проходит с мячом через центр",
@@ -450,6 +450,9 @@ const TRAIT_NAMES_RU: readonly string[] = [
   "Смещается в центр с правого фланга",
   "Рано навешивает",
   "Выводит мяч из обороны",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Играет ногами",
 ];
 
@@ -722,6 +725,11 @@ export const ru: Strings = {
     potentialAbility: "Потенциал",
     potentialAbilityShort: "ПОТ",
     potentialRange: "Потенциал задан диапазоном",
+    recommendedAbility: "Рекомендуемый",
+    recommendedAbilityTip: "ТУ, при котором эти атрибуты сохранятся. Игра подтягивает атрибуты к ТУ.",
+    abilityOverMost: (fitted: number) => `Атрибуты тянут на ${fitted}`,
+    abilityOverMostTip: (most: number) => `ТУ не бывает выше ${most}.`,
+    abilityAbovePotential: "Выше ПОТ",
 
     // Attributes
     technical: "Технические",
@@ -1611,6 +1619,10 @@ export const ru: Strings = {
       `${counted(flags, "флаг", "флага", "флагов")} · ${counted(faces, "лицо", "лица", "лиц")}`,
     none: "Графические паки не найдены",
     noneHint: "Паки логотипов и лиц кладутся в папку graphics FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Из игры: ${counted(clubLogos, "логотип", "логотипа", "логотипов")} клубов · ` +
+      `${counted(flags, "флаг", "флага", "флагов")} · ${counted(faces, "лицо", "лица", "лиц")}`,
+    gameHint: "Если в паке нет изображения, показывается изображение из самой игры. В игре они есть только для лицензированных лиг.",
   },
 
   compatibility: {
@@ -3080,8 +3092,10 @@ export const ru: Strings = {
       hb: "Хавбек",
       ddm: "Опускающийся опорный полузащитник",
       pdm: "Прессингующий опорный полузащитник",
+      wdm: "Страхующий фланг опорный полузащитник",
       bbm: "Полузащитник «от штрафной до штрафной»",
       bbp: "Плеймейкер «от штрафной до штрафной»",
+      dlp: "Оттянутый плеймейкер",
       cm: "Центральный полузащитник",
       pcm: "Прессингующий центральный полузащитник",
       scm: "Прикрывающий центральный полузащитник",
@@ -3092,12 +3106,15 @@ export const ru: Strings = {
       oam: "Атакующий полузащитник-отдушина",
       w: "Вингер",
       if: "Инсайд",
+      iw: "Переставленный крайний полузащитник",
       pw: "Вингер-плеймейкер",
       wfd: "Фланговый нападающий",
       tw: "Отрабатывающий вингер",
       iow: "Инсайд-отдушина",
+      wow: "Крайний полузащитник-аутлет",
       cfd: "Центральный нападающий",
       dlf: "Оттянутый нападающий",
+      chf: "Проникающий форвард",
       p: "Браконьер",
       tcf: "Отрабатывающий центральный нападающий",
       ocf: "Центральный нападающий-отдушина",

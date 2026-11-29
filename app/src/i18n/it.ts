@@ -178,7 +178,7 @@ const CLAUSE_NAMES_IT: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's Italian names. */
-const TRAIT_NAMES_IT: readonly string[] = [
+const TRAIT_NAMES_IT: readonly (string | undefined)[] = [
   "Corre con la palla verso sinistra",
   "Corre con la palla verso destra",
   "Corre con la palla per vie centrali",
@@ -240,6 +240,9 @@ const TRAIT_NAMES_IT: readonly string[] = [
   "Si accentra dalla fascia destra palla al piede",
   "Cross anticipati",
   "Esce palla al piede dalla difesa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Gioca la palla con i piedi",
 ];
 
@@ -728,6 +731,11 @@ export const it: Strings = {
     potentialAbility: "Abilità potenziale",
     potentialAbilityShort: "AP",
     potentialRange: "Potenziale impostato come intervallo",
+    recommendedAbility: "Consigliata",
+    recommendedAbilityTip: "L'AA che mantiene questi attributi. Il gioco riporta gli attributi verso l'AA.",
+    abilityOverMost: (fitted: number) => `Gli attributi valgono ${fitted}`,
+    abilityOverMostTip: (most: number) => `L'AA arriva fino a ${most}.`,
+    abilityAbovePotential: "Sopra l'AP",
 
     // Attributi
     technical: "Tecnica",
@@ -1649,6 +1657,10 @@ export const it: Strings = {
       `${format(flags)} ${flags === 1 ? "bandiera" : "bandiere"} · ${format(faces)} ${faces === 1 ? "volto" : "volti"}`,
     none: "Nessun pacchetto grafico trovato",
     noneHint: "I pacchetti di loghi e volti vanno nella cartella graphics di FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Dal gioco: ${format(clubLogos)} ${clubLogos === 1 ? "logo" : "loghi"} di società · ` +
+      `${format(flags)} ${flags === 1 ? "bandiera" : "bandiere"} · ${format(faces)} ${faces === 1 ? "volto" : "volti"}`,
+    gameHint: "Dove un pacchetto non ha l'immagine, si vede quella del gioco. Il gioco le ha solo per i campionati su licenza.",
   },
 
   compatibility: {
@@ -3202,8 +3214,10 @@ export const it: Strings = {
       hb: "Centrale aggiunto in costruzione",
       ddm: "Centrale aggiunto in difesa",
       pdm: "Mediano di quantità",
+      wdm: "Mediano di copertura in fascia",
       bbm: "Tuttocampista",
       bbp: "Regista mobile",
+      dlp: "Regista arretrato",
       cm: "Centrocampista centrale",
       pcm: "Centrocampista di quantità",
       scm: "Centrocampista di interdizione",
@@ -3214,12 +3228,15 @@ export const it: Strings = {
       oam: "Trequartista centrale avanzato",
       w: "Ala",
       if: "Attaccante che si accentra",
+      iw: "Ala che si accentra",
       pw: "Regista largo",
       wfd: "Attaccante laterale",
       tw: "Ala tornante",
       iow: "Ala invertita d'attacco",
+      wow: "Ala alta",
       cfd: "Centravanti",
       dlf: "Attaccante di manovra",
+      chf: "Attaccante di movimento",
       p: "Attaccante d'area",
       tcf: "Centravanti di copertura",
       ocf: "Riferimento offensivo",

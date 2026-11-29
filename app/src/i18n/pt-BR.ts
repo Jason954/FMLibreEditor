@@ -240,7 +240,7 @@ const CLAUSE_NAMES_EN: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_EN: readonly string[] = [
+const TRAIT_NAMES_EN: readonly (string | undefined)[] = [
   "Corre com a bola pela esquerda",
   "Corre com a bola pela direita",
   "Corre com a bola pelo meio",
@@ -302,6 +302,9 @@ const TRAIT_NAMES_EN: readonly string[] = [
   "Corta para dentro pela ponta direita",
   "Cruza cedo",
   "Sai jogando com a bola da defesa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Joga com os pés"
 ];
 
@@ -595,6 +598,11 @@ export const ptBR: Strings = {
     potentialAbilityShort: "POT",
     /** Hover text of a potential ability that is set as a range (the game stores it as a negative number). */
     potentialRange: "Potencial definido como faixa",
+    recommendedAbility: "Recomendada",
+    recommendedAbilityTip: "A HA que mantém esses atributos. O jogo aproxima os atributos da HA.",
+    abilityOverMost: (fitted: number) => `Atributos valem ${fitted}`,
+    abilityOverMostTip: (most: number) => `A HA vai até ${most}.`,
+    abilityAbovePotential: "Acima do POT",
 
     // Attributes
     technical: "Técnicos",
@@ -1753,6 +1761,12 @@ export const ptBR: Strings = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "Nenhum pacote gráfico encontrado",
     noneHint: "Pacotes de escudos e rostos vão na pasta de gráficos do FM27.",
+    /** The game's own pictures, which are shown where the packs have none. */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `Do jogo: ${format(clubLogos)} ${clubLogos === 1 ? "escudo" : "escudos"} · ` +
+      `${format(flags)} ${flags === 1 ? "bandeira" : "bandeiras"} · ${format(faces)} ${faces === 1 ? "rosto" : "rostos"}`,
+    /** The hover text of that line. */
+    gameHint: "Onde um pacote não tem a imagem, aparece a do próprio jogo. O jogo só tem imagens das ligas licenciadas.",
   },
 
   /**
@@ -3428,8 +3442,10 @@ export const ptBR: Strings = {
       hb: "Volante de Contenção",
       ddm: "Volante Recuado",
       pdm: "Volante de Pressão",
+      wdm: "Volante de Cobertura Aberto",
       bbm: "Meio-campista de Área a Área",
       bbp: "Armador de Área a Área",
+      dlp: "Armador Recuado",
       cm: "Meio-campista Central",
       pcm: "Meio-campista de Pressão",
       scm: "Meio-campista de Proteção",
@@ -3440,15 +3456,20 @@ export const ptBR: Strings = {
       oam: "Meia Atacante de Referência",
       w: "Ponta",
       if: "Ponta Invertido",
+      iw: "Ponta por Dentro",
       pw: "Ponta Armador",
       wfd: "Atacante Aberto",
       tw: "Ponta de Acompanhamento",
       iow: "Ponta Invertido de Referência",
+      wow: "Ponta Aberto de Referência",
       cfd: "Centroavante",
       dlf: "Atacante Recuado",
+      chf: "Atacante de Corredor",
       p: "Oportunista",
       tcf: "Centroavante de Acompanhamento",
       ocf: "Centroavante de Referência",
+      gk: "Goleiro",
+      wm: "Meio-campista de Lado",
     } as Record<string, string>,
     reasons: {
       listed: () => "Na lista de transferências",

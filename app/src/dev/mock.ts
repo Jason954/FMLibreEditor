@@ -4328,6 +4328,12 @@ function mockLeagues(filter: ClubFilter): League[] {
   );
 }
 
+/**
+ * The fixture clubs whose transfer budget is no amount the board gave: FM stores -1 where the board has set none, and
+ * less for a club that spent more than its board gave (Sampdoria's was -£124,633 on a Game Pass save).
+ */
+const TRANSFER_BUDGETS: Record<number, number> = { 528: -1, 535: -1_250_000 };
+
 /** Made-up but self-consistent profile for a fixture club; women's clubs have no finances. */
 function clubDetails(club: ClubSummary): ClubDetails {
   const next = random(club.uid);
@@ -4348,7 +4354,7 @@ function clubDetails(club: ClubSummary): ClubDetails {
       ? null
       : {
           balance: Math.round((next() - 0.2) * 200_000_000),
-          transferBudget: Math.round(next() * 60_000_000),
+          transferBudget: TRANSFER_BUDGETS[club.uid] ?? Math.round(next() * 60_000_000),
           wageBudget: Math.round(1_000_000 + next() * 3_000_000),
           totalWageBudget: Math.round(1_200_000 + next() * 3_200_000),
           ticketPrice: Math.round(20 + next() * 60),
@@ -4792,8 +4798,13 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return { ...info, refrozen: again } as T;
     }
     case "graphics_info":
-      // A plain browser has no graphics packs: every picture falls back.
-      return { root: null, ready: true, counts: { clubLogos: 0, faces: 0, flags: 0, competitionLogos: 0 } } as T;
+      // A plain browser has no graphics packs, nor the game's pictures: every picture falls back.
+      return {
+        root: null,
+        ready: true,
+        counts: { clubLogos: 0, faces: 0, flags: 0, competitionLogos: 0 },
+        game: null,
+      } as T;
     case "allow_editing": {
       if (!mockConnection) {
         throw failure("app.notConnected", "Not connected to the game");
