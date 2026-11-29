@@ -81,7 +81,9 @@ pub use details::{
     ATTRIBUTE_GROUPS, Attribute, Clause, Concern, ConcernSubject, Contract, International, PERSONALITY, POSITIONS,
     PlayerDetails, Reputation, read_player_details,
 };
-pub use diagnostics::{date_line, diagnostics_report, layout_line, manager_line, retirement_line, saves_loaded_line};
+pub use diagnostics::{
+    date_line, diagnostics_report, finance_line, layout_line, manager_line, retirement_line, saves_loaded_line,
+};
 pub use edit::{Change, EditError, Entity, Field, Kind, LOAN_EXPIRES, LOAN_OPTION_FEE, Scale, Target, fields};
 pub use export::{ChangeRow, ExportFormat, ExportHeader, Exported, export_changes};
 pub use familiarity::{Familiarity, TacticsPlan, TacticsSet, TrainingHistory};
@@ -135,7 +137,9 @@ pub use scouting::{
     ScoutError, ScoutOrder, ScoutPosition, ScoutRequest, Scouted, Side, Suggestion, TacticSlot, role, role_of_mask,
     scout_position,
 };
-pub use session::{ArraySource, IGNORE_PROFILES, SaveVouched, Session, SessionError, find_game, profiles_ignored};
+pub use session::{
+    ArraySource, FinanceClass, IGNORE_PROFILES, SaveVouched, Session, SessionError, find_game, profiles_ignored,
+};
 pub use signing::NewContract;
 pub use sponsorship::{Sponsorship, SponsorshipReadError, SponsorshipUnavailable, kind_name as sponsorship_kind_name};
 pub use squad::{CaptainPlan, CaptainRole, CaptainSet, ClubTeam, LinkedTeam, Loan, SquadMember};

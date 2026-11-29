@@ -18,7 +18,7 @@ use fmlibre_core::{
     PersonNames, Picture, PlayerFilter, PlayerIndex, PlayerOrder, PlayerSort, PrizeAmount, PrizeMoney, PrizeStage,
     ProfileNotes, Purpose, STAFF_ATTRIBUTE_GROUPS, SUPPORTER_MIX, SUPPORTER_TRAITS, Scale, ScanOptions, ScoutOrder,
     ScoutRequest, Season, Session, SessionError, SponsorshipReadError, SquadRule, StaffIndex, Target, Tie, TieTarget,
-    date_line, diagnostics_report, find_game, job_name, layout_line, manager_line, nations, profile_text,
+    date_line, diagnostics_report, finance_line, find_game, job_name, layout_line, manager_line, nations, profile_text,
     retirement_line, saves_loaded_line, scan_object_arrays, sort_players,
 };
 #[cfg(target_os = "macos")]
@@ -3758,13 +3758,13 @@ fn profile(session: &Session, out: Option<&Path>) -> Result<()> {
     // Not one of the checks: a finance record or a team's tactics laid out otherwise leave only the finances or the
     // tactic in use unread, which is easy to miss.
     println!("Object layout: {}", layout_line(session));
-    match session.finance_class() {
-        Some(_) => println!("Club finances: the class of the full finance record is found."),
-        None => println!(
-            "Club finances: no class of the full finance record is found, so no club's finances are read; where the \
-             game keeps finances for the clubs of the leagues being played, the record has moved (see `fields club \
-             --stats` and DEVELOPING.md)."
-        ),
+    println!("Club finances: {}", finance_line(session));
+    let real = session.finance_class().and_then(|class| session.finance_records(class.vtable()));
+    if real.is_none_or(|(_, real)| real == 0) {
+        println!(
+            "  Where the game keeps finances for the clubs of the leagues being played, the record has moved (see \
+             `fields club --stats` and DEVELOPING.md)."
+        );
     }
     let club_index = ClubIndex::new(session.clubs()?);
     let members = session.staff()?;
@@ -5137,10 +5137,7 @@ fn fields(session: &Session, entity: Entity, stats: bool) -> Result<()> {
     }
     println!("Read {read} of {} {entity} objects in {:.1} s.", targets.len(), started.elapsed().as_secs_f64());
     if entity == Entity::Club {
-        match session.finance_class() {
-            Some(class) => println!("Full finance record class: {class:#x}"),
-            None => println!("Full finance record class: not found; finances are not writable"),
-        }
+        println!("Club finances: {}", finance_line(session));
     }
     println!();
     println!("{:<30}  {:>25}  {:>25}  {:>11}  {:>9}", "Field", "Writes", "Found", "Implausible", "No record");
