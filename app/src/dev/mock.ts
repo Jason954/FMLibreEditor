@@ -4267,6 +4267,12 @@ function mockLeagues(filter: ClubFilter): League[] {
   );
 }
 
+/**
+ * The fixture clubs whose transfer budget is no amount the board gave: FM stores -1 where the board has set none, and
+ * less for a club that spent more than its board gave (Sampdoria's was -£124,633 on a Game Pass save).
+ */
+const TRANSFER_BUDGETS: Record<number, number> = { 528: -1, 535: -1_250_000 };
+
 /** Made-up but self-consistent profile for a fixture club; women's clubs have no finances. */
 function clubDetails(club: ClubSummary): ClubDetails {
   const next = random(club.uid);
@@ -4287,7 +4293,7 @@ function clubDetails(club: ClubSummary): ClubDetails {
       ? null
       : {
           balance: Math.round((next() - 0.2) * 200_000_000),
-          transferBudget: Math.round(next() * 60_000_000),
+          transferBudget: TRANSFER_BUDGETS[club.uid] ?? Math.round(next() * 60_000_000),
           wageBudget: Math.round(1_000_000 + next() * 3_000_000),
           totalWageBudget: Math.round(1_200_000 + next() * 3_200_000),
           ticketPrice: Math.round(20 + next() * 60),
