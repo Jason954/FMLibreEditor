@@ -909,14 +909,12 @@ impl Connection {
             (Entity::Player, key) if key.starts_with("name.") => {
                 let to = &logged.person_name.as_ref()?.to;
                 let now = self.session.player_names(self.players.get(uid)?).ok()?;
-                let held = match key {
-                    "name.first" => now.first,
-                    "name.last" => now.last,
-                    "name.common" => now.common,
-                    "name.full" => now.full,
-                    _ => return None,
-                };
-                Some(held == *to)
+                Some(Self::name_of_kind(key, &now)? == to)
+            }
+            (Entity::Staff, key) if key.starts_with("name.") => {
+                let to = &logged.person_name.as_ref()?.to;
+                let now = self.session.staff_names(self.staff.get(uid)?).ok()?;
+                Some(Self::name_of_kind(key, &now)? == to)
             }
             (entity, key) => {
                 let field = fields.get(&(entity, key.to_owned()))?;
@@ -928,6 +926,18 @@ impl Connection {
                 let to = logged.objects.as_ref()?.to.as_ref()?;
                 Some(self.object_name(key, now, nations).as_ref() == Some(to))
             }
+        }
+    }
+
+    /// The name of the kind `key` names (`name.first`, `name.last`, `name.common` or `name.full`), as `names` has it;
+    /// none where `key` names another field.
+    fn name_of_kind<'a>(key: &str, names: &'a PersonNames) -> Option<&'a Option<String>> {
+        match key {
+            "name.first" => Some(&names.first),
+            "name.last" => Some(&names.last),
+            "name.common" => Some(&names.common),
+            "name.full" => Some(&names.full),
+            _ => None,
         }
     }
 
@@ -1639,19 +1649,24 @@ impl Connection {
         self.push_log(LoggedChange { stadium: Some(stadium), undo: Some(Undo::Stadium(done)), ..entry })
     }
 
-    /// Logs a change of a player's name just written, as a change of his field `name.first`, `name.last`,
-    /// `name.common` or `name.full` from one length in bytes to the other (0 for none), with the names.
-    fn log_name(&mut self, done: NameChange) -> LoggedChange {
+    /// Logs a change of a person's name just written, as a change of his field `name.first`, `name.last`,
+    /// `name.common` or `name.full` from one length in bytes to the other (0 for none), with the names. `entity` is the
+    /// kind of person renamed, a player or a member of staff.
+    fn log_name(&mut self, done: NameChange, entity: Entity) -> LoggedChange {
         let bytes = |name: &Option<String>| name.as_ref().map_or(0, |name| name.len() as i64);
         let change = Change {
-            entity: Entity::Player,
+            entity,
             uid: done.person,
             field: format!("name.{}", done.kind.key()),
             old: bytes(&done.from),
             new: bytes(&done.to),
         };
+        let shown = match entity {
+            Entity::Staff => self.staff_name(done.person),
+            _ => self.player_name(done.person),
+        };
         let person_name = PersonNameChange { from: done.from.clone(), to: done.to.clone() };
-        let entry = self.entry(change, self.player_name(done.person), None);
+        let entry = self.entry(change, shown, None);
         self.push_log(LoggedChange { person_name: Some(person_name), undo: Some(Undo::Name(done)), ..entry })
     }
 
@@ -1665,6 +1680,19 @@ impl Connection {
         self.players.rename(uid, |player| {
             player.name = shown;
             player.full_name = names.full;
+        });
+    }
+
+    /// Reads the names of the member of staff `uid` again into his row of the list, after the editor gave him another
+    /// one or put his old one back: the name he is shown and found by, and his full name.
+    fn renamed_staff(&mut self, uid: u32) {
+        let Some(names) = self.staff.get(uid).and_then(|member| self.session.staff_names(member).ok()) else {
+            return;
+        };
+        let shown = names.shown(uid);
+        self.staff.rename(uid, |member| {
+            member.name = shown;
+            member.full_name = names.full;
         });
     }
 
@@ -2269,7 +2297,10 @@ impl Connection {
             Some(Undo::Stadium(renamed)) => self.undo_stadium(&renamed)?,
             Some(Undo::Name(done)) => {
                 self.session.undo_name_change(&done)?;
-                self.renamed_player(done.person);
+                match entry.change.entity {
+                    Entity::Staff => self.renamed_staff(done.person),
+                    _ => self.renamed_player(done.person),
+                }
             }
             Some(Undo::Move(moved)) => {
                 // The fee goes back first, by what it changed; if the player cannot go back, it is paid again.
@@ -5312,7 +5343,36 @@ fn rename_player(
     let plan = connection.session.plan_player_name(player, kind, name.as_deref())?;
     let done = connection.session.apply_name_change(&plan)?;
     connection.renamed_player(uid);
-    Ok(connection.log_name(done))
+    Ok(connection.log_name(done, Entity::Player))
+}
+
+/// The names of the member of staff `uid` as stored, and how many new names the game's tables of names take (see
+/// `names.rs`). Only reads memory.
+#[tauri::command]
+fn staff_names(state: State<'_, AppState>, uid: u32) -> Result<PersonNames, Failure> {
+    let guard = state.0.lock()?;
+    let connection = guard.as_ref().ok_or_else(not_connected)?;
+    let member = connection.staff.get(uid).ok_or_else(|| not_found(Entity::Staff, uid))?;
+    Ok(connection.session.staff_names(member)?)
+}
+
+/// Gives the member of staff `uid` the name `name` of kind `kind` (his first, last, common or full name), or with none
+/// takes his common or full name away, as the game names a person it makes (see `names.rs`). Logged and undone like any
+/// change. The game keeps people's names in its saves, so the name stays once the game is saved.
+#[tauri::command]
+fn rename_staff(
+    state: State<'_, AppState>,
+    uid: u32,
+    kind: NameKind,
+    name: Option<String>,
+) -> Result<LoggedChange, Failure> {
+    let mut guard = state.0.lock()?;
+    let connection = guard.as_mut().ok_or_else(not_connected)?;
+    let member = connection.staff.get(uid).ok_or_else(|| not_found(Entity::Staff, uid))?;
+    let plan = connection.session.plan_staff_name(member, kind, name.as_deref())?;
+    let done = connection.session.apply_name_change(&plan)?;
+    connection.renamed_staff(uid);
+    Ok(connection.log_name(done, Entity::Staff))
 }
 
 /// Gives the contract of the player `uid`, which has none, a release clause of `amount` pounds, where its list has
@@ -6354,6 +6414,8 @@ pub fn run() {
             rename_stadium,
             player_names,
             rename_player,
+            staff_names,
+            rename_staff,
             homegrown_rules,
             club_squads,
             scouting_overview,

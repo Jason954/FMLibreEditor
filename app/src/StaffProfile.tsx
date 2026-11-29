@@ -5,6 +5,7 @@ import { changeStaffJob, offeredStaffJobs } from "./editing";
 import { describeError } from "./format";
 import { jobLabel, profileText, STAFF_ATTRIBUTE_LABELS, type StaffAttributeKey } from "./labels";
 import { MoveButton } from "./MoveDialog";
+import { RenameButton } from "./NamesDialog";
 import { ClubLogo, NationFlag, PersonFace, PICTURE_SIZE, WithPicture } from "./Picture";
 import { ReleaseButton } from "./ReleaseDialog";
 import {
@@ -140,6 +141,7 @@ export function StaffProfile({ member, version, onClose }: StaffProfileProps) {
                 member={{ uid: info.uid, name: info.name, club: info.club, clubUid: info.clubUid }}
               />
             )}
+            <RenameButton person={{ uid: info.uid, name: info.name }} kind="staff" />
           </div>
         )
       }
