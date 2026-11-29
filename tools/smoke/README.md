@@ -29,7 +29,9 @@ Each check prints a line: `PASS`, `FAIL` or `SKIP`. The screenshots and `results
 `tools/smoke/out/<date-time>/`, which git ignores. The run exits with 1 when a check failed.
 
 The copy of the app the tests start has its own WebView2 profile and its own data folder (`FMLIBRE_DATA`) under that
-folder, so it neither joins the copy you have open nor touches your `frozen.json`. It debugs on port 9341, as does the
+folder, so it neither joins the copy you have open nor touches your `frozen.json`. On Windows the app lets one copy
+run at a time, and a second start only brings the first one's window to the front; a copy started with `FMLIBRE_DATA`
+is not held back, so the tests' copies run beside each other and beside yours. It debugs on port 9341, as does the
 copy for the unknown build once the first is closed; the `history` and `freeze` tests start copies beside the
 first, on the data folder of the first, which debug two and four ports higher, on 9343 and 9345 (the `progress`
 test's two copies too, and the `boost` test's three, on a data folder of their own), and the `whatsnew`
