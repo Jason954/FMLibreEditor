@@ -22,6 +22,7 @@ import {
   undoChange,
 } from "./editing";
 import { describeError, formatDate, formatNumber } from "./format";
+import { TacticsDialog } from "./TacticsDialog";
 import { intlLocale } from "./i18n";
 import { InfoTip } from "./InfoTip";
 import {
@@ -233,6 +234,10 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
   const [batchTraitsOpen, setBatchTraitsOpen] = useState(false);
   const batchTraitsButton = useRef<HTMLButtonElement>(null);
   const wasBatchTraitsOpen = useRef(false);
+  // Whether the tactics dialog is open, and for which team; its button takes focus back once it is closed.
+  const [tacticsTeam, setTacticsTeam] = useState<ClubTeam | null>(null);
+  const tacticsButton = useRef<HTMLButtonElement>(null);
+  const wasTactics = useRef(false);
   // The team that is shown, by its place among those the squad shows: the club's own, then its linked teams.
   const [teamSlot, setTeamSlot] = useState(0);
   const [order, setOrder] = useState(DEFAULT_ORDER);
@@ -298,6 +303,14 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
     wasBatchTraitsOpen.current = batchTraitsOpen;
   }, [batchTraitsOpen]);
 
+  // And the tactics dialog, to the button that set it.
+  useEffect(() => {
+    if (wasTactics.current && tacticsTeam === null) {
+      tacticsButton.current?.focus();
+    }
+    wasTactics.current = tacticsTeam !== null;
+  }, [tacticsTeam]);
+
   // A write can take the button that had focus out of play: Heal all once nobody is injured, Undo once it is done.
   // Focus then goes to the line under the buttons, so that someone using the keyboard stays in the tab.
   useEffect(() => {
@@ -349,7 +362,7 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
           : 0;
       const untrained =
         ran("maxTactics") || ran("minTactics")
-          ? target.players.filter((player) => player.tactics !== null && !player.trains).length
+          ? target.players.filter((player) => player.playsHere && player.tactics !== null && !player.trains).length
           : 0;
       const skipped = report.skipped.map((step) => text.atItsBestSkipped(stepName(step.action), describeError(step.reason)));
       const notes = [
@@ -496,7 +509,9 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
               editable={editable}
               busy={busy}
               onAction={(action) => void act(team, action)}
+              onTactics={() => setTacticsTeam(team)}
               onDestroy={() => setDestroying(team)}
+              tacticsRef={tacticsButton}
               destroyRef={destroyButton}
               onBatchTraits={() => setBatchTraitsOpen(true)}
               batchTraitsRef={batchTraitsButton}
@@ -567,6 +582,31 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
       )}
 
       {shown && <PlayerDialog player={shown} version={version} onClose={() => setShown(null)} />}
+      {tacticsTeam && (
+        <TacticsDialog
+          clubUid={clubUid}
+          clubName={clubName}
+          team={tacticsTeam}
+          onApplied={(report) => {
+            const untrained = tacticsTeam.players.filter(
+              (player) => player.playsHere && player.tactics !== null && !player.trains,
+            ).length;
+            const notes = [
+              text.written(report.applied),
+              untrained > 0 ? text.tacticsUntrained(untrained) : null,
+            ];
+            setResult({
+              team: slot,
+              message: notes.filter((n) => n !== null).join(" · "),
+              failed: false,
+              problems: refusalLines(report.failed),
+              undo: report.applied > 0 ? () => undoBatch(report.batch) : null,
+            });
+            onEdited();
+          }}
+          onClose={() => setTacticsTeam(null)}
+        />
+      )}
       {destroying && (
         <DestroyDialog
           club={clubName}
@@ -667,8 +707,11 @@ interface TeamActionsProps {
   /** Whether a write is under way. */
   busy: boolean;
   onAction: (action: TeamAction) => void;
+  onTactics: () => void;
   /** Destroy asks first: this opens its question. */
   onDestroy: () => void;
+  /** The Set tactics button, which takes focus back once its dialog is closed. */
+  tacticsRef: Ref<HTMLButtonElement>;
   /** The Destroy button, which takes focus back once the question is answered. */
   destroyRef: Ref<HTMLButtonElement>;
   /** Opens the batch traits dialog for the shown team. */
@@ -678,19 +721,21 @@ interface TeamActionsProps {
 }
 
 /**
- * Team at its best (Heal all, Inspire all, Refresh all, Max cohesion and Max tactics in one go), the More actions menu
- * with each action on its own (those five, Lift bans and Max attributes) and Batch traits, which opens its dialog, and
- * Destroy in red, for the shown team: three buttons, which fit one line in every language. Heal all and Lift bans say
- * how many players are injured or banned and wait until somebody is, Max cohesion until somebody's cohesion can be read
- * and Max tactics until somebody's familiarity with the tactic can; every one waits while the game cannot be written
- * to, and says why.
+ * Team at its best (Heal all, Inspire all, Refresh all, Max cohesion and Max tactics in one go), Set tactics, the More
+ * actions menu with each action on its own (those five, Lift bans and Max attributes) and Batch traits, which opens its
+ * dialog, and Destroy in red, for the shown team: four buttons, which wrap onto a second line where the panel is narrow. Heal all and Lift
+ * bans say how many players are injured or banned and wait until somebody is, Max cohesion until somebody's cohesion can
+ * be read, Set tactics and Max tactics until somebody's familiarity with the tactic can; every one waits while the game
+ * cannot be written to, and says why.
  */
 function TeamActions({
   team,
   editable,
   busy,
   onAction,
+  onTactics,
   onDestroy,
+  tacticsRef,
   destroyRef,
   onBatchTraits,
   batchTraitsRef,
@@ -700,8 +745,8 @@ function TeamActions({
   const banned = team.players.filter((player) => player.bans > 0).length;
   // Those whose cohesion with the club the editor can read, and so set.
   const cohesive = team.players.filter((player) => player.cohesion !== null).length;
-  // Those whose familiarity with the team's tactic the editor can read, and so set.
-  const tactical = team.players.filter((player) => player.tactics !== null).length;
+  // Those who play here and whose familiarity with the team's tactic the editor can read, and so set.
+  const tactical = team.players.filter((player) => player.playsHere && player.tactics !== null).length;
   const empty = team.players.length === 0;
   // What a button's hover text says: why it waits, or else what it does.
   const hover = (does: string, waiting: string | null) => (!editable ? readOnlyNote : (waiting ?? does));
@@ -730,6 +775,15 @@ function TeamActions({
         waiting={!editable || empty}
         busy={busy}
         onPress={() => onAction("atItsBest")}
+      />
+      <ActionButton
+        ref={tacticsRef}
+        dialog
+        label={text.customTactics}
+        title={hover(text.customTacticsTitle, tactical === 0 ? text.tacticsNone : null)}
+        waiting={!editable || tactical === 0}
+        busy={busy}
+        onPress={onTactics}
       />
       <TeamActionMenu
         actions={singles}

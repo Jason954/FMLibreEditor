@@ -8238,3 +8238,37 @@ kbd {
 .nation-details {
   margin-bottom: 16px;
 }
+
+/* Tactics dialog: the slider and the number that set the percentage, and the presets under them. */
+.tactics-dialog {
+  max-width: 480px;
+}
+
+.tactics-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tactics-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.tactics-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The percentage itself: narrower than the wage inputs, its digits centred. */
+.move-input.tactics-number {
+  width: 4.5rem;
+  text-align: center;
+}
+
+/* The presets under the slider, across the dialog as the move dialog's switch is. */
+.tactics-presets {
+  margin-top: 10px;
+}

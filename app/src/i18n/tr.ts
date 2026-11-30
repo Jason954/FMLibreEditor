@@ -2478,6 +2478,23 @@ export const tr: Strings = {
       "Okunamıyor: oyunun bu sürümü bunun için kontrol edilmedi ya da oyuncuların hiçbirinin kulüple uyumu yok",
     cohesionWithout: (count: number) => `${format(count)} oyuncunun henüz kulüple uyumu yok`,
     maxTactics: "Taktiği tamamla",
+    customTactics: "Taktiği ayarla…",
+    customTacticsTitle:
+      "Bu takımdaki her oyuncunun takımın oynadığı taktiği, Taktik Etkinliği ekranının sekiz alanında, en iyisinin yüzdesi olarak ne kadar iyi bildiğini ayarla",
+    tacticsDialog: {
+      title: "Taktik aşinalığını ayarla",
+      description: "Bu takımdaki her oyuncunun takımın oynadığı taktiği sekiz alanda ne kadar iyi bildiğini ayarla.",
+      percentage: "Aşinalık",
+      range: "10 ile 100 arasında bir tam sayı",
+      presets: "Yaygın değerler",
+      hint:
+        "Ekranın bir seçenek için gösterdiği en düşük değer olan %10'dan %100'e kadar. Özellikler değişmez. Antrenman " +
+        "eskidikçe, yaklaşık altı hafta sonra alanlar yeniden düşer ve başka bir taktik için yeniden basmak gerekir. Oyun " +
+        "bunları bir kez ilerleyince gösterir: oyunda Devam'a basın",
+      apply: "Ayarla",
+      applying: "Ayarlanıyor…",
+      cancel: "İptal",
+    },
     maxTacticsTitle:
       "Her oyuncunun takımın taktiğini en iyi şekilde bilmesini sağla; antrenman gibi, altı hafta kadar sonra düşer",
     tacticsNone:

@@ -2937,6 +2937,25 @@ export const en = {
     maxTactics: "Max tactics",
     maxTacticsTitle:
       "Have every player know the team's tactic at its best; it fades after some six weeks, as training does",
+    customTactics: "Set tactics…",
+    customTacticsTitle:
+      "Set how well every player in this team knows the tactic it plays, in the eight areas of the Tactical Effectiveness screen, to a percentage of its best",
+    tacticsDialog: {
+      title: "Set tactical familiarity",
+      description: "Set how well every player in this team knows the tactic it plays, across the eight tactical areas.",
+      /** The name of the input for assistive technology, and of the section it is in. */
+      percentage: "Familiarity",
+      /** Why the typed percentage cannot be set. */
+      range: "A whole number from 10 to 100",
+      /** The name of the group of buttons that set a common percentage. */
+      presets: "Common values",
+      /** The line under the buttons in the footer. */
+      hint:
+        "From 10%, the least the screen shows for an option, to 100%. Attributes stay as they are. The areas fall again as the training ages, after some six weeks, and another tactic needs another press. The game shows them once it moves on: press Continue in the game",
+      apply: "Set",
+      applying: "Setting…",
+      cancel: "Cancel",
+    },
     /** Hover text of Max tactics while no player's familiarity with the team's tactic can be read. */
     tacticsNone: "Cannot be read: this game version is not checked for it, or the team does not play a tactic you pick",
     /** After Max tactics: how many players of the team do not train, whose history of training was left as it is. */

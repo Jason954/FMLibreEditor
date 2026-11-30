@@ -2620,6 +2620,25 @@ export const fr: Strings = {
         ? `${format(count)} joueurs n'ont pas encore de cohésion avec le club`
         : `${format(count)} joueur n'a pas encore de cohésion avec le club`,
     maxTactics: "Tactique au maximum",
+    customTactics: "Définir la tactique…",
+    customTacticsTitle:
+      "Définir à quel point chaque joueur de cette équipe connaît la tactique qu'elle joue, dans les huit domaines de " +
+      "l'écran Efficacité tactique, en pourcentage de son maximum",
+    tacticsDialog: {
+      title: "Définir la familiarité tactique",
+      description:
+        "Définir à quel point chaque joueur de cette équipe connaît la tactique qu'elle joue, dans les huit domaines tactiques.",
+      percentage: "Familiarité",
+      range: "Un nombre entier de 10 à 100",
+      presets: "Valeurs courantes",
+      hint:
+        "De 10 %, le minimum que l'écran affiche pour une option, à 100 %. Les attributs ne changent pas. Les domaines " +
+        "baissent de nouveau à mesure que l'entraînement vieillit, au bout de six semaines environ, et une autre tactique " +
+        "demande un autre clic. Le jeu les affiche une fois qu'il avance\u00a0: appuyez sur Continuer dans le jeu",
+      apply: "Définir",
+      applying: "Définition…",
+      cancel: "Annuler",
+    },
     maxTacticsTitle:
       "Faire connaître au mieux la tactique de l'équipe à chaque joueur\u00a0; cela baisse au bout de six semaines environ",
     tacticsNone:

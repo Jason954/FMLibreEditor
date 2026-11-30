@@ -2796,6 +2796,21 @@ export const ptBR: Strings = {
     maxTactics: "Táticas no máximo",
     maxTacticsTitle:
       "Faz todos os jogadores conhecerem a tática do time no nível máximo; isso diminui em cerca de seis semanas, como o treino",
+    customTactics: "Definir táticas…",
+    customTacticsTitle:
+      "Define em que porcentagem do máximo cada jogador deste time conhece a tática que ele joga, nas oito áreas da tela de Eficácia Tática",
+    tacticsDialog: {
+      title: "Definir familiaridade tática",
+      description: "Define em que medida cada jogador deste time conhece a tática que ele joga, nas oito áreas táticas.",
+      percentage: "Familiaridade",
+      range: "Um número inteiro de 10 a 100",
+      presets: "Valores comuns",
+      hint:
+        "De 10%, o mínimo que a tela mostra para uma opção, a 100%. Os atributos não mudam. As áreas voltam a cair à medida que o treino envelhece, após umas seis semanas, e outra tática exige outro clique. O jogo as mostra quando avança: pressione Continuar no jogo",
+      apply: "Definir",
+      applying: "Definindo…",
+      cancel: "Cancelar",
+    },
     tacticsNone: "Não dá para ler: esta versão do jogo não foi verificada para isso, ou o time não joga com uma tática que você escolhe",
     tacticsUntrained: (count: number) =>
       count === 1

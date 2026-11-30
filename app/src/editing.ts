@@ -551,6 +551,10 @@ export const setCaptain = (club: number, team: number, role: CaptainRole, uid: n
 export const teamAction = (club: number, team: number, action: TeamAction) =>
   call<TeamReport>("team_action", { club, team, action });
 
+/** Sets the tactical familiarity of the club's team `team` to a custom percentage (`percent`, 10–100; 0 is Min tactics). */
+export const setTeamTactics = (club: number, team: number, percent: number) =>
+  call<TeamReport>("set_team_tactics", { club, team, percent });
+
 /** Heal all, Inspire all or Refresh all for the players the senior team of the national team `uid` lists. */
 export const nationalTeamAction = (uid: number, action: NationalTeamAction) =>
   call<MassReport>("national_team_action", { uid, action });

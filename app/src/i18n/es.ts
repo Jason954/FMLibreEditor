@@ -2529,6 +2529,24 @@ export const es: Strings = {
     maxTactics: "Táctica al máximo",
     maxTacticsTitle:
       "Que cada jugador conozca al máximo la táctica del equipo; baja en unas seis semanas, como el entrenamiento",
+    customTactics: "Fijar táctica…",
+    customTacticsTitle:
+      "Establece en un porcentaje de su máximo la familiaridad de cada jugador de este equipo con la táctica que juega, en las ocho áreas de la pantalla de Eficacia táctica",
+    tacticsDialog: {
+      title: "Fijar familiaridad táctica",
+      description:
+        "Define la familiaridad de cada jugador de este equipo con la táctica que juega en las ocho áreas tácticas.",
+      percentage: "Familiaridad",
+      range: "Un número entero del 10 al 100",
+      presets: "Valores habituales",
+      hint:
+        "Del 10 %, el mínimo que la pantalla muestra para una opción, al 100 %. Los atributos no cambian. Las áreas " +
+        "vuelven a bajar a medida que el entrenamiento envejece, al cabo de unas seis semanas, y otra táctica necesita " +
+        "otra pulsación. El juego las muestra cuando avanza: pulsa Continuar en el juego",
+      apply: "Fijar",
+      applying: "Fijando…",
+      cancel: "Cancelar",
+    },
     tacticsNone:
       "No se puede leer: esta versión del juego no se ha comprobado, o el equipo no juega una táctica que elijas tú",
     tacticsUntrained: (count: number) =>

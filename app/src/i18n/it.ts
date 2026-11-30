@@ -2553,6 +2553,24 @@ export const it: Strings = {
     cohesionNone:
       "Non leggibile: questa versione del gioco non è stata verificata, oppure nessun giocatore ha affiatamento con la società",
     maxTactics: "Tattica al massimo",
+    customTactics: "Imposta tattica…",
+    customTacticsTitle:
+      "Imposta in percentuale del massimo quanto ogni giocatore di questa squadra conosce la tattica che gioca, nelle otto aree della schermata Efficacia tattica",
+    tacticsDialog: {
+      title: "Imposta familiarità tattica",
+      description:
+        "Imposta quanto ogni giocatore di questa squadra conosce la tattica che gioca, nelle otto aree tattiche.",
+      percentage: "Familiarità",
+      range: "Un numero intero da 10 a 100",
+      presets: "Valori comuni",
+      hint:
+        "Dal 10%, il minimo che la schermata mostra per un'opzione, al 100%. Gli attributi restano come sono. Le aree " +
+        "tornano a calare man mano che l'allenamento invecchia, dopo circa sei settimane, e un'altra tattica chiede un " +
+        "altro clic. Il gioco le mostra quando va avanti: premi Continua nel gioco",
+      apply: "Imposta",
+      applying: "Impostazione…",
+      cancel: "Annulla",
+    },
     maxTacticsTitle:
       "Fa conoscere al meglio a ogni giocatore la tattica della squadra; cala dopo circa sei settimane, come l'allenamento",
     tacticsNone:
