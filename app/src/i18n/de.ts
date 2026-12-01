@@ -1596,6 +1596,11 @@ export const de: Strings = {
     settingsLabel: "Einstellungen",
     languageLabel: "Sprache",
     currencyLabel: "Währung",
+    themeLabel: "Design",
+    themeSystem: "System",
+    themeLight: "Hell",
+    themeDark: "Dunkel",
+    settingsBack: "Zurück",
 
     noteEditable: "Änderungen erreichen das Spiel erst, wenn Sie sie anwenden. Sichern Sie vorher Ihren Spielstand.",
     noteReadOnly: "Schreibgeschützt: Windows hat FMLibreEditor nicht erlaubt, in das Spiel zu schreiben.",

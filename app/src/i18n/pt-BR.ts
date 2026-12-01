@@ -1656,6 +1656,11 @@ export const ptBR: Strings = {
     settingsLabel: "Configurações",
     languageLabel: "Idioma",
     currencyLabel: "Moeda",
+    themeLabel: "Tema",
+    themeSystem: "Sistema",
+    themeLight: "Claro",
+    themeDark: "Escuro",
+    settingsBack: "Voltar",
 
     // The note at the foot of the sidebar; which one shows depends on the connection (see `ConnectionInfo.editable`).
     /** Connected, and the game was opened for writing. */

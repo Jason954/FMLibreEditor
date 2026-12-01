@@ -1617,6 +1617,11 @@ export const fr: Strings = {
     settingsLabel: "Paramètres",
     languageLabel: "Langue",
     currencyLabel: "Devise",
+    themeLabel: "Thème",
+    themeSystem: "Système",
+    themeLight: "Clair",
+    themeDark: "Sombre",
+    settingsBack: "Retour",
 
     noteEditable:
       "Les modifications n'atteignent le jeu que lorsque vous les appliquez. Faites d'abord une copie de sauvegarde de " +

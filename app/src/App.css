@@ -82,7 +82,8 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* The night edition: the page turns dark and what was ink is now paper. */
+/* The night edition: the page turns dark and what was ink is now paper. It follows the system's setting unless a theme
+   is chosen in the settings menu (`data-theme`, see theme.ts). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --bg: #15161a;
@@ -132,54 +133,54 @@
   }
 }
 
-/* User-selected night edition, independent of system settings. */
+/* The night edition chosen in the settings menu, whatever the system's setting. Its colours are the ones above: a
+   change to one goes in both. */
 :root[data-theme="dark"] {
-    --bg: #15161a;
-    --panel: #15161a;
-    --raised: #1e2024;
-    --hover: #24262b;
-    --field: #0f1013;
-    --border: #2c2f35;
-    --border-strong: #4b4f58;
-    --text: #ecede8;
-    --muted: #a3a7af;
+  --bg: #15161a;
+  --panel: #15161a;
+  --raised: #1e2024;
+  --hover: #24262b;
+  --field: #0f1013;
+  --border: #2c2f35;
+  --border-strong: #4b4f58;
+  --text: #ecede8;
+  --muted: #a3a7af;
 
-    --accent: #ecede8;
-    --accent-hover: #ffffff;
-    --accent-soft: rgb(236 237 232 / 0.1);
-    --accent-faint: rgb(236 237 232 / 0.06);
-    --on-accent: #15161a;
-    --strip: #0a0b0d;
-    --accent-text: #8fb1ff;
+  --accent: #ecede8;
+  --accent-hover: #ffffff;
+  --accent-soft: rgb(236 237 232 / 0.1);
+  --accent-faint: rgb(236 237 232 / 0.06);
+  --on-accent: #15161a;
+  --strip: #0a0b0d;
+  --accent-text: #8fb1ff;
 
-    --pending: #e8c547;
-    --pending-soft: #e8c547;
+  --pending: #e8c547;
+  --pending-soft: #e8c547;
 
-    --danger: #f0705f;
-    --danger-soft: rgb(240 112 95 / 0.14);
-    --danger-hover: #f48d7f;
-    --on-danger: #15161a;
-    --ok: #57b784;
-    --scrim: rgb(0 0 0 / 0.6);
+  --danger: #f0705f;
+  --danger-soft: rgb(240 112 95 / 0.14);
+  --danger-hover: #f48d7f;
+  --on-danger: #15161a;
+  --ok: #57b784;
+  --scrim: rgb(0 0 0 / 0.6);
 
-    --tier-1: #e8775f;
-    --tier-2: #dca244;
-    --tier-3: #a8c45e;
-    --tier-4: #57b784;
-    --on-tier: #15161a;
+  --tier-1: #e8775f;
+  --tier-2: #dca244;
+  --tier-3: #a8c45e;
+  --tier-4: #57b784;
+  --on-tier: #15161a;
 
-    --mix-1: #d4765f;
-    --mix-2: #d6a24a;
-    --mix-3: #a3bd5c;
-    --mix-4: #5bb383;
-    --mix-5: #8d9aab;
-    --mix-6: #b87fa8;
+  --mix-1: #d4765f;
+  --mix-2: #d6a24a;
+  --mix-3: #a3bd5c;
+  --mix-4: #5bb383;
+  --mix-5: #8d9aab;
+  --mix-6: #b87fa8;
 
-    --scroll: #3d4047;
+  --scroll: #3d4047;
 
-    color-scheme: dark;
+  color-scheme: dark;
 }
-
 
 * {
   box-sizing: border-box;
@@ -5082,13 +5083,15 @@ button.destroy[aria-disabled="true"]:hover {
   outline-offset: -2px;
 }
 
-/* The settings menu: a heading over each list; a language with its flag and its own name, a currency with its sign
-   and its name, and a check after the one in use. */
+/* The settings menu: on its first page a row for the language and one for the currency, each with the one in use and
+   an arrow to its list, and under them the three themes side by side; on a list, a row back to the first page over
+   the languages, each with its flag and its own name, or the currencies, each with its sign and its name, and a check
+   after the one in use. */
 .settings-menu {
-  min-width: 13rem;
+  min-width: 16rem;
 }
 
-.settings-menu [role="group"] + [role="group"] {
+.settings-menu > [role="group"]:not(:first-child) {
   margin-top: 4px;
   padding-top: 4px;
   border-top: 1px solid var(--border);
@@ -5108,6 +5111,77 @@ button.destroy[aria-disabled="true"]:hover {
   align-items: center;
   gap: 10px;
   width: 100%;
+}
+
+.settings-value {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.settings-next {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-value + .settings-next {
+  margin-left: -4px;
+  color: var(--muted);
+}
+
+.settings-menu .settings-back {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 3px 3px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.settings-menu .settings-back:hover,
+.settings-menu .settings-back:focus-visible {
+  color: var(--text);
+}
+
+/* The themes: three choices in one bar, the one in use filled, as the scouting tab's segmented choices are. */
+.settings-themes {
+  display: flex;
+  margin: 2px 6px 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.settings-menu .settings-themes button {
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.settings-menu .settings-themes button + button {
+  border-left: 1px solid var(--border-strong);
+}
+
+.settings-menu .settings-themes button:hover {
+  color: var(--text);
+}
+
+.settings-menu .settings-themes button[aria-checked="true"],
+.settings-menu .settings-themes button[aria-checked="true"]:hover {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* A currency's sign, in a box as wide as a flag so that the names line up. */
