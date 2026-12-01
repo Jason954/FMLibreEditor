@@ -2598,10 +2598,10 @@ export const zhCN: Strings = {
     cancel: "取消",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
     button: "重命名",
-    buttonTitle: "在游戏中修改这些姓名",
+    buttonTitle: "在游戏中修改此人的姓名",
 
     // The dialog
     title: "重命名",

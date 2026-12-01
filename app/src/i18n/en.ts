@@ -2740,11 +2740,11 @@ export const en = {
     cancel: "Cancel",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
-    /** The button in the header of a player's profile, beside Release. */
+    /** The button in the header of a player's or a member of staff's profile, beside Release. */
     button: "Rename",
-    buttonTitle: "Change these names in the game",
+    buttonTitle: "Change this person's names in the game",
 
     // The dialog
     title: "Rename",

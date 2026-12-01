@@ -2444,7 +2444,7 @@ export const de: Strings = {
 
   rename: {
     button: "Umbenennen",
-    buttonTitle: "Ändert im Spiel die Namen dieses Spielers",
+    buttonTitle: "Ändert im Spiel die Namen dieser Person",
 
     // Das Fenster
     title: "Umbenennen",
@@ -2466,7 +2466,7 @@ export const de: Strings = {
     does: [
       "Das Spiel zeigt den neuen Namen, sobald Sie darin auf Weiter klicken",
       "Der Name bleibt beim Speichern des Spiels erhalten",
-      "Ein neuer Vor-, Nach- oder Allgemeiner Name kommt in die Namenstabellen des Spiels, wo das Spiel ihn nur für diesen Spieler verwendet",
+      "Ein neuer Vor-, Nach- oder Allgemeiner Name kommt in die Namenstabellen des Spiels, wo das Spiel ihn nur für diese Person verwendet",
       "Steht unter Änderungen, eine Zeile pro Name, wo Rückgängig den alten Namen zurückholt",
     ],
 

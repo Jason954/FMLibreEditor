@@ -2401,7 +2401,7 @@ export const it: Strings = {
 
   rename: {
     button: "Rinomina",
-    buttonTitle: "Cambia i nomi di questo giocatore nel gioco",
+    buttonTitle: "Cambia i nomi di questa persona nel gioco",
 
     // La finestra
     title: "Rinomina",
@@ -2423,7 +2423,7 @@ export const it: Strings = {
     does: [
       "Il gioco mostra il nuovo nome quando premi Continua nel gioco",
       "Il nome resta quando salvi la partita",
-      "Un nuovo nome, cognome o nome comune entra nelle tabelle dei nomi del gioco, dove il gioco lo usa solo per questo giocatore",
+      "Un nuovo nome, cognome o nome comune entra nelle tabelle dei nomi del gioco, dove il gioco lo usa solo per questa persona",
       "Compare in Modifiche, una riga per nome, dove Ripristina rimette il nome precedente",
     ],
 

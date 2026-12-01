@@ -123,19 +123,20 @@ export function StaffProfile({ member, version, onClose }: StaffProfileProps) {
       onClose={onClose}
       editing={editing}
       actions={
-        // Only while the profile is read, not edited, and for someone who is not you: one with no club is signed, and
-        // one with a club can be released.
+        // Only while the profile is read, not edited. Someone who is not you is signed (with no club) or moved, and
+        // released (with a club); anyone, you too, is renamed.
         editing.editable &&
-        editing.stage === "view" &&
-        !info.isHuman && (
+        editing.stage === "view" && (
           <div className="move-actions">
-            <MoveButton
-              kind="staff"
-              player={{ uid: info.uid, name: info.name, club: info.club, clubUid: info.clubUid, job: info.job }}
-              contract={null}
-              ready={details !== undefined}
-            />
-            {info.club !== null && info.job !== null && (
+            {!info.isHuman && (
+              <MoveButton
+                kind="staff"
+                player={{ uid: info.uid, name: info.name, club: info.club, clubUid: info.clubUid, job: info.job }}
+                contract={null}
+                ready={details !== undefined}
+              />
+            )}
+            {!info.isHuman && info.club !== null && info.job !== null && (
               <StaffRelease
                 job={info.job}
                 member={{ uid: info.uid, name: info.name, club: info.club, clubUid: info.clubUid }}
