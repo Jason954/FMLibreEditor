@@ -124,6 +124,14 @@ const errors: ErrorTexts = {
   "team.nobodyInjured": () => "Nobody in this team is injured.",
   "team.noCohesion": () =>
     "The editor cannot read this team's cohesion: this version of the game has not been checked for it, or none of its players has an entry for the club.",
+  "boost.noDate": () =>
+    "The editor cannot read the game's date, so it cannot tell when the match day is over.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `This team plays no match today: the boost is for a match day only. Its next match is on ${dayText(p.next)}.`
+      : "This team plays no match today: the boost is for a match day only.",
+  "boost.noFixtures": () =>
+    "The editor cannot read the game's matches in this version of the game, so it cannot tell a match day.",
   "team.noTactics": () =>
     "The editor cannot read how well this team knows its tactic: this version of the game has not been checked for it, or the team does not play a tactic you pick.",
   "edit.unknownField": (p) => `There is no editable field “${p.field}” here.`,
@@ -237,8 +245,11 @@ const CLAUSE_NAMES_EN: Partial<Record<number, string>> = {
   63: "Not shown in the game (63)",
 };
 
-/** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_EN: readonly string[] = [
+/**
+ * Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. Seen in the game: no
+ * trait for bits 61 and 62 (Harry Wilson has 61, Harry Kane 62), and Plays Ball With Feet for bit 63.
+ */
+const TRAIT_NAMES_EN: readonly (string | undefined)[] = [
   "Runs with ball down left",
   "Runs with ball down right",
   "Runs with ball through centre",
@@ -300,6 +311,9 @@ const TRAIT_NAMES_EN: readonly string[] = [
   "Cuts inside from right wing",
   "Crosses early",
   "Brings ball out of defence",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Plays ball with feet"
 ];
 
@@ -604,6 +618,17 @@ export const en = {
     potentialAbilityShort: "PA",
     /** Hover text of a potential ability that is set as a range (the game stores it as a negative number). */
     potentialRange: "Potential set as a range",
+    /**
+     * Under the abilities while a player is edited, before the number: the current ability his attributes and positions
+     * fit, as FM's own editors recommend one. A click puts it in.
+     */
+    recommendedAbility: "Recommended",
+    recommendedAbilityTip: "The CA that keeps these attributes. The game moves attributes towards the CA.",
+    /** When his attributes are worth more current ability than the game holds. */
+    abilityOverMost: (fitted: number) => `Attributes fit ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA goes up to ${most}.`,
+    /** When the current ability typed is above the potential ability. */
+    abilityAbovePotential: "Above PA",
 
     // Attributes
     technical: "Technical",
@@ -1703,6 +1728,12 @@ export const en = {
       positions: (names: string) => `Positions: ${names}`,
       /** `names` are the stadiums' new names, given again. */
       stadiums: (names: string) => `Stadium names: ${names}`,
+      /** The players whose boost for the match holds again, the game being on its day. */
+      boosted: (names: string) => `Match boost: ${names}`,
+      /** The players whose attributes went back as they were, the day of their boost being over. */
+      putBack: (names: string) => `Match boost over: ${names}`,
+      /** The title when nothing more than that is said. */
+      putBackTitle: "Attributes back as they were",
       /** After the first few names. */
       more: (count: number) => `and ${format(count)} more`,
       /** What was left for later: an update of the game, say. */
@@ -1710,6 +1741,14 @@ export const en = {
         `${count === 1 ? "1 is" : `${format(count)} are`} remembered but not frozen now: FMLibreEditor cannot write ` +
         "to this version of the game yet.",
       dismiss: "Dismiss",
+    },
+
+    /** The (i) beside the box that boosts a team for the match: that it lasts one match day. */
+    boostInfo: {
+      label: "How does the match boost work?",
+      note:
+        "For one match day: ticked on a day the team plays, it keeps every attribute at its best until the game's day " +
+        "changes, then puts each back as it was. Keep the app open until then.",
     },
 
     /** The (i) beside every box that freezes something: how freezing works, and that the app has to stay open. */
@@ -1774,6 +1813,12 @@ export const en = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "No graphics packs found",
     noneHint: "Logo and face packs go in the FM27 graphics folder.",
+    /** The game's own pictures, which are shown where the packs have none: "From the game: 900 club logos · …". */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `From the game: ${format(clubLogos)} club ${clubLogos === 1 ? "logo" : "logos"} · ` +
+      `${format(flags)} ${flags === 1 ? "flag" : "flags"} · ${format(faces)} ${faces === 1 ? "face" : "faces"}`,
+    /** The hover text of that line. */
+    gameHint: "Where a pack has no picture, the game's own is shown. The game has them for its licensed leagues only.",
   },
 
   /**
@@ -3004,6 +3049,20 @@ export const en = {
     frozePositions: (count: number) =>
       count === 0 ? "Their positions were frozen already" : `Froze the positions of ${playerCount(count)}`,
     unfrozePositions: (count: number) => `Unfroze the positions of ${playerCount(count)}`,
+    // Boosting the whole team for the match of the day, beside the boxes that freeze
+    boost: "Boost for the match",
+    boostTitle: "Every attribute at its best until the game's day changes, then back as it was; keep the app open",
+    /** Hover text of the box while it asks whether the team plays today. */
+    boostLooking: "Looking for the team's match today…",
+    /** Hover text of the box on a day the team plays no match; `next` is its next match day, written out. */
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "Only on a match day, and the game has arranged this team no match"
+        : `Only on a match day: this team plays next on ${next}`,
+    /** What the box did, in the line under the buttons; `count` is how many players it boosted or put back now. */
+    boostDone: (count: number) =>
+      count === 0 ? "They were boosted already" : `Boosted the attributes of ${playerCount(count)} until the day changes`,
+    boostPutBack: (count: number) => `Put back the attributes of ${playerCount(count)}`,
 
     // What an action did, under the buttons
     /** `count` is how many values were written. */
@@ -3085,6 +3144,8 @@ export const en = {
     loaneeTitle: "Here on loan from another club",
     elsewhere: "Elsewhere",
     elsewhereTitle: "Plays for another team of the club",
+    boostedTag: "Boosted",
+    boostedTagTitle: "His attributes are at their best until the game's day changes",
     frozen: "Frozen",
     /** Hover text of Frozen: what is frozen, one of them at least. */
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {
@@ -3617,8 +3678,10 @@ export const en = {
       hb: "Half-Back",
       ddm: "Dropping Defensive Midfielder",
       pdm: "Pressing Defensive Midfielder",
+      wdm: "Wide Covering Defensive Midfielder",
       bbm: "Box-to-Box Midfielder",
       bbp: "Box-to-Box Playmaker",
+      dlp: "Deep-Lying Playmaker",
       cm: "Central Midfielder",
       pcm: "Pressing Central Midfielder",
       scm: "Screening Central Midfielder",
@@ -3629,12 +3692,15 @@ export const en = {
       oam: "Outlet Attacking Midfielder",
       w: "Winger",
       if: "Inside Forward",
+      iw: "Inside Winger",
       pw: "Playmaking Winger",
       wfd: "Wide Forward",
       tw: "Tracking Winger",
       iow: "Inside Outlet Winger",
+      wow: "Wide Outlet Winger",
       cfd: "Centre Forward",
       dlf: "Deep-Lying Forward",
+      chf: "Channel Forward",
       p: "Poacher",
       tcf: "Tracking Centre Forward",
       ocf: "Outlet Centre Forward",

@@ -112,6 +112,14 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "Editor tidak dapat membaca kekompakan tim ini: versi game ini belum diperiksa untuk itu, atau tidak ada " +
     "pemainnya yang memiliki kekompakan dengan klub.",
+  "boost.noDate": () =>
+    "Editor tidak bisa membaca tanggal game, jadi tidak tahu kapan hari pertandingan berakhir.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `Tim ini tidak bertanding hari ini: penguatan hanya untuk hari laga. Laga berikutnya pada ${dayText(p.next)}.`
+      : "Tim ini tidak bertanding hari ini: penguatan hanya untuk hari laga.",
+  "boost.noFixtures": () =>
+    "Editor tidak bisa membaca jadwal laga di versi game ini, jadi tidak tahu kapan hari laga.",
   "team.noTactics": () =>
     "Editor tidak dapat membaca seberapa baik tim ini memahami taktiknya: versi game ini belum diperiksa untuk itu, " +
     "atau tim tidak memainkan taktik yang Anda pilih.",
@@ -328,7 +336,7 @@ const CLAUSE_NAMES_ID: Partial<Record<number, string>> = {
   63: "Tidak ditampilkan di game (63)",
 };
 
-const TRAIT_NAMES_ID: readonly string[] = [
+const TRAIT_NAMES_ID: readonly (string | undefined)[] = [
   "Menggiring bola dari sisi kiri",
   "Menggiring bola di sayap kanan",
   "Menggiring bola melalui area tengah",
@@ -390,6 +398,9 @@ const TRAIT_NAMES_ID: readonly string[] = [
   "Memotong ke dalam dari sayap kanan",
   "Umpan silang cepat",
   "Membawa bola keluar dari pertahanan",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Bermain bola dengan kaki",
 ];
 
@@ -659,6 +670,11 @@ export const id: Strings = {
     potentialAbility: "Kemampuan potensial",
     potentialAbilityShort: "PA",
     potentialRange: "Potensi diatur sebagai rentang",
+    recommendedAbility: "Disarankan",
+    recommendedAbilityTip: "CA yang menjaga atribut ini. Game menggeser atribut ke arah CA.",
+    abilityOverMost: (fitted: number) => `Atribut setara ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA paling tinggi ${most}.`,
+    abilityAbovePotential: "Di atas PA",
 
     technical: "Teknis",
     goalkeeping: "Kemampuan Jaga Gawang",
@@ -1492,10 +1508,20 @@ export const id: Strings = {
       fitness: (names: string) => `Energi dan ketajaman: ${names}`,
       positions: (names: string) => `Posisi: ${names}`,
       stadiums: (names: string) => `Nama stadion: ${names}`,
+      boosted: (names: string) => `Diperkuat untuk laga: ${names}`,
+      putBack: (names: string) => `Penguatan selesai: ${names}`,
+      putBackTitle: "Atribut kembali seperti semula",
       more: (count: number) => `dan ${format(count)} lainnya`,
       waiting: (count: number) =>
         `${format(count)} diingat tetapi tidak dibekukan sekarang: FMLibreEditor belum bisa menulis ke versi game ini.`,
       dismiss: "Tutup",
+    },
+
+    boostInfo: {
+      label: "Bagaimana penguatan untuk laga bekerja?",
+      note:
+        "Untuk satu hari laga: jika dicentang pada hari tim bertanding, semua atribut maksimal sampai hari di game " +
+        "berganti, lalu kembali seperti semula. Biarkan aplikasi terbuka sampai saat itu.",
     },
 
     freezeInfo: {
@@ -1552,6 +1578,9 @@ export const id: Strings = {
       `Grafis: ${format(clubLogos)} logo klub · ${format(flags)} bendera · ${format(faces)} wajah`,
     none: "Tidak ada paket grafis",
     noneHint: "Paket logo dan wajah diletakkan di folder graphics FM27.",
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `Dari game: ${format(clubLogos)} logo klub · ${format(flags)} bendera · ${format(faces)} wajah`,
+    gameHint: "Jika paket tidak punya gambarnya, gambar dari game sendiri yang ditampilkan. Game hanya punya gambar liga berlisensinya.",
   },
 
   compatibility: {
@@ -2466,6 +2495,16 @@ export const id: Strings = {
     frozePositions: (count: number) =>
       count === 0 ? "Posisi mereka sudah dibekukan" : `Posisi ${playerCount(count)} dibekukan`,
     unfrozePositions: (count: number) => `Pembekuan posisi ${playerCount(count)} dilepas`,
+    boost: "Perkuat untuk laga",
+    boostTitle: "Semua atribut maksimal sampai hari di game berganti, lalu kembali seperti semula; biarkan aplikasi terbuka",
+    boostLooking: "Mencari laga tim hari ini…",
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "Hanya pada hari laga, dan game belum menjadwalkan laga untuk tim ini"
+        : `Hanya pada hari laga: laga berikutnya tim ini pada ${next}`,
+    boostDone: (count: number) =>
+      count === 0 ? "Mereka sudah diperkuat" : `Atribut ${playerCount(count)} diperkuat sampai hari berganti`,
+    boostPutBack: (count: number) => `Atribut ${playerCount(count)} kembali seperti semula`,
 
     written: (count: number) => `${changeCount(count)} ditulis`,
     refused: (name: string, reason: string) => `${name}: ${reason}`,
@@ -2527,6 +2566,8 @@ export const id: Strings = {
     loaneeTitle: "Di sini sebagai pinjaman dari klub lain",
     elsewhere: "Di tim lain",
     elsewhereTitle: "Bermain untuk tim lain di klub ini",
+    boostedTag: "Diperkuat",
+    boostedTagTitle: "Atributnya maksimal sampai hari di game berganti",
     frozen: "Dibekukan",
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {
       const frozen = [
@@ -3030,8 +3071,10 @@ export const id: Strings = {
       hb: "Half-Back",
       ddm: "Dropping Defensive Midfielder",
       pdm: "Pressing Defensive Midfielder",
+      wdm: "Gelandang Bertahan Pelapis Lebar",
       bbm: "Box-to-Box Midfielder",
       bbp: "Box-to-Box Playmaker",
+      dlp: "Playmaker Penarik",
       cm: "Central Midfielder",
       pcm: "Pressing Central Midfielder",
       scm: "Screening Central Midfielder",
@@ -3042,12 +3085,15 @@ export const id: Strings = {
       oam: "Outlet Attacking Midfielder",
       w: "Winger",
       if: "Inside Forward",
+      iw: "Pemain Sayap Masuk ke Dalam",
       pw: "Playmaking Winger",
       wfd: "Wide Forward",
       tw: "Tracking Winger",
       iow: "Inside Outlet Winger",
+      wow: "Pemain Sayap Sasaran Sisi Lebar",
       cfd: "Centre Forward",
       dlf: "Deep-Lying Forward",
+      chf: "Penyerang Jalur Antarlini",
       p: "Poacher",
       tcf: "Tracking Centre Forward",
       ocf: "Outlet Centre Forward",

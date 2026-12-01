@@ -9,9 +9,11 @@ import { parseArgs } from "node:util";
 import { App } from "./lib/app.mjs";
 import { Probe } from "./lib/probe.mjs";
 import { Report } from "./lib/report.mjs";
+import * as ability from "./tests/ability.mjs";
 import * as arrange from "./tests/arrange.mjs";
 import * as lend from "./tests/lend.mjs";
 import * as best from "./tests/best.mjs";
+import * as boost from "./tests/boost.mjs";
 import * as destroy from "./tests/destroy.mjs";
 import * as changes from "./tests/changes.mjs";
 import * as clubs from "./tests/clubs.mjs";
@@ -47,9 +49,9 @@ import * as whatsnew from "./tests/whatsnew.mjs";
 
 /** In the order they run: the ones that only read first. */
 const TESTS = [
-  connect, home, dialog, palette, scouting, clubs, nationals, prizes, rules, recipes, whatsnew, progress, edit, history, mass, changes,
+  connect, home, dialog, palette, scouting, clubs, nationals, prizes, rules, recipes, whatsnew, progress, ability, edit, history, mass, changes,
   contract, move, arrange, lend, sign, medical, recipesapply, loan, stadium, names, ties,
-  staff, release, moveall, tactics, best, destroy, freeze, unknown,
+  staff, release, moveall, tactics, best, destroy, freeze, boost, unknown,
 ];
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");

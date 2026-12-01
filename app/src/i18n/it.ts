@@ -178,7 +178,7 @@ const CLAUSE_NAMES_IT: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's Italian names. */
-const TRAIT_NAMES_IT: readonly string[] = [
+const TRAIT_NAMES_IT: readonly (string | undefined)[] = [
   "Corre con la palla verso sinistra",
   "Corre con la palla verso destra",
   "Corre con la palla per vie centrali",
@@ -240,6 +240,9 @@ const TRAIT_NAMES_IT: readonly string[] = [
   "Si accentra dalla fascia destra palla al piede",
   "Cross anticipati",
   "Esce palla al piede dalla difesa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Gioca la palla con i piedi",
 ];
 
@@ -256,6 +259,15 @@ const errors: ErrorTexts = {
   "team.nobodyInjured": () => "Nessuno in questa squadra è infortunato.",
   "team.noCohesion": () =>
     "L'editor non riesce a leggere l'affiatamento di questa squadra: questa versione del gioco non è stata verificata, oppure nessuno dei suoi giocatori ha affiatamento con la società.",
+  "boost.noDate": () =>
+    "L'editor non riesce a leggere la data del gioco, quindi non sa quando finisce il giorno della partita.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? "Questa squadra oggi non gioca: il potenziamento vale solo per un giorno di partita. " +
+        `La sua prossima partita è il ${dayText(p.next)}.`
+      : "Questa squadra oggi non gioca: il potenziamento vale solo per un giorno di partita.",
+  "boost.noFixtures": () =>
+    "L'editor non riesce a leggere le partite in questa versione del gioco, quindi non sa quando c'è un giorno di partita.",
   "team.noTactics": () =>
     "L'editor non riesce a leggere quanto questa squadra conosce la sua tattica: questa versione del gioco non è stata verificata, oppure la squadra non gioca una tattica scelta da te.",
   "guard.unknownBuild": () =>
@@ -728,6 +740,11 @@ export const it: Strings = {
     potentialAbility: "Abilità potenziale",
     potentialAbilityShort: "AP",
     potentialRange: "Potenziale impostato come intervallo",
+    recommendedAbility: "Consigliata",
+    recommendedAbilityTip: "L'AA che mantiene questi attributi. Il gioco riporta gli attributi verso l'AA.",
+    abilityOverMost: (fitted: number) => `Gli attributi valgono ${fitted}`,
+    abilityOverMostTip: (most: number) => `L'AA arriva fino a ${most}.`,
+    abilityAbovePotential: "Sopra l'AP",
 
     // Attributi
     technical: "Tecnica",
@@ -1589,11 +1606,21 @@ export const it: Strings = {
       fitness: (names) => `Energia e forma: ${names}`,
       positions: (names) => `Ruoli: ${names}`,
       stadiums: (names) => `Nomi degli stadi: ${names}`,
+      boosted: (names) => `Potenziati per la partita: ${names}`,
+      putBack: (names) => `Potenziamento finito: ${names}`,
+      putBackTitle: "Attributi tornati com'erano",
       more: (count) => `e altri ${format(count)}`,
       waiting: (count) =>
         `${count === 1 ? "1 elemento è ricordato" : `${format(count)} elementi sono ricordati`} ma ora non ` +
         `${count === 1 ? "congelato" : "congelati"}: FMLibreEditor non può ancora scrivere in questa versione del gioco.`,
       dismiss: "Chiudi",
+    },
+
+    boostInfo: {
+      label: "Come funziona il potenziamento per la partita?",
+      note:
+        "Per un giorno di partita: spuntata in un giorno in cui la squadra gioca, ogni attributo resta al massimo finché " +
+        "il giorno nel gioco non cambia, poi torna com'era. Tieni l'app aperta fino ad allora.",
     },
 
     freezeInfo: {
@@ -1656,6 +1683,10 @@ export const it: Strings = {
       `${format(flags)} ${flags === 1 ? "bandiera" : "bandiere"} · ${format(faces)} ${faces === 1 ? "volto" : "volti"}`,
     none: "Nessun pacchetto grafico trovato",
     noneHint: "I pacchetti di loghi e volti vanno nella cartella graphics di FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Dal gioco: ${format(clubLogos)} ${clubLogos === 1 ? "logo" : "loghi"} di società · ` +
+      `${format(flags)} ${flags === 1 ? "bandiera" : "bandiere"} · ${format(faces)} ${faces === 1 ? "volto" : "volti"}`,
+    gameHint: "Dove un pacchetto non ha l'immagine, si vede quella del gioco. Il gioco le ha solo per i campionati su licenza.",
   },
 
   compatibility: {
@@ -2623,6 +2654,16 @@ export const it: Strings = {
     frozePositions: (count) =>
       count === 0 ? "I loro ruoli erano già congelati" : `Congelati i ruoli di ${playerCount(count)}`,
     unfrozePositions: (count) => `Scongelati i ruoli di ${playerCount(count)}`,
+    boost: "Potenzia per la partita",
+    boostTitle: "Ogni attributo al massimo finché il giorno nel gioco non cambia, poi torna com'era; tieni l'app aperta",
+    boostLooking: "Cerco la partita di oggi della squadra…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Solo nel giorno di una partita, e il gioco non ha programmato partite per questa squadra"
+        : `Solo nel giorno di una partita: la prossima di questa squadra è il ${next}`,
+    boostDone: (count) =>
+      count === 0 ? "Erano già potenziati" : `Potenziati gli attributi di ${playerCount(count)} fino al cambio di giorno`,
+    boostPutBack: (count) => `Attributi di ${playerCount(count)} tornati com'erano`,
 
     // Cosa ha fatto un'azione, sotto i pulsanti
     written: (count) => `${changes(count)} scritt${feminine(count)}`,
@@ -2690,6 +2731,8 @@ export const it: Strings = {
     loaneeTitle: "Qui in prestito da un'altra società",
     elsewhere: "Altrove",
     elsewhereTitle: "Gioca in un'altra squadra della società",
+    boostedTag: "Potenziato",
+    boostedTagTitle: "I suoi attributi sono al massimo finché il giorno nel gioco non cambia",
     frozen: "Congelato",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [
@@ -3197,8 +3240,10 @@ export const it: Strings = {
       hb: "Centrale aggiunto in costruzione",
       ddm: "Centrale aggiunto in difesa",
       pdm: "Mediano di quantità",
+      wdm: "Mediano di copertura in fascia",
       bbm: "Tuttocampista",
       bbp: "Regista mobile",
+      dlp: "Regista arretrato",
       cm: "Centrocampista centrale",
       pcm: "Centrocampista di quantità",
       scm: "Centrocampista di interdizione",
@@ -3209,12 +3254,15 @@ export const it: Strings = {
       oam: "Trequartista centrale avanzato",
       w: "Ala",
       if: "Attaccante che si accentra",
+      iw: "Ala che si accentra",
       pw: "Regista largo",
       wfd: "Attaccante laterale",
       tw: "Ala tornante",
       iow: "Ala invertita d'attacco",
+      wow: "Ala alta",
       cfd: "Centravanti",
       dlf: "Attaccante di manovra",
+      chf: "Attaccante di movimento",
       p: "Attaccante d'area",
       tcf: "Centravanti di copertura",
       ocf: "Riferimento offensivo",

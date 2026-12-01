@@ -124,6 +124,14 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "Editör bu takımın uyumunu okuyamıyor: oyunun bu sürümü bunun için kontrol edilmedi ya da oyuncuların hiçbirinin " +
     "kulüple uyumu yok.",
+  "boost.noDate": () =>
+    "Editör oyunun tarihini okuyamıyor, bu yüzden maç gününün ne zaman bittiğini anlayamaz.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `Bu takımın bugün maçı yok: güçlendirme yalnızca maç günü içindir. Sıradaki maçı ${dayText(p.next)}.`
+      : "Bu takımın bugün maçı yok: güçlendirme yalnızca maç günü içindir.",
+  "boost.noFixtures": () =>
+    "Editör oyunun bu sürümünde maçları okuyamıyor, bu yüzden maç gününü anlayamaz.",
   "team.noTactics": () =>
     "Editör bu takımın taktiğini ne kadar bildiğini okuyamıyor: oyunun bu sürümü bunun için kontrol edilmedi ya da " +
     "takım senin seçtiğin bir taktiği oynamıyor.",
@@ -292,7 +300,7 @@ const errors: ErrorTexts = {
   "mass.outOfDate": () => "Bu önizleme eskidi. Toplu düzenlemeyi yeniden önizleyin.",
 };
 
-const TRAIT_NAMES_TR: readonly string[] = [
+const TRAIT_NAMES_TR: readonly (string | undefined)[] = [
   "Topla sol kanattan ilerler",
   "Topla sağ kanattan ilerler",
   "Topla merkezden ilerler",
@@ -354,6 +362,9 @@ const TRAIT_NAMES_TR: readonly string[] = [
   "Sağ kanattan içeri kat eder",
   "Erken orta yapar",
   "Topu savunmadan çıkarır",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Topu ayaklarıyla oynar"
 ];
 
@@ -682,6 +693,11 @@ export const tr: Strings = {
     potentialAbility: "Potansiyel yetenek",
     potentialAbilityShort: "PY",
     potentialRange: "Potansiyel bir aralık olarak belirlenmiş",
+    recommendedAbility: "Önerilen",
+    recommendedAbilityTip: "Bu nitelikleri koruyan MY. Oyun nitelikleri zamanla MY'ye çeker.",
+    abilityOverMost: (fitted: number) => `Nitelikler ${fitted} tutuyor`,
+    abilityOverMostTip: (most: number) => `MY en çok ${most} olur.`,
+    abilityAbovePotential: "PY'nin üstünde",
 
     // Attributes
     technical: "Teknik",
@@ -1524,10 +1540,20 @@ export const tr: Strings = {
       fitness: (names) => `Enerji ve maç kondisyonu: ${names}`,
       positions: (names) => `Pozisyonlar: ${names}`,
       stadiums: (names) => `Stadyum adları: ${names}`,
+      boosted: (names) => `Maç için güçlendirme: ${names}`,
+      putBack: (names) => `Maç güçlendirmesi bitti: ${names}`,
+      putBackTitle: "Özellikler eski hâline döndü",
       more: (count) => `ve ${format(count)} tane daha`,
       waiting: (count) =>
         `${format(count)} tanesi hatırlanıyor ama şu an dondurulmadı: FMLibreEditor oyunun bu sürümüne henüz yazamıyor.`,
       dismiss: "Kapat",
+    },
+
+    boostInfo: {
+      label: "Maç için güçlendirme nasıl çalışır?",
+      note:
+        "Yalnızca bir maç günü için: takımın maçı olan gün işaretlenirse her özellik oyunun günü değişene kadar en iyi " +
+        "değerinde kalır, sonra eski hâline döner. O zamana kadar uygulamayı açık tutun.",
     },
 
     freezeInfo: {
@@ -1588,6 +1614,9 @@ export const tr: Strings = {
       `Grafikler: ${format(clubLogos)} kulüp logosu · ${format(flags)} bayrak · ${format(faces)} yüz`,
     none: "Grafik paketi bulunamadı",
     noneHint: "Logo ve yüz paketleri FM27'nin graphics klasörüne kurulur.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Oyundan: ${format(clubLogos)} kulüp logosu · ${format(flags)} bayrak · ${format(faces)} yüz`,
+    gameHint: "Pakette olmayan resmin yerine oyunun kendi resmi gösterilir. Oyunda yalnızca lisanslı liglerin resimleri var.",
   },
 
   compatibility: {
@@ -2546,6 +2575,18 @@ export const tr: Strings = {
     frozePositions: (count) =>
       count === 0 ? "Pozisyonları zaten donduruluydu" : `${format(count)} oyuncunun pozisyonları donduruldu`,
     unfrozePositions: (count) => `${format(count)} oyuncunun pozisyonlarındaki dondurma kaldırıldı`,
+    boost: "Maç için güçlendir",
+    boostTitle: "Oyunun günü değişene kadar her özellik en iyi değerinde, sonra eski hâline döner; uygulamayı açık tutun",
+    boostLooking: "Takımın bugünkü maçına bakılıyor…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Yalnızca maç günü; oyun bu takıma hiç maç ayarlamamış"
+        : `Yalnızca maç günü: bu takımın sıradaki maçı ${next}`,
+    boostDone: (count) =>
+      count === 0
+        ? "Zaten güçlendirilmişlerdi"
+        : `${format(count)} oyuncunun özellikleri gün değişene kadar güçlendirildi`,
+    boostPutBack: (count) => `${format(count)} oyuncunun özellikleri eski hâline döndü`,
 
     // What an action did, under the buttons
     written: (count) => (count === 0 ? "Hiçbir değişiklik yazılmadı" : `${changes(count)} yazıldı`),
@@ -2614,6 +2655,8 @@ export const tr: Strings = {
     loaneeTitle: "Başka bir kulüpten kiralık geldi",
     elsewhere: "Başka takımda",
     elsewhereTitle: "Kulübün başka bir takımında oynuyor",
+    boostedTag: "Güçlendirildi",
+    boostedTagTitle: "Özellikleri oyunun günü değişene kadar en iyi değerinde",
     frozen: "Donduruldu",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [
@@ -3110,8 +3153,10 @@ export const tr: Strings = {
       hb: "Gerideki Ön Libero",
       ddm: "Geri Düşen Ön Libero",
       pdm: "Baskı Yapan Ön Libero",
+      wdm: "Geniş Alanda Oynayan Defansif Orta Saha",
       bbm: "Box-to-Box Orta Saha",
       bbp: "Box-to-Box Oyun Kurucu",
+      dlp: "Derin Oyun Kurucu",
       cm: "Merkez Orta Saha",
       pcm: "Baskı Yapan Orta Saha",
       scm: "Perdeleyen Orta Saha",
@@ -3122,12 +3167,15 @@ export const tr: Strings = {
       oam: "Kontra Çıkışlı Ofansif Orta Saha",
       w: "Kanat",
       if: "İçe Kat Eden Forvet",
+      iw: "İç Kanat Oyuncusu",
       pw: "Oyun Kurucu Kanat",
       wfd: "Kanat Forvet",
       tw: "Takip Eden Kanat",
       iow: "İçeriden Kontra Kanadı",
+      wow: "Hareketli Kanat Oyuncusu",
       cfd: "Santrfor",
       dlf: "Geride Oynayan Forvet",
+      chf: "İç Forvet",
       p: "Fırsatçı Forvet",
       tcf: "Takip Eden Santrfor",
       ocf: "Kontra Santrforu",

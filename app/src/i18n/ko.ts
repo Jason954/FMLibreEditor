@@ -187,7 +187,7 @@ const CLAUSE_NAMES_KO: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's Korean names. */
-const TRAIT_NAMES_KO: readonly string[] = [
+const TRAIT_NAMES_KO: readonly (string | undefined)[] = [
   "왼쪽 측면 돌파 선호",
   "오른쪽 측면 돌파 선호",
   "중앙 돌파 선호",
@@ -249,12 +249,23 @@ const TRAIT_NAMES_KO: readonly string[] = [
   "오른쪽 측면에서 중앙으로 침투",
   "얼리 크로스",
   "수비 진영에서 드리블하기",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "발로 공을 다룸",
 ];
 
 const errors: ErrorTexts = {
   "team.nobodyInjured": () => "이 팀에는 부상 선수가 없습니다.",
   "team.noCohesion": () => "이 팀의 결속력을 읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 구단에 대한 결속력 항목이 있는 선수가 없습니다.",
+  "boost.noDate": () =>
+    "게임 날짜를 읽을 수 없어 경기일이 언제 끝나는지 알 수 없습니다.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `이 팀은 오늘 경기가 없습니다. 강화는 경기일에만 쓸 수 있습니다. 다음 경기는 ${dayText(p.next)}입니다.`
+      : "이 팀은 오늘 경기가 없습니다. 강화는 경기일에만 쓸 수 있습니다.",
+  "boost.noFixtures": () =>
+    "이 버전의 게임에서는 경기를 읽을 수 없어 경기일을 알 수 없습니다.",
   "team.noTactics": () => "이 팀이 전술을 얼마나 익혔는지 읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 팀이 직접 고른 전술을 쓰지 않습니다.",
   "guard.unknownBuild": () =>
     "FMLibreEditor는 이 게임 버전에서 아직 확인되지 않아 게임에 쓰지 않습니다. 위쪽 알림의 '그래도 편집'을 누르면 " +
@@ -709,6 +720,11 @@ export const ko: Strings = {
     potentialAbility: "잠재 능력",
     potentialAbilityShort: "PA",
     potentialRange: "잠재 능력이 범위로 설정됨",
+    recommendedAbility: "권장",
+    recommendedAbilityTip: "이 능력치를 유지하는 CA입니다. 게임은 능력치를 CA 쪽으로 맞춰 갑니다.",
+    abilityOverMost: (fitted: number) => `능력치 기준 ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA는 최대 ${most}입니다.`,
+    abilityAbovePotential: "PA 초과",
 
     // Attributes
     technical: "기술",
@@ -1538,11 +1554,21 @@ export const ko: Strings = {
       fitness: (names) => `컨디션 및 경기력: ${names}`,
       positions: (names) => `포지션: ${names}`,
       stadiums: (names) => `경기장 이름: ${names}`,
+      boosted: (names) => `경기용 강화: ${names}`,
+      putBack: (names) => `강화 종료: ${names}`,
+      putBackTitle: "능력치가 원래대로 돌아왔습니다",
       more: (count) => `외 ${format(count)}개`,
       waiting: (count) =>
         `${format(count)}개 항목을 기억하고 있지만 지금은 고정하지 못했습니다. FMLibreEditor가 아직 이 게임 버전에 쓸 수 ` +
         "없습니다.",
       dismiss: "닫기",
+    },
+
+    boostInfo: {
+      label: "경기용 강화는 어떻게 작동하나요?",
+      note:
+        "경기일 하루만을 위한 기능입니다. 팀의 경기가 있는 날 체크하면 게임 날짜가 바뀔 때까지 모든 능력치가 최고가 " +
+        "되고, 그 뒤 원래대로 돌아갑니다. 그때까지 앱을 켜 두세요.",
     },
 
     freezeInfo: {
@@ -1598,6 +1624,9 @@ export const ko: Strings = {
       `그래픽: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
     none: "그래픽 팩을 찾지 못했습니다",
     noneHint: "로고와 얼굴 사진 팩은 FM27 graphics 폴더에 넣습니다.",
+    game: ({ clubLogos, flags, faces }) =>
+      `게임 내장: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
+    gameHint: "팩에 이미지가 없으면 게임 자체의 이미지를 보여 줍니다. 게임에는 라이선스가 있는 리그의 이미지만 있습니다.",
   },
 
   compatibility: {
@@ -2506,6 +2535,16 @@ export const ko: Strings = {
     frozePositions: (count) =>
       count === 0 ? "포지션이 이미 고정되어 있습니다" : `${playerCount(count)}의 포지션을 고정했습니다`,
     unfrozePositions: (count) => `${playerCount(count)}의 포지션 고정을 해제했습니다`,
+    boost: "경기용 강화",
+    boostTitle: "게임 날짜가 바뀔 때까지 모든 능력치를 최고로 두고, 그 뒤 원래대로 되돌립니다. 앱을 켜 두세요",
+    boostLooking: "이 팀의 오늘 경기를 확인하는 중…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "경기일에만 쓸 수 있습니다. 이 팀에는 잡힌 경기가 없습니다"
+        : `경기일에만 쓸 수 있습니다. 이 팀의 다음 경기는 ${next}입니다`,
+    boostDone: (count) =>
+      count === 0 ? "이미 강화되어 있습니다" : `${playerCount(count)}의 능력치를 날짜가 바뀔 때까지 강화했습니다`,
+    boostPutBack: (count) => `${playerCount(count)}의 능력치를 원래대로 되돌렸습니다`,
 
     // What an action did
     written: (count) => `${changeCount(count)} 기록됨`,
@@ -2571,6 +2610,8 @@ export const ko: Strings = {
     loaneeTitle: "다른 구단에서 임대로 와 있습니다",
     elsewhere: "다른 팀",
     elsewhereTitle: "구단의 다른 팀에서 뜁니다",
+    boostedTag: "강화됨",
+    boostedTagTitle: "게임 날짜가 바뀔 때까지 능력치가 최고입니다",
     frozen: "고정됨",
     frozenTitle: (attributes, fitness, positions): string => {
       const frozen = [
@@ -3085,8 +3126,10 @@ export const ko: Strings = {
       hb: "하프백",
       ddm: "처진 수비형 미드필더",
       pdm: "압박형 수비형 미드필더",
+      wdm: "와이드 커버링 수비형 미드필더",
       bbm: "박스 투 박스 미드필더",
       bbp: "박스 투 박스 플레이메이커",
+      dlp: "딥라잉 플레이메이커",
       cm: "중앙 미드필더",
       pcm: "압박형 중앙 미드필더",
       scm: "스크리닝 중앙 미드필더",
@@ -3097,12 +3140,15 @@ export const ko: Strings = {
       oam: "중앙 지향 공격형 미드필더",
       w: "윙어",
       if: "인사이드 포워드",
+      iw: "인사이드 윙어",
       pw: "플레이메이킹 윙어",
       wfd: "와이드 포워드",
       tw: "추적형 윙어",
       iow: "인사이드 지향 윙어",
+      wow: "측면 지향 윙어",
       cfd: "센터 포워드",
       dlf: "딥라잉 포워드",
+      chf: "채널 포워드",
       p: "포처",
       tcf: "추적형 센터 포워드",
       ocf: "중앙 지향 센터 포워드",

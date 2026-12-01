@@ -180,7 +180,7 @@ const CLAUSE_NAMES_DE: Partial<Record<number, string>> = {
  * its "Cuts Inside From Both Wings"). The game names 48, 53 and 54 nowhere, so they are worded here as it words the
  * others.
  */
-const TRAIT_NAMES_DE: readonly string[] = [
+const TRAIT_NAMES_DE: readonly (string | undefined)[] = [
   "Dribbelt über links",
   "Dribbelt über rechts",
   "Dribbelt durch die Mitte",
@@ -242,6 +242,9 @@ const TRAIT_NAMES_DE: readonly string[] = [
   "Zieht vom rechten Flügel nach innen",
   "Schlägt frühe Flanken",
   "Trägt den Ball aus der Defensive",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Spielt den Ball mit den Füßen",
 ];
 
@@ -259,6 +262,15 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "Der Editor kann das Teambuilding dieser Mannschaft nicht lesen: Diese Version des Spiels wurde dafür nicht " +
     "geprüft, oder keiner ihrer Spieler hat einen Eintrag für den Verein.",
+  "boost.noDate": () =>
+    "Der Editor kann das Datum im Spiel nicht lesen und weiß daher nicht, wann der Spieltag vorbei ist.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? "Dieses Team spielt heute nicht: Die Stärkung gilt nur für einen Spieltag. " +
+        `Sein nächstes Spiel ist am ${dayText(p.next)}.`
+      : "Dieses Team spielt heute nicht: Die Stärkung gilt nur für einen Spieltag.",
+  "boost.noFixtures": () =>
+    "Der Editor kann die Spiele in dieser Version des Spiels nicht lesen und erkennt daher keinen Spieltag.",
   "team.noTactics": () =>
     "Der Editor kann nicht lesen, wie gut diese Mannschaft ihre Taktik kennt: Diese Version des Spiels wurde dafür " +
     "nicht geprüft, oder die Mannschaft spielt keine Taktik, die Sie wählen.",
@@ -747,6 +759,11 @@ export const de: Strings = {
     potentialAbility: "Potenzielle Fähigkeit",
     potentialAbilityShort: "PA",
     potentialRange: "Potenzial als Spanne festgelegt",
+    recommendedAbility: "Empfohlen",
+    recommendedAbilityTip: "Die CA, bei der diese Attribute bleiben. Das Spiel gleicht die Attribute der CA an.",
+    abilityOverMost: (fitted: number) => `Attribute entsprechen ${fitted}`,
+    abilityOverMostTip: (most: number) => `Die CA reicht bis ${most}.`,
+    abilityAbovePotential: "Über PA",
 
     // Attribute
     technical: "Technik",
@@ -1617,11 +1634,21 @@ export const de: Strings = {
       fitness: (names) => `Energie und Spielpraxis: ${names}`,
       positions: (names) => `Positionen: ${names}`,
       stadiums: (names) => `Stadionnamen: ${names}`,
+      boosted: (names) => `Für das Spiel gestärkt: ${names}`,
+      putBack: (names) => `Stärkung vorbei: ${names}`,
+      putBackTitle: "Attribute wieder wie zuvor",
       more: (count) => (count === 1 ? "und 1 weiterer" : `und ${format(count)} weitere`),
       waiting: (count) =>
         `${count === 1 ? "1 Eintrag ist" : `${format(count)} Einträge sind`} gespeichert, aber derzeit nicht ` +
         "eingefroren: FMLibreEditor kann in diese Version des Spiels noch nicht schreiben.",
       dismiss: "Ausblenden",
+    },
+
+    boostInfo: {
+      label: "Wie funktioniert die Stärkung für das Spiel?",
+      note:
+        "Für einen Spieltag: An einem Tag angehakt, an dem das Team spielt, ist jedes Attribut am besten, bis sich der " +
+        "Tag im Spiel ändert, und dann wieder wie zuvor. Lassen Sie die App bis dahin geöffnet.",
     },
 
     freezeInfo: {
@@ -1686,6 +1713,10 @@ export const de: Strings = {
       `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
     none: "Keine Grafikpakete gefunden",
     noneHint: "Logo- und Gesichterpakete gehören in den Ordner graphics von FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Aus dem Spiel: ${format(clubLogos)} ${clubLogos === 1 ? "Vereinslogo" : "Vereinslogos"} · ` +
+      `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
+    gameHint: "Wo ein Paket kein Bild hat, wird das des Spiels gezeigt. Das Spiel hat sie nur für seine lizenzierten Ligen.",
   },
 
   compatibility: {
@@ -2666,6 +2697,16 @@ export const de: Strings = {
     frozePositions: (count) =>
       count === 0 ? "Ihre Positionen waren bereits eingefroren" : `Positionen von ${playersDative(count)} eingefroren`,
     unfrozePositions: (count) => `Einfrieren der Positionen bei ${playersDative(count)} aufgehoben`,
+    boost: "Für das Spiel stärken",
+    boostTitle: "Jedes Attribut am besten, bis sich der Tag im Spiel ändert, dann wieder wie zuvor; App offen lassen",
+    boostLooking: "Suche das heutige Spiel des Teams …",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Nur an einem Spieltag; das Spiel hat diesem Team kein Spiel angesetzt"
+        : `Nur an einem Spieltag: Dieses Team spielt als Nächstes am ${next}`,
+    boostDone: (count) =>
+      count === 0 ? "Sie waren schon gestärkt" : `Attribute von ${playersDative(count)} bis zum Tageswechsel gestärkt`,
+    boostPutBack: (count) => `Attribute von ${playersDative(count)} wieder wie zuvor`,
 
     // Was eine Aktion bewirkt hat, unter den Schaltflächen
     written: (count) => `${changes(count)} geschrieben`,
@@ -2732,6 +2773,8 @@ export const de: Strings = {
     loaneeTitle: "Von einem anderen Verein hierher ausgeliehen",
     elsewhere: "Anderswo",
     elsewhereTitle: "Spielt für eine andere Mannschaft des Vereins",
+    boostedTag: "Gestärkt",
+    boostedTagTitle: "Seine Attribute sind am besten, bis sich der Tag im Spiel ändert",
     frozen: "Eingefroren",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [
@@ -3245,8 +3288,10 @@ export const de: Strings = {
       hb: "Abkippender Sechser",
       ddm: "Halbverteidiger",
       pdm: "Pressender Sechser",
+      wdm: "Flügelsichernder Sechser",
       bbm: "Box-to-Box-Spieler",
       bbp: "Box-to-Box-Spielmacher",
+      dlp: "Tiefer Spielmacher",
       cm: "Zentraler Mittelfeldspieler",
       pcm: "Pressender Achter",
       scm: "Abschirmender Achter",
@@ -3257,12 +3302,15 @@ export const de: Strings = {
       oam: "Umschaltzehner",
       w: "Flügelspieler",
       if: "Inverser Außenstürmer",
+      iw: "Halbraumflügel",
       pw: "Äußerer Spielmacher",
       wfd: "Außenstürmer",
       tw: "Mitarbeitender Flügelspieler",
       iow: "Inverser Umschaltflügel",
+      wow: "Umschaltflügel",
       cfd: "Mittelstürmer",
       dlf: "Hängende Spitze",
+      chf: "Halbraumstürmer",
       p: "Knipser",
       tcf: "Mitarbeitender Mittelstürmer",
       ocf: "Umschaltstürmer",
