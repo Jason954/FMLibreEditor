@@ -2642,10 +2642,10 @@ export const zhCN: Strings = {
     cancel: "取消",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
     button: "重命名",
-    buttonTitle: "修改这名球员在游戏中的姓名",
+    buttonTitle: "在游戏中修改此人的姓名",
 
     // The dialog
     title: "重命名",
@@ -2665,7 +2665,7 @@ export const zhCN: Strings = {
     does: [
       "在游戏中点击“继续”后，游戏会显示新名字",
       "保存游戏后名字依然保留",
-      "新的名、姓或常用名会进入游戏的名字表，游戏只为这名球员使用它",
+      "新的名、姓或常用名会进入游戏的名字表，游戏只为这个人使用它",
       "会列在“改动记录”中，每个名字一行，撤销后恢复旧名字",
     ],
 

@@ -600,3 +600,13 @@ export const playerNames = (uid: number) => call<PersonNames>("player_names", { 
  */
 export const renamePlayer = (uid: number, kind: NameKind, name: string | null) =>
   call<LoggedChange>("rename_player", { uid, kind, name });
+
+/** A member of staff's names as the game keeps them, with how many new names its tables take. Only reads the game. */
+export const staffNames = (uid: number) => call<PersonNames>("staff_names", { uid });
+
+/**
+ * Gives the member of staff `name` as his first, last, common or full name; with `name` null, takes his common or full
+ * name away. Logged and undone like any change, one change per name.
+ */
+export const renameStaff = (uid: number, kind: NameKind, name: string | null) =>
+  call<LoggedChange>("rename_staff", { uid, kind, name });

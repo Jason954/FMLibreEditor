@@ -2302,7 +2302,7 @@ export const id: Strings = {
 
   rename: {
     button: "Ganti Nama",
-    buttonTitle: "Ubah nama pemain ini di game",
+    buttonTitle: "Ubah nama orang ini di game",
 
     title: "Ganti Nama",
     loading: "Membaca nama…",
@@ -2323,7 +2323,7 @@ export const id: Strings = {
     does: [
       "Game menampilkan nama baru setelah kamu menekan Lanjutkan di game",
       "Nama tetap ada saat kamu menyimpan game",
-      "Nama depan, belakang, atau umum yang baru masuk ke tabel nama game, tempat game memakainya hanya untuk pemain ini",
+      "Nama depan, belakang, atau umum yang baru masuk ke tabel nama game, tempat game memakainya hanya untuk orang ini",
       "Tercantum di Perubahan, satu baris per nama, tempat Urungkan mengembalikan nama lama",
     ],
 

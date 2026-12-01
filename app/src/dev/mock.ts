@@ -855,10 +855,16 @@ function renameStadium(uid: number, name: string): LoggedChange {
   return { ...logged };
 }
 
-// Players' names --------------------------------------------------------------------------------------------------
+// Players' and staff's names --------------------------------------------------------------------------------------
+
+/** The names of a person the editor renamed, by UID, without the room and length the tables have. */
+type NameSets = Map<number, Omit<PersonNames, "room" | "longest">>;
 
 /** The names of the fixture players the editor renamed, by UID; the others' are read from their rows. */
-const playerNameSets = new Map<number, Omit<PersonNames, "room" | "longest">>();
+const playerNameSets: NameSets = new Map();
+
+/** The names of the fixture staff the editor renamed, by UID; the others' are read from their rows. */
+const staffNameSets: NameSets = new Map();
 
 /**
  * How many more new first, last and common names the fixture's tables take: 32 of each after a load in the game, but
@@ -868,18 +874,21 @@ const nameRoom: [number, number, number] = [32, 32, 2];
 
 const NAME_KINDS: NameKind[] = ["first", "last", "common", "full"];
 
-/** The names of a fixture player: as renamed, or the first word of his row's name, the rest, and his full name. */
-function namesOf(player: PlayerSummary): PersonNames {
-  const [first, ...rest] = player.name.split(" ");
-  const names = playerNameSets.get(player.uid) ?? { first, last: rest.join(" ") || first, common: null, full: player.fullName };
+/** The row of a fixture player or member of staff, as far as his names go. */
+type NamedRow = { uid: number; name: string; fullName: string | null };
+
+/** The names of a fixture player or member of staff: as renamed, or the first word of his row's name, the rest, and his full name. */
+function namesOf(row: NamedRow, sets: NameSets): PersonNames {
+  const [first, ...rest] = row.name.split(" ");
+  const names = sets.get(row.uid) ?? { first, last: rest.join(" ") || first, common: null, full: row.fullName };
   return { ...names, room: [...nameRoom], longest: 80 };
 }
 
-/** Gives the fixture player `names`, and his row the name the game shows: the common name, or first and last. */
-function setNames(player: PlayerSummary, names: PersonNames) {
-  playerNameSets.set(player.uid, { first: names.first, last: names.last, common: names.common, full: names.full });
-  player.name = names.common ?? `${names.first} ${names.last}`;
-  player.fullName = names.full;
+/** Gives the row `names`, and the name the game shows: the common name, or first and last. */
+function setNames(row: NamedRow, names: PersonNames, sets: NameSets) {
+  sets.set(row.uid, { first: names.first, last: names.last, common: names.common, full: names.full });
+  row.name = names.common ?? `${names.first} ${names.last}`;
+  row.fullName = names.full;
 }
 
 /** `player_names`: the names of a fixture player, and the room the tables have. */
@@ -888,13 +897,27 @@ function playerNamesOf(uid: number): PersonNames {
   if (!player) {
     throw notFound("player", uid);
   }
-  return namesOf(player);
+  return namesOf(player, playerNameSets);
 }
 
-/** `rename_player`: checked as the real command; a new first, last or common name takes room in its table. */
-function renamePlayer(uid: number, kind: NameKind, name: string | null): LoggedChange {
-  const names = playerNamesOf(uid);
-  const player = players.find((p) => p.uid === uid)!;
+/** `staff_names`: the names of a fixture member of staff, and the room the tables have. */
+function staffNamesOf(uid: number): PersonNames {
+  const member = staff.find((s) => s.uid === uid);
+  if (!member) {
+    throw notFound("staff", uid);
+  }
+  return namesOf(member, staffNameSets);
+}
+
+/** `rename_player` and `rename_staff` as the real commands check them; a new name takes room in its table. */
+function renamePerson(
+  entity: "player" | "staff",
+  row: NamedRow,
+  sets: NameSets,
+  kind: NameKind,
+  name: string | null,
+): LoggedChange {
+  const names = namesOf(row, sets);
   const optional = kind === "common" || kind === "full";
   const bad =
     name === null
@@ -923,13 +946,13 @@ function renamePlayer(uid: number, kind: NameKind, name: string | null): LoggedC
     }
     nameRoom[table] -= 1;
   }
-  setNames(player, { ...names, [kind]: name });
+  setNames(row, { ...names, [kind]: name }, sets);
   const logged: LoggedChange = {
     id: changes.length + 1,
     at: Date.now(),
-    name: player.name,
-    entity: "player",
-    uid,
+    name: row.name,
+    entity,
+    uid: row.uid,
     field: `name.${kind}`,
     old: from === null ? 0 : utf8Bytes(from),
     new: name === null ? 0 : utf8Bytes(name),
@@ -943,12 +966,40 @@ function renamePlayer(uid: number, kind: NameKind, name: string | null): LoggedC
   return { ...logged };
 }
 
-/** Undoes a change of a fixture player's name: he has the old one again (the new entry keeps its room, as in the game). */
-function undoPlayerName(entry: LoggedChange) {
+/** `rename_player`: the names of a fixture player. */
+function renamePlayer(uid: number, kind: NameKind, name: string | null): LoggedChange {
+  const player = players.find((p) => p.uid === uid);
+  if (!player) {
+    throw notFound("player", uid);
+  }
+  return renamePerson("player", player, playerNameSets, kind, name);
+}
+
+/** `rename_staff`: the names of a fixture member of staff, checked as the real command checks them. */
+function renameStaff(uid: number, kind: NameKind, name: string | null): LoggedChange {
+  const member = staff.find((s) => s.uid === uid);
+  if (!member) {
+    throw notFound("staff", uid);
+  }
+  return renamePerson("staff", member, staffNameSets, kind, name);
+}
+
+/** Undoes a change of a fixture player's or member of staff's name: he has the old one again (the new entry keeps its room, as in the game). */
+function undoName(entry: LoggedChange) {
+  if (!entry.personName) {
+    return;
+  }
+  const kind = entry.field.slice("name.".length) as NameKind;
+  if (entry.entity === "staff") {
+    const member = staff.find((s) => s.uid === entry.uid);
+    if (member) {
+      setNames(member, { ...namesOf(member, staffNameSets), [kind]: entry.personName.from }, staffNameSets);
+    }
+    return;
+  }
   const player = players.find((p) => p.uid === entry.uid);
-  if (player && entry.personName) {
-    const kind = entry.field.slice("name.".length) as NameKind;
-    setNames(player, { ...namesOf(player), [kind]: entry.personName.from });
+  if (player) {
+    setNames(player, { ...namesOf(player, playerNameSets), [kind]: entry.personName.from }, playerNameSets);
   }
 }
 
@@ -2220,7 +2271,7 @@ function undoChange(id: number): LoggedChange {
     return { ...entry };
   }
   if (entry.personName) {
-    undoPlayerName(entry);
+    undoName(entry);
     entry.undoneAt = Date.now();
     return { ...entry };
   }
@@ -5313,6 +5364,14 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return playerNamesOf(Number(args?.uid)) as T;
     case "rename_player":
       return renamePlayer(
+        Number(args?.uid),
+        args?.kind as NameKind,
+        args?.name === null || args?.name === undefined ? null : String(args.name),
+      ) as T;
+    case "staff_names":
+      return staffNamesOf(Number(args?.uid)) as T;
+    case "rename_staff":
+      return renameStaff(
         Number(args?.uid),
         args?.kind as NameKind,
         args?.name === null || args?.name === undefined ? null : String(args.name),

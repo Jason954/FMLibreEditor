@@ -178,7 +178,7 @@ export function PlayerProfile({ player, version, onClose, comparison, modal }: P
               {info.club !== null && (
                 <ReleaseButton player={{ uid: info.uid, name: info.name, club: info.club, clubUid: info.clubUid }} />
               )}
-              <RenameButton player={{ uid: info.uid, name: info.name }} />
+              <RenameButton person={{ uid: info.uid, name: info.name }} />
             </div>
           )}
           {comparison && <CompareToggle comparison={comparison} player={{ uid: info.uid, name: info.name }} />}

@@ -2683,10 +2683,10 @@ export const ptBR: Strings = {
     cancel: "Cancelar",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
     button: "Renomear",
-    buttonTitle: "Altera os nomes deste jogador no jogo",
+    buttonTitle: "Altera os nomes desta pessoa no jogo",
 
     title: "Renomear",
     loading: "Lendo os nomes…",
@@ -2707,7 +2707,7 @@ export const ptBR: Strings = {
     does: [
       "O jogo mostra o novo nome depois que você clica em Continuar nele",
       "O nome permanece quando você salva o jogo",
-      "Um novo nome, sobrenome ou nome popular entra nas tabelas de nomes do jogo, onde o jogo o usa só para este jogador",
+      "Um novo nome, sobrenome ou nome popular entra nas tabelas de nomes do jogo, onde o jogo o usa só para esta pessoa",
       "Listado em Alterações, uma linha por nome, onde Desfazer recoloca o nome antigo",
     ],
 

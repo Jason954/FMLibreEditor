@@ -2417,7 +2417,7 @@ export const es: Strings = {
 
   rename: {
     button: "Renombrar",
-    buttonTitle: "Cambiar los nombres de este jugador en el juego",
+    buttonTitle: "Cambiar los nombres de esta persona en el juego",
 
     // El diálogo
     title: "Renombrar",
@@ -2439,7 +2439,7 @@ export const es: Strings = {
     does: [
       "El juego muestra el nombre nuevo cuando pulsas Continuar en el juego",
       "El nombre se mantiene al guardar la partida",
-      "Un nombre, apellido o nombre común nuevo entra en las tablas de nombres del juego, donde el juego lo usa solo para este jugador",
+      "Un nombre, apellido o nombre común nuevo entra en las tablas de nombres del juego, donde el juego lo usa solo para esta persona",
       "Aparece en Cambios, una línea por nombre, donde Deshacer devuelve el nombre anterior",
     ],
 

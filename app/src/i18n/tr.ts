@@ -2377,7 +2377,7 @@ export const tr: Strings = {
 
   rename: {
     button: "Yeniden adlandır",
-    buttonTitle: "Bu oyuncunun adlarını oyunda değiştir",
+    buttonTitle: "Bu kişinin adlarını oyunda değiştir",
 
     // The dialog
     title: "Yeniden adlandır",
@@ -2399,7 +2399,7 @@ export const tr: Strings = {
     does: [
       "Oyun yeni adı, oyunda Devam'a bastığınızda gösterir",
       "Oyunu kaydettiğinizde yeni ad kayıtta kalır",
-      "Yeni bir ad, soyad ya da bilinen ad oyunun ad tablolarına girer; oyun onu yalnızca bu oyuncu için kullanır",
+      "Yeni bir ad, soyad ya da bilinen ad oyunun ad tablolarına girer; oyun onu yalnızca bu kişi için kullanır",
       "Değişiklikler bölümünde her ad ayrı bir satırda listelenir; Geri al eski adı geri getirir",
     ],
 

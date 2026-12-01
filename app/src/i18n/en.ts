@@ -2794,11 +2794,11 @@ export const en = {
     cancel: "Cancel",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
-    /** The button in the header of a player's profile, beside Release. */
+    /** The button in the header of a player's or a member of staff's profile, beside Release. */
     button: "Rename",
-    buttonTitle: "Change this player's names in the game",
+    buttonTitle: "Change this person's names in the game",
 
     // The dialog
     title: "Rename",
@@ -2821,7 +2821,7 @@ export const en = {
     does: [
       "The game shows the new name once you press Continue in it",
       "The name stays when you save the game",
-      "A new first, last or common name goes into the game's tables of names, where the game uses it for this player only",
+      "A new first, last or common name goes into the game's tables of names, where the game uses it for this person only",
       "Listed under Changes, one line per name, where Undo puts the old name back",
     ],
 

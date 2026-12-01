@@ -2510,7 +2510,7 @@ export const fr: Strings = {
 
   rename: {
     button: "Renommer",
-    buttonTitle: "Modifier les noms de ce joueur dans le jeu",
+    buttonTitle: "Modifier les noms de cette personne dans le jeu",
 
     // La fenêtre
     title: "Renommer",
@@ -2535,7 +2535,7 @@ export const fr: Strings = {
       "Le jeu affiche le nouveau nom dès que vous appuyez sur Continuer dans le jeu",
       "Le nom reste quand vous sauvegardez la partie",
       "Un nouveau prénom, nom de famille ou nom utilisé communément entre dans les tables de noms du jeu, où il ne " +
-        "sert que pour ce joueur",
+        "sert que pour cette personne",
       "Apparaît dans Modifications, une ligne par nom, où Annuler remet l'ancien nom",
     ],
 
