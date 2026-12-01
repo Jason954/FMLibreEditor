@@ -2478,7 +2478,7 @@ export const tr: Strings = {
       "Okunamıyor: oyunun bu sürümü bunun için kontrol edilmedi ya da oyuncuların hiçbirinin kulüple uyumu yok",
     cohesionWithout: (count: number) => `${format(count)} oyuncunun henüz kulüple uyumu yok`,
     maxTactics: "Taktiği tamamla",
-    customTactics: "Taktiği ayarla…",
+    customTactics: "Taktiği ayarla",
     customTacticsTitle:
       "Bu takımdaki her oyuncunun takımın oynadığı taktiği, Taktik Etkinliği ekranının sekiz alanında, en iyisinin yüzdesi olarak ne kadar iyi bildiğini ayarla",
     tacticsDialog: {

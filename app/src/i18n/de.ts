@@ -2596,7 +2596,7 @@ export const de: Strings = {
         ? "1 Spieler hat noch kein Teambuilding mit dem Verein"
         : `${format(count)} Spieler haben noch kein Teambuilding mit dem Verein`,
     maxTactics: "Taktik maximieren",
-    customTactics: "Taktik festlegen…",
+    customTactics: "Taktik festlegen",
     customTacticsTitle:
       "Legt fest, wie gut jeder Spieler dieser Mannschaft die Taktik, die sie spielt, in den acht Bereichen der Seite Taktische Effektivität kennt, als Prozentsatz des Besten",
     tacticsDialog: {

@@ -2620,7 +2620,7 @@ export const fr: Strings = {
         ? `${format(count)} joueurs n'ont pas encore de cohésion avec le club`
         : `${format(count)} joueur n'a pas encore de cohésion avec le club`,
     maxTactics: "Tactique au maximum",
-    customTactics: "Définir la tactique…",
+    customTactics: "Définir la tactique",
     customTacticsTitle:
       "Définir à quel point chaque joueur de cette équipe connaît la tactique qu'elle joue, dans les huit domaines de " +
       "l'écran Efficacité tactique, en pourcentage de son maximum",

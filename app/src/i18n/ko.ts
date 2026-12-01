@@ -2448,7 +2448,7 @@ export const ko: Strings = {
     cohesionNone: "읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 구단에 대한 결속력 항목이 있는 선수가 없습니다",
     cohesionWithout: (count) => `${playerCount(count)}은 아직 구단과의 결속력이 없습니다`,
     maxTactics: "전술 최대",
-    customTactics: "전술 설정…",
+    customTactics: "전술 설정",
     customTacticsTitle:
       "이 팀의 각 선수가 팀이 쓰는 전술을 '전술 효율성' 화면의 여덟 영역에서 최고의 몇 퍼센트까지 익히게 할지 설정합니다",
     tacticsDialog: {

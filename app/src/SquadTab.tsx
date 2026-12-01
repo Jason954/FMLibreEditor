@@ -230,13 +230,13 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
   const [destroying, setDestroying] = useState<ClubTeam | null>(null);
   const destroyButton = useRef<HTMLButtonElement>(null);
   const wasDestroying = useRef(false);
-  // Whether the Batch traits dialog is up, and the More actions button whose menu opens it, which takes focus back.
+  // The More actions button, whose menu opens Set tactics and Batch traits: it takes focus back once either is closed.
+  const moreButton = useRef<HTMLButtonElement>(null);
+  // Whether the Batch traits dialog is up.
   const [batchTraitsOpen, setBatchTraitsOpen] = useState(false);
-  const batchTraitsButton = useRef<HTMLButtonElement>(null);
   const wasBatchTraitsOpen = useRef(false);
-  // Whether the tactics dialog is open, and for which team; its button takes focus back once it is closed.
+  // The team the Set tactics dialog is up for.
   const [tacticsTeam, setTacticsTeam] = useState<ClubTeam | null>(null);
-  const tacticsButton = useRef<HTMLButtonElement>(null);
   const wasTactics = useRef(false);
   // The team that is shown, by its place among those the squad shows: the club's own, then its linked teams.
   const [teamSlot, setTeamSlot] = useState(0);
@@ -298,15 +298,15 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
   // And so does the Batch traits dialog, to More actions, whether it applied or was closed.
   useEffect(() => {
     if (wasBatchTraitsOpen.current && !batchTraitsOpen) {
-      batchTraitsButton.current?.focus();
+      moreButton.current?.focus();
     }
     wasBatchTraitsOpen.current = batchTraitsOpen;
   }, [batchTraitsOpen]);
 
-  // And the tactics dialog, to the button that set it.
+  // And the Set tactics dialog, to More actions too.
   useEffect(() => {
     if (wasTactics.current && tacticsTeam === null) {
-      tacticsButton.current?.focus();
+      moreButton.current?.focus();
     }
     wasTactics.current = tacticsTeam !== null;
   }, [tacticsTeam]);
@@ -511,10 +511,9 @@ export function SquadTab({ clubUid, clubName, version, panel, label, overview }:
               onAction={(action) => void act(team, action)}
               onTactics={() => setTacticsTeam(team)}
               onDestroy={() => setDestroying(team)}
-              tacticsRef={tacticsButton}
               destroyRef={destroyButton}
               onBatchTraits={() => setBatchTraitsOpen(true)}
-              batchTraitsRef={batchTraitsButton}
+              moreRef={moreButton}
             />
             <p className="note squad-hint">{text.hint}</p>
           </div>
@@ -707,26 +706,25 @@ interface TeamActionsProps {
   /** Whether a write is under way. */
   busy: boolean;
   onAction: (action: TeamAction) => void;
+  /** Opens the Set tactics dialog for the shown team. */
   onTactics: () => void;
   /** Destroy asks first: this opens its question. */
   onDestroy: () => void;
-  /** The Set tactics button, which takes focus back once its dialog is closed. */
-  tacticsRef: Ref<HTMLButtonElement>;
   /** The Destroy button, which takes focus back once the question is answered. */
   destroyRef: Ref<HTMLButtonElement>;
   /** Opens the batch traits dialog for the shown team. */
   onBatchTraits: () => void;
-  /** The More actions button, whose menu opens Batch traits, which takes focus back once its dialog is closed. */
-  batchTraitsRef: Ref<HTMLButtonElement>;
+  /** The More actions button, whose menu opens Set tactics and Batch traits, which takes focus back once they close. */
+  moreRef: Ref<HTMLButtonElement>;
 }
 
 /**
- * Team at its best (Heal all, Inspire all, Refresh all, Max cohesion and Max tactics in one go), Set tactics, the More
- * actions menu with each action on its own (those five, Lift bans and Max attributes) and Batch traits, which opens its
- * dialog, and Destroy in red, for the shown team: four buttons, which wrap onto a second line where the panel is narrow. Heal all and Lift
- * bans say how many players are injured or banned and wait until somebody is, Max cohesion until somebody's cohesion can
- * be read, Set tactics and Max tactics until somebody's familiarity with the tactic can; every one waits while the game
- * cannot be written to, and says why.
+ * Team at its best (Heal all, Inspire all, Refresh all, Max cohesion and Max tactics in one go), the More actions menu
+ * with each action on its own (those five, Lift bans and Max attributes), then Set tactics and Batch traits, which open
+ * their dialogs, and Destroy in red, for the shown team: three buttons, which fit one line in every language. Heal all
+ * and Lift bans say how many players are injured or banned and wait until somebody is, Max cohesion until somebody's
+ * cohesion can be read and Max tactics and Set tactics until somebody's familiarity with the tactic can; every one
+ * waits while the game cannot be written to, and says why.
  */
 function TeamActions({
   team,
@@ -735,10 +733,9 @@ function TeamActions({
   onAction,
   onTactics,
   onDestroy,
-  tacticsRef,
   destroyRef,
   onBatchTraits,
-  batchTraitsRef,
+  moreRef,
 }: TeamActionsProps) {
   const { readOnlyNote } = useContext(EditorContext);
   const injured = team.players.filter((player) => player.injuries > 0).length;
@@ -764,8 +761,21 @@ function TeamActions({
     single("maxAttributes", text.maxAll, text.maxAllTitle, empty ? text.empty : null),
     single("maxCohesion", text.maxCohesion, text.maxCohesionTitle, cohesive === 0 ? text.cohesionNone : null),
     single("maxTactics", text.maxTactics, text.maxTacticsTitle, tactical === 0 ? text.tacticsNone : null),
+    {
+      ...single("setTactics", text.customTactics, text.customTacticsTitle, tactical === 0 ? text.tacticsNone : null),
+      dialog: true,
+    },
     { ...single("batchTraits", text.batchTraits, text.batchTraitsTitle, empty ? text.empty : null), dialog: true },
   ];
+  const pick = (action: MenuItemAction) => {
+    if (action === "setTactics") {
+      onTactics();
+    } else if (action === "batchTraits") {
+      onBatchTraits();
+    } else {
+      onAction(action);
+    }
+  };
 
   return (
     <div className="squad-buttons" role="group" aria-label={text.actionsLabel}>
@@ -776,22 +786,7 @@ function TeamActions({
         busy={busy}
         onPress={() => onAction("atItsBest")}
       />
-      <ActionButton
-        ref={tacticsRef}
-        dialog
-        label={text.customTactics}
-        title={hover(text.customTacticsTitle, tactical === 0 ? text.tacticsNone : null)}
-        waiting={!editable || tactical === 0}
-        busy={busy}
-        onPress={onTactics}
-      />
-      <TeamActionMenu
-        actions={singles}
-        editable={editable}
-        busy={busy}
-        onPick={(action) => (action === "batchTraits" ? onBatchTraits() : onAction(action))}
-        buttonRef={batchTraitsRef}
-      />
+      <TeamActionMenu actions={singles} editable={editable} busy={busy} onPick={pick} buttonRef={moreRef} />
       <ActionButton
         ref={destroyRef}
         className="destroy"

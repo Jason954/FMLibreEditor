@@ -1,6 +1,6 @@
-// Setting tactical familiarity to a custom percentage: the dialog the "Set tactics…" button opens. It sets each player
-// of the team to the percentage of the tactic's best, from 10 (the least the screen shows for an option) to 100, where
-// Max tactics sets 100 (see `familiarity.rs`). The game shows the new areas once it moves on.
+// Setting tactical familiarity to a custom percentage: the dialog Set tactics opens from More actions. It sets each
+// player of the team to the percentage of the tactic's best, from 10 (the least the screen shows for an option) to 100,
+// where Max tactics sets 100 (see `familiarity.rs`). The game shows the new areas once it moves on.
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";

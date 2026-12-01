@@ -2937,7 +2937,7 @@ export const en = {
     maxTactics: "Max tactics",
     maxTacticsTitle:
       "Have every player know the team's tactic at its best; it fades after some six weeks, as training does",
-    customTactics: "Set tactics…",
+    customTactics: "Set tactics",
     customTacticsTitle:
       "Set how well every player in this team knows the tactic it plays, in the eight areas of the Tactical Effectiveness screen, to a percentage of its best",
     tacticsDialog: {

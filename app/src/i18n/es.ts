@@ -2529,7 +2529,7 @@ export const es: Strings = {
     maxTactics: "Táctica al máximo",
     maxTacticsTitle:
       "Que cada jugador conozca al máximo la táctica del equipo; baja en unas seis semanas, como el entrenamiento",
-    customTactics: "Fijar táctica…",
+    customTactics: "Fijar táctica",
     customTacticsTitle:
       "Establece en un porcentaje de su máximo la familiaridad de cada jugador de este equipo con la táctica que juega, en las ocho áreas de la pantalla de Eficacia táctica",
     tacticsDialog: {

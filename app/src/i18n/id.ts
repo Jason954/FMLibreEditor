@@ -2400,7 +2400,7 @@ export const id: Strings = {
       "Tidak terbaca: versi game ini belum diperiksa untuk itu, atau tidak ada pemain yang memiliki kekompakan dengan klub",
     cohesionWithout: (count: number) => `${format(count)} pemain belum memiliki kekompakan dengan klub`,
     maxTactics: "Maksimalkan taktik",
-    customTactics: "Atur taktik…",
+    customTactics: "Atur taktik",
     customTacticsTitle:
       "Atur seberapa baik setiap pemain di tim ini memahami taktik yang dimainkan, di delapan area layar Efektivitas Taktik, sebagai persentase dari yang terbaik",
     tacticsDialog: {

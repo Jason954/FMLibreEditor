@@ -2417,7 +2417,7 @@ export const ja: Strings = {
     cohesionNone: "読み取れません：このバージョンのゲームで未確認か、どの選手にもクラブとの連携の記録がありません",
     cohesionWithout: (count: number) => `${format(count)}人はまだクラブとの連携の記録がありません`,
     maxTactics: "戦術を最大化",
-    customTactics: "戦術を設定…",
+    customTactics: "戦術を設定",
     customTacticsTitle:
       "このチームの各選手が、チームの使う戦術を「戦術の有効性」画面の8つの分野でどれだけ理解するかを、最高に対する割合で設定します",
     tacticsDialog: {

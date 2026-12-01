@@ -2796,7 +2796,7 @@ export const ptBR: Strings = {
     maxTactics: "Táticas no máximo",
     maxTacticsTitle:
       "Faz todos os jogadores conhecerem a tática do time no nível máximo; isso diminui em cerca de seis semanas, como o treino",
-    customTactics: "Definir táticas…",
+    customTactics: "Definir táticas",
     customTacticsTitle:
       "Define em que porcentagem do máximo cada jogador deste time conhece a tática que ele joga, nas oito áreas da tela de Eficácia Tática",
     tacticsDialog: {

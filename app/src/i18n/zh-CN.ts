@@ -2778,7 +2778,7 @@ export const zhCN: Strings = {
     cohesionNone: "无法读取：此游戏版本尚未验证该功能，或球员都没有与俱乐部的凝聚力记录。",
     cohesionWithout: (count: number) => `${format(count)} 名球员尚无与俱乐部的凝聚力记录`,
     maxTactics: "战术拉满",
-    customTactics: "设置战术…",
+    customTactics: "设置战术",
     customTacticsTitle: "按最高水平的百分比设置这支球队每位球员在“战术效率”页面八个方面对球队所用战术的熟悉程度",
     tacticsDialog: {
       title: "设置战术熟悉度",

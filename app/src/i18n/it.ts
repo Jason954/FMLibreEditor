@@ -2553,7 +2553,7 @@ export const it: Strings = {
     cohesionNone:
       "Non leggibile: questa versione del gioco non è stata verificata, oppure nessun giocatore ha affiatamento con la società",
     maxTactics: "Tattica al massimo",
-    customTactics: "Imposta tattica…",
+    customTactics: "Imposta tattica",
     customTacticsTitle:
       "Imposta in percentuale del massimo quanto ogni giocatore di questa squadra conosce la tattica che gioca, nelle otto aree della schermata Efficacia tattica",
     tacticsDialog: {
