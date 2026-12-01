@@ -3,7 +3,7 @@ mod bridge;
 mod self_update;
 
 use std::cell::OnceCell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -612,6 +612,22 @@ impl StoredChange {
     }
 }
 
+/// `logged`, a change of the connection called `session` (see `History::session`), as its history lists it to a later
+/// connection (see `StoredChange::into_logged`), with its id, its mass edit and whether it was undone: an earlier
+/// change, which Undo takes back only where `Connection::check_earlier` lets it.
+fn as_earlier(logged: &LoggedChange, session: &str) -> LoggedChange {
+    let earlier = StoredChange::of(logged, session).into_logged(logged.id, logged.batch);
+    LoggedChange { undone_at: logged.undone_at, ..earlier }
+}
+
+/// Takes the changes of the connection called `session` in `log` for earlier ones (see `as_earlier`); those listed from
+/// the history already stay as they are.
+fn take_as_earlier(log: &mut [LoggedChange], session: &str) {
+    for logged in log.iter_mut().filter(|logged| !logged.earlier) {
+        *logged = as_earlier(logged, session);
+    }
+}
+
 /// The records of how the players of one career develop (see `fmlibre_core::Timeline`), in a file of its own, named
 /// as the career's history is. A record is added to its end when one is due, as the lists are read and as the game
 /// moves on while the app stays connected (see `Connection::record_as_game_moves_on`). The file is written whole only
@@ -687,12 +703,16 @@ fn timeline_file_name(save: &str) -> String {
 }
 
 /// What a reload keeps of the connection before while the game has the same career: its change log, its history and
-/// the records of its players.
+/// the records of its players. With what tells whether the game has loaded a save since the lists were read, once the
+/// log's own changes are to be taken for earlier ones (see `Connection::forget_places`): whether the game said so (see
+/// `Session::save_changed`), and where the lists found the people, clubs and national teams of those changes.
 struct Kept {
     save: Option<String>,
     log: Vec<LoggedChange>,
     history: History,
     records: Records,
+    loaded: bool,
+    places: HashSet<(Entity, u32, u64)>,
 }
 
 /// Where the app keeps the history of each career's changes (see `History`) and the records of how its players
@@ -849,10 +869,11 @@ struct PendingRecipe {
 }
 
 impl Connection {
-    /// Reads every list. The change log is the one `kept` by a reload while the game has the same career, or else the
-    /// one the history of the career in `folder` lists (see `History`), checked against the game (see
-    /// `check_earlier`). A mass edit previewed before is dropped, since its people may have moved. Nothing is frozen
-    /// yet, and no record of the players taken: the caller takes one (see `take_record`) once the boosts are settled.
+    /// Reads every list. The change log is the one `kept` by a reload while the game has the same career, its own
+    /// changes taken for earlier ones if the game has loaded a save meanwhile (see `forget_places`), or else the one
+    /// the history of the career in `folder` lists (see `History`), checked against the game (see `check_earlier`). A
+    /// mass edit previewed before is dropped, since its people may have moved. Nothing is frozen yet, and no record of
+    /// the players taken: the caller takes one (see `take_record`) once the boosts are settled.
     fn load(session: Session, folders: &DataFolders, kept: Option<Kept>) -> Result<Self, Failure> {
         // The game may have loaded a save or moved on since the checks last ran; the date the lists' ages are worked
         // out from is one of them.
@@ -866,11 +887,11 @@ impl Connection {
         let staff = StaffIndex::new(staff);
         let clubs = ClubIndex::new(session.clubs()?);
         let nationals = session.national_teams().map(NationalIndex::new);
-        let (history, log, records) = match kept {
-            Some(kept) if kept.save == save => (kept.history, kept.log, kept.records),
+        let (history, log, records, reread) = match kept {
+            Some(kept) if kept.save == save => (kept.history, kept.log, kept.records, Some((kept.loaded, kept.places))),
             _ => {
                 let (history, log) = History::open(folders.history.as_deref(), save.as_deref());
-                (history, log, Records::open(folders.timeline.as_deref(), save.as_deref()))
+                (history, log, Records::open(folders.timeline.as_deref(), save.as_deref()), None)
             }
         };
         let next_id = log.iter().filter_map(|logged| logged.batch).max().unwrap_or(0) + 1;
@@ -905,8 +926,41 @@ impl Connection {
             boosts_over: Vec::new(),
             fixtures: None,
         };
+        // The game has loaded a save since the log's own changes were written: it says so, or, where it cannot, the
+        // objects they were written to are no longer where they were.
+        if let Some((loaded, places)) = reread
+            && (loaded || connection.moved(&places))
+        {
+            connection.forget_places();
+        }
         connection.check_earlier();
         Ok(connection)
+    }
+
+    /// Where the lists found the person, club or national team of each change of this connection that is not undone.
+    fn places(&self) -> HashSet<(Entity, u32, u64)> {
+        let own = self.log.iter().filter(|logged| !logged.earlier && logged.undone_at.is_none());
+        own.filter_map(|logged| {
+            let (entity, uid) = (logged.change.entity, logged.change.uid);
+            self.target(entity, uid).ok().map(|(target, _)| (entity, uid, target.address))
+        })
+        .collect()
+    }
+
+    /// Whether one of `places` (see `places`) is not where the lists found it now: the game has made its objects anew,
+    /// as it does when it loads a save, or let go of one.
+    fn moved(&self, places: &HashSet<(Entity, u32, u64)>) -> bool {
+        places.iter().any(|&(entity, uid, address)| {
+            self.target(entity, uid).ok().is_none_or(|(target, _)| target.address != address)
+        })
+    }
+
+    /// Takes the changes of this connection for earlier ones (see `as_earlier`) once the game has loaded a save since
+    /// they were written, as a restart would: what undoing a move, healing, a tie, a clause, ... writes to, the game's
+    /// lists and records as they were then, is gone, and a value goes back only as a new edit would write it, with
+    /// every check, while the game holds the value written (see `undo_earlier`).
+    fn forget_places(&mut self) {
+        take_as_earlier(&mut self.log, &self.history.session);
     }
 
     /// Whether the players as the lists have them are recorded: the app has a file for the career, the game's date is
@@ -2783,7 +2837,8 @@ impl Connection {
     /// people and clubs there may be another save's, at the same places, and putting a value back skips the checks a new
     /// edit makes, that one among them. An undo of a change of this connection would write where the lists found its
     /// person, if a person with the same UID was there and held the value it wrote. Reload data reads the lists again,
-    /// and keeps the log only while the game has the same career.
+    /// and keeps the log only while the game has the same career, its own changes then taken for earlier ones (see
+    /// `forget_places`).
     fn refuse_after_load(&self) -> Result<(), Failure> {
         if self.session.save_changed() {
             return Err(MoveError::Locked(Lock::SaveChanged).into());
@@ -3924,7 +3979,8 @@ fn save_changed(state: State<'_, AppState>) -> Result<bool, Failure> {
 /// Reads everything again, e.g. after the game has moved on. A list not found when the app connected, as while the
 /// game was still loading a save, is looked for again. Drops the connection when that fails. What is frozen stays
 /// frozen, and the change log stays, unless the game has loaded another career: then what was frozen in that one
-/// before is frozen instead, and the change log lists its history.
+/// before is frozen instead, and the change log lists its history. After a save of the same career was loaded, the
+/// log's own changes stay as earlier ones (see `Connection::forget_places`).
 #[tauri::command]
 async fn reload(
     state: State<'_, AppState>,
@@ -3935,9 +3991,12 @@ async fn reload(
     let path = file.0.clone();
     let folders = DataFolders::clone(&folders);
     let (connection, refrozen) = tauri::async_runtime::spawn_blocking(move || -> Result<_, Failure> {
+        // Asked before the lists are read again, which takes what the game has loaded now for what the editor read.
+        let loaded = old.session.save_changed();
+        let places = old.places();
         let Connection { mut session, save, frozen, log, history, records, .. } = old;
         session.find_missing_arrays();
-        let kept = Kept { save: save.clone(), log, history, records };
+        let kept = Kept { save: save.clone(), log, history, records, loaded, places };
         let mut connection = Connection::load(session, &folders, Some(kept))?;
         if connection.save == save {
             connection.frozen = frozen;
@@ -7383,6 +7442,44 @@ mod tests {
         assert_eq!(moved.moved.as_ref().and_then(|clubs| clubs.to.as_deref()), Some("Juventus"));
         assert_eq!(moved.stored, Some(StoredKey { session: "second".to_owned(), id: 1 }));
         let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn after_a_load_the_changes_of_the_connection_are_listed_as_its_history_lists_them() {
+        // One listed from the history already, a value of a mass edit that was undone, and a recall from loan that took
+        // the option to buy away.
+        let listed = LoggedChange {
+            earlier: true,
+            undoable: false,
+            stored: Some(StoredKey { session: "before".to_owned(), id: 1 }),
+            ..logged(1, "morale", 10, 20, None)
+        };
+        let value = LoggedChange { undone_at: Some(42), ..logged(2, "attribute.finishing", 70, 100, Some(2)) };
+        let option =
+            Change { entity: Entity::Player, uid: 1003, field: LOAN_OPTION_FEE.to_owned(), old: 5_000_000, new: -1 };
+        let recall = LoggedChange {
+            recall: Some(RecallNote { option_fee: 5_000_000 }),
+            undo: Some(Undo::Recall(option)),
+            ..logged(3, LOAN_EXPIRES, 20270630, 20261115, None)
+        };
+        let mut log = vec![listed, value, recall];
+        take_as_earlier(&mut log, "this");
+        assert!(log.iter().all(|logged| logged.earlier));
+        let [listed, value, recall] = &log[..] else {
+            panic!("three changes");
+        };
+        // The one from the history keeps what the history calls it, and whether Undo may take it back.
+        assert_eq!(listed.stored, Some(StoredKey { session: "before".to_owned(), id: 1 }));
+        assert!(!listed.undoable);
+        // This connection's keep their ids and undos, and are called what this connection wrote them as: an undo marks
+        // the line of the change in the history file.
+        for (logged, id) in [(value, 2), (recall, 3)] {
+            assert_eq!(logged.stored, Some(StoredKey { session: "this".to_owned(), id }));
+            assert!(logged.undoable && logged.in_game.is_none());
+        }
+        assert_eq!((value.id, value.batch, value.undone_at), (2, Some(2), Some(42)));
+        assert!(matches!(&recall.undo, Some(Undo::Recall(option)) if option.old == 5_000_000));
+        assert_eq!(recall.recall.as_ref().map(|note| note.option_fee), Some(5_000_000));
     }
 
     #[test]
