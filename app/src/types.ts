@@ -679,6 +679,11 @@ export interface StaffDetails extends StaffSummary {
    */
   attributes: Record<string, Attribute>;
   contract: StaffContract | null;
+  /**
+   * Whether the game's No Sacking keeps the board from ever sacking him (the editable field "unsackable"): only for the
+   * human manager, on a build whose layout places it; null for anyone else.
+   */
+  unsackable: boolean | null;
 }
 
 export interface FmDate {

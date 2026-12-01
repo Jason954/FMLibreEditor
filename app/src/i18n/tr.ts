@@ -624,6 +624,7 @@ export const tr: Strings = {
     "contract.squad_status": "Forma süresi",
     "contract.transfer_listed": "Transfer listesinde",
     "contract.loan_listed": "Kiralık listesinde",
+    unsackable: "Kovulamaz",
     "loan.expires": "Kiralık bitişi",
     "loan.option_fee": "Satın alma opsiyonu",
     "contract.job": "Görev",
@@ -889,6 +890,7 @@ export const tr: Strings = {
     // Staff
     you: "Siz",
     youTitle: "Bu kayıtta yönettiğiniz teknik direktör",
+    unsackableTitle: "Oyunun “Kovulmak Yok” ayrıcalığı: hiçbir sebeple kovulmazsınız.",
     id: "ID",
     job: "Görev",
     changeJob: "Görevi değiştir",

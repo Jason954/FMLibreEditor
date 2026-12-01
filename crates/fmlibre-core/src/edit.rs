@@ -179,6 +179,9 @@ enum Place {
     /// The loan contract of a player on loan (see [`crate::Session::loan`]), written only when it is of the loan
     /// contract class and points back at him.
     Loan,
+    /// The human manager's own block: the bytes his person-block shift puts before his person block, which only his
+    /// object has. Anyone else has no such record.
+    Human,
 }
 
 /// A value of a player, member of staff or club that the editor can change.
@@ -478,6 +481,9 @@ pub const LOAN_EXPIRES: &str = "loan.expires";
 /// pounds, -1 for none.
 pub const LOAN_OPTION_FEE: &str = "loan.option_fee";
 
+/// The field of the human manager's No Sacking (see [`crate::NO_SACKING_BIT`]): 1 while the board can never sack him.
+pub const UNSACKABLE: &str = "unsackable";
+
 fn player_fields(layout: &Layout) -> Vec<Field> {
     let p = &layout.player;
     let field = |key: &str, offset: u64, kind: Kind, range: RangeInclusive<i64>| {
@@ -588,6 +594,12 @@ fn staff_fields(layout: &Layout) -> Vec<Field> {
         field(&format!("personality.{key}"), s.personality + i as u64, Kind::U8, 1..=20).plausible(0..=20)
     }));
     out.extend(contract_fields(layout, Entity::Staff));
+    // The game's No Sacking, which only the human manager has: one manager at a time.
+    if let Some(offset) = s.unsackable {
+        out.push(
+            Field::flag(Entity::Staff, UNSACKABLE, offset, crate::NO_SACKING_BIT).in_record(Place::Human).single(),
+        );
+    }
     out.into_iter().map(|f| f.in_person_block(s.person_block)).collect()
 }
 
@@ -1372,6 +1384,8 @@ impl Session {
                 (self.stadium_class() == Some(class)).then_some(stadium)
             }
             (Place::Loan, Entity::Player) => self.loan_contract(target.address, target.shift)?,
+            // Only the human manager's person block is shifted, by the block of his own it starts with.
+            (Place::Human, Entity::Staff) => (target.shift != 0).then_some(target.address),
             _ => None,
         })
     }
@@ -1723,7 +1737,19 @@ mod tests {
         assert!(!players.iter().any(|f| f.key == "position.sw"));
         let staff = fields(&layout, Entity::Staff);
         let staff_attributes = layout.staff.attributes.len() + layout.staff.ratings.len();
-        assert_eq!(staff.len(), 6 + staff_attributes + PERSONALITY.len() + 2);
+        let unsackable = usize::from(layout.staff.unsackable.is_some());
+        assert_eq!(staff.len(), 6 + staff_attributes + PERSONALITY.len() + 2 + unsackable);
+        if let Some(offset) = layout.staff.unsackable {
+            // In the human manager's own block, which his shift does not move: one bit of its byte, one manager at a time.
+            let field = key(&staff, UNSACKABLE);
+            assert!(field.place == Place::Human && field.kind == Kind::Flag && !field.mass && !field.shifted);
+            let human = Target { entity: Entity::Staff, uid: 1, address: 0x1000, shift: 0x340 };
+            assert_eq!(field.address(human.address, &human), 0x1000 + offset);
+            assert_eq!(field.decode(&[0x02]), 1);
+            assert_eq!(field.decode(&[0xFD]), 0);
+            assert_eq!(field.encode(1, &[0x81]), [0x83]);
+            assert_eq!(field.encode(0, &[0x83]), [0x81]);
+        }
         let clubs = fields(&layout, Entity::Club);
         // Reputation, the 5 facilities and the 4 amounts of money; and the 4 capacities of the stadium where the layout
         // knows it (Windows so far).

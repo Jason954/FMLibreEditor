@@ -1188,6 +1188,8 @@ function staffDetails(member: StaffSummary): StaffDetails {
             joined: { year: 2021 + Math.floor(next() * 5), month: 7, day: 1 },
             job: member.job,
           },
+    // Only the human manager has the game's No Sacking; the fixture's starts without it.
+    unsackable: member.isHuman ? false : null,
   });
 }
 
@@ -1305,6 +1307,8 @@ function fieldTable(entity: EditEntity): EditField[] {
     ),
     ...personality,
     ...contract,
+    // The human manager's No Sacking: a flag only he has, one manager at a time.
+    { ...field("unsackable", "flag", 0, 1), mass: false },
   ];
 }
 
@@ -1532,6 +1536,11 @@ function withWritten<D extends PlayerDetails | StaffDetails>(entity: Entity, d: 
       case "morale":
         (d as PlayerDetails).morale = value;
         break;
+      case "unsackable":
+        if ((d as StaffDetails).unsackable !== null) {
+          (d as StaffDetails).unsackable = value === 1;
+        }
+        break;
       case "trait": {
         const traits = new Set((d as PlayerDetails).traits);
         if (value === 1) traits.add(Number(name));
@@ -1683,6 +1692,9 @@ function currentValues(entity: EditEntity, uid: number): FieldValues {
         return (person as PlayerDetails).jadedness;
       case "morale":
         return person.morale;
+      case "unsackable":
+        // Like the real command: no record, and no value, for anyone but the human manager.
+        return (person as StaffDetails).unsackable === null ? undefined : Number((person as StaffDetails).unsackable);
       case "trait":
         return Number((person as PlayerDetails).traits.includes(Number(name)));
       case "reputation":

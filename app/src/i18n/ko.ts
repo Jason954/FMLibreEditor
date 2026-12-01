@@ -651,6 +651,7 @@ export const ko: Strings = {
     "contract.squad_status": "팀 내 위상",
     "contract.transfer_listed": "이적 명단 등록",
     "contract.loan_listed": "임대 명단 등록",
+    unsackable: "해고 불가능",
     "loan.expires": "임대 만료",
     "loan.option_fee": "완전 영입 옵션",
     "contract.job": "직책",
@@ -913,6 +914,7 @@ export const ko: Strings = {
     // Staff
     you: "나",
     youTitle: "이 세이브에서 당신이 조종하는 감독",
+    unsackableTitle: "게임의 “해고 불가능”: 절대 해고되지 않습니다.",
     id: "ID",
     job: "직책",
     changeJob: "직책 변경",

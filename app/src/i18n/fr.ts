@@ -715,6 +715,7 @@ export const fr: Strings = {
     "contract.squad_status": "Statut effectif",
     "contract.transfer_listed": "Sur liste des transferts",
     "contract.loan_listed": "Disponible en prêt",
+    unsackable: "Aucun licenciement",
     "loan.expires": "Fin du prêt",
     "loan.option_fee": "Option d'achat",
     "contract.job": "Fonction",
@@ -993,6 +994,7 @@ export const fr: Strings = {
     // Staff
     you: "Vous",
     youTitle: "L'entraîneur que vous contrôlez dans cette partie",
+    unsackableTitle: "Le jeu ne vous licenciera jamais (Pas de licenciement).",
     id: "ID",
     job: "Fonction",
     changeJob: "Changer de fonction",

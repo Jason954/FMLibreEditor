@@ -665,6 +665,7 @@ export const ru: Strings = {
     "contract.squad_status": "Статус в команде",
     "contract.transfer_listed": "Выставлен на трансфер",
     "contract.loan_listed": "Выставлен на аренду",
+    unsackable: "Неувольняемый",
     "loan.expires": "Окончание аренды",
     "loan.option_fee": "Опция выкупа",
     "contract.job": "Должность",
@@ -933,6 +934,7 @@ export const ru: Strings = {
     // Staff
     you: "Вы",
     youTitle: "Менеджер, которым вы управляете в этом сохранении",
+    unsackableTitle: "«Запрет увольнения» из игры: вас никогда не уволят.",
     id: "ID",
     job: "Должность",
     changeJob: "Сменить должность",

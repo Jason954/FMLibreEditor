@@ -247,6 +247,12 @@ person_block_shifts = [0x0, 0x340]
 # on the Steam save for 2,548 of 25,776 (Emma Hayes, Sarina Wiegman, Jill Ellis), and not for the 846
 # men who work for women's clubs.
 gender = 0x119
+# u8 in the human manager's own block (0x100..0x440, the 0x340 bytes his shift puts before his
+# person block; no one else's object has them): bit 1 is the game's No Sacking ("Become
+# Unsackable"), set, the board never sacks him. On Game Pass 0.9.2562.0, making one of two human
+# managers unsackable set this byte from 0 to 2 and touched no other bit; the other manager's stayed
+# 0, and both held so four days on (see docs/recon/fm27-staff.md). macOS has it at the same place.
+unsackable = 0x3FC
 
 # u8, raw 0..100, shown as (raw + 2) / 5
 [staff.attributes]

@@ -602,6 +602,7 @@ export const id: Strings = {
     "contract.squad_status": "Status skuad",
     "contract.transfer_listed": "Masuk daftar transfer",
     "contract.loan_listed": "Masuk daftar pinjaman",
+    unsackable: "Tidak Bisa Dipecat",
     "loan.expires": "Pinjaman berakhir",
     "loan.option_fee": "Opsi beli",
     "contract.job": "Pekerjaan",
@@ -864,6 +865,7 @@ export const id: Strings = {
 
     you: "Kamu",
     youTitle: "Manajer yang kamu kendalikan di save ini",
+    unsackableTitle: "“Tidak Dipecat” dari game: kamu tidak akan pernah dipecat.",
     id: "ID",
     job: "Pekerjaan",
     changeJob: "Ganti pekerjaan",
