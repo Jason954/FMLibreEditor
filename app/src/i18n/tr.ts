@@ -124,6 +124,14 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "Editör bu takımın uyumunu okuyamıyor: oyunun bu sürümü bunun için kontrol edilmedi ya da oyuncuların hiçbirinin " +
     "kulüple uyumu yok.",
+  "boost.noDate": () =>
+    "Editör oyunun tarihini okuyamıyor, bu yüzden maç gününün ne zaman bittiğini anlayamaz.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `Bu takımın bugün maçı yok: güçlendirme yalnızca maç günü içindir. Sıradaki maçı ${dayText(p.next)}.`
+      : "Bu takımın bugün maçı yok: güçlendirme yalnızca maç günü içindir.",
+  "boost.noFixtures": () =>
+    "Editör oyunun bu sürümünde maçları okuyamıyor, bu yüzden maç gününü anlayamaz.",
   "team.noTactics": () =>
     "Editör bu takımın taktiğini ne kadar bildiğini okuyamıyor: oyunun bu sürümü bunun için kontrol edilmedi ya da " +
     "takım senin seçtiğin bir taktiği oynamıyor.",
@@ -640,6 +648,15 @@ export const tr: Strings = {
     "facilities.youth_coaching": "Altyapı antrenörlüğü",
     "facilities.youth_recruitment": "Altyapı oyuncu bulma",
     "facilities.corporate": "Kurumsal tesisler",
+    youth_rating: "Altyapı derecesi",
+    game_importance: "Futbolun önemi",
+    fa_financial_power: "Federasyonun mali gücü",
+    fa_patience: "Federasyonun sabrı",
+    attendance: "Seyirci sayısı",
+    min_attendance: "Minimum seyirci sayısı",
+    max_attendance: "Maksimum seyirci sayısı",
+    economic_factor: "Ekonomik faktör",
+    state_of_development: "Gelişmişlik durumu",
     "finance.balance": "Bakiye",
     "finance.transfer_budget": "Transfer bütçesi",
     "finance.wage_budget": "Maaş bütçesi",
@@ -1251,6 +1268,23 @@ export const tr: Strings = {
     mensTeam: "Erkek milli takımı",
     reputationShort: "İTB",
     reputationTitle: "A takımın itibarı, 0 ile 10.000 arası",
+    settings: {
+      heading: "Ülke",
+      note: "Oyundan okunur. Ekonomik faktör ve gelişmişlik durumu ülkeye aittir; bu yüzden erkek ve kadın milli takımları bunları paylaşır.",
+      gameImportance: {
+        0: "Belirlenmedi",
+        1: "Çok önemli",
+        2: "Önemli",
+        3: "Pek önemli değil",
+        4: "Önemsiz",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Belirlenmedi",
+        1: "Gelişmiş ülke",
+        2: "Gelişmekte olan ülke",
+        3: "Az gelişmiş ülke",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "A takım", 9: "U23", 10: "U21", 18: "U20", 11: "U19", 12: "U18" },
     teamType: (kind) => `Tür ${kind}`,
     teamsLabel: "Bu milli takımın takımları",
@@ -1506,10 +1540,20 @@ export const tr: Strings = {
       fitness: (names) => `Enerji ve maç kondisyonu: ${names}`,
       positions: (names) => `Pozisyonlar: ${names}`,
       stadiums: (names) => `Stadyum adları: ${names}`,
+      boosted: (names) => `Maç için güçlendirme: ${names}`,
+      putBack: (names) => `Maç güçlendirmesi bitti: ${names}`,
+      putBackTitle: "Özellikler eski hâline döndü",
       more: (count) => `ve ${format(count)} tane daha`,
       waiting: (count) =>
         `${format(count)} tanesi hatırlanıyor ama şu an dondurulmadı: FMLibreEditor oyunun bu sürümüne henüz yazamıyor.`,
       dismiss: "Kapat",
+    },
+
+    boostInfo: {
+      label: "Maç için güçlendirme nasıl çalışır?",
+      note:
+        "Yalnızca bir maç günü için: takımın maçı olan gün işaretlenirse her özellik oyunun günü değişene kadar en iyi " +
+        "değerinde kalır, sonra eski hâline döner. O zamana kadar uygulamayı açık tutun.",
     },
 
     freezeInfo: {
@@ -2531,6 +2575,18 @@ export const tr: Strings = {
     frozePositions: (count) =>
       count === 0 ? "Pozisyonları zaten donduruluydu" : `${format(count)} oyuncunun pozisyonları donduruldu`,
     unfrozePositions: (count) => `${format(count)} oyuncunun pozisyonlarındaki dondurma kaldırıldı`,
+    boost: "Maç için güçlendir",
+    boostTitle: "Oyunun günü değişene kadar her özellik en iyi değerinde, sonra eski hâline döner; uygulamayı açık tutun",
+    boostLooking: "Takımın bugünkü maçına bakılıyor…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Yalnızca maç günü; oyun bu takıma hiç maç ayarlamamış"
+        : `Yalnızca maç günü: bu takımın sıradaki maçı ${next}`,
+    boostDone: (count) =>
+      count === 0
+        ? "Zaten güçlendirilmişlerdi"
+        : `${format(count)} oyuncunun özellikleri gün değişene kadar güçlendirildi`,
+    boostPutBack: (count) => `${format(count)} oyuncunun özellikleri eski hâline döndü`,
 
     // What an action did, under the buttons
     written: (count) => (count === 0 ? "Hiçbir değişiklik yazılmadı" : `${changes(count)} yazıldı`),
@@ -2599,6 +2655,8 @@ export const tr: Strings = {
     loaneeTitle: "Başka bir kulüpten kiralık geldi",
     elsewhere: "Başka takımda",
     elsewhereTitle: "Kulübün başka bir takımında oynuyor",
+    boostedTag: "Güçlendirildi",
+    boostedTagTitle: "Özellikleri oyunun günü değişene kadar en iyi değerinde",
     frozen: "Donduruldu",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [

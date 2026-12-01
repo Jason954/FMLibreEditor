@@ -19,6 +19,7 @@ import type {
   EarlierAbility,
   EditEntity,
   NationDetails,
+  NationSettings,
   NationalProfile,
   NationalSide,
   NationalStatus,
@@ -27,6 +28,7 @@ import type {
   SimilarRequest,
   SquadPlayer,
   TeamAction,
+  MatchDay,
   TeamFreeze,
   TeamReport,
   FreezeKind,
@@ -1235,10 +1237,21 @@ function fieldTable(entity: EditEntity): EditField[] {
   if (entity === "nationalTeam") {
     // As the real table: the senior team's, then each other kind of team's (kind 3 too, which the fixture has not).
     const kinds = [3, 9, 33, 10, 18, 11, 12];
-    return ["reputation", ...kinds.map((kind) => `team.${kind}.reputation`)].map((key) => ({
-      ...field(key, "u16", 0, 10_000),
-      mass: false,
-    }));
+    const settings: EditField[] = [
+      { ...field("game_importance", "u8", 1, 4), choices: [1, 2, 3, 4] },
+      field("fa_financial_power", "u8", 0, 20),
+      field("fa_patience", "u8", 0, 20),
+      field("attendance", "u32", 0, 250_000),
+      field("min_attendance", "u32", 0, 250_000),
+      field("max_attendance", "u32", 0, 250_000),
+      field("economic_factor", "u8", 0, 20),
+      { ...field("state_of_development", "u8", 1, 3), choices: [1, 2, 3] },
+    ];
+    return [
+      ...["reputation", ...kinds.map((kind) => `team.${kind}.reputation`)].map((key) => field(key, "u16", 0, 10_000)),
+      field("youth_rating", "u16", 0, 200),
+      ...settings,
+    ].map((spec) => ({ ...spec, mass: false }));
   }
   if (entity === "club") {
     return [
@@ -1628,7 +1641,14 @@ function currentValues(entity: EditEntity, uid: number): FieldValues {
       return {};
     }
     const youth = Object.fromEntries(NATIONAL_YOUTH.map(({ kind }) => [`team.${kind}.reputation`, youthReputation(team, kind)]));
-    return { reputation: team.reputation, ...youth };
+    const rating = youthRating(team);
+    const settings = Object.fromEntries(NATION_SETTINGS.map(([field]) => [field, nationSetting(team, field)]));
+    return {
+      reputation: team.reputation,
+      ...youth,
+      youth_rating: rating,
+      ...settings,
+    };
   }
   if (entity === "competition") {
     // A competition has no fields: its squad rules are changed in the Competitions tab.
@@ -1733,6 +1753,12 @@ function writeValue(entity: EditEntity, uid: number, key: string, value: number)
       team.reputation = value;
     } else if (team && /^team\.\d+\.reputation$/.test(key)) {
       youthReputations.set(`${team.uid}.${key.split(".")[1]}`, value);
+    } else if (team && key === "youth_rating") {
+      youthRatings.set(team.uid, value);
+    } else if (team && NATION_SETTINGS.some(([field]) => field === key)) {
+      const field = key as NationSettingField;
+      const uid = NATION_SETTINGS_SHARED.has(field) ? team.nationUid : team.uid;
+      nationSettingsWritten.set(`${uid}:${field}`, value);
     }
     return;
   }
@@ -3062,6 +3088,7 @@ function ownSquads(clubUid: number): ClubTeam[] {
         attributesFrozen: frozenAttributes.has(uid),
         fitnessFrozen: frozenFitness.has(uid),
         positionsFrozen: frozenPositions.has(uid),
+        boosted: boostedPlayers.has(uid),
       };
     }),
   }));
@@ -3088,6 +3115,64 @@ function freezeTeam(clubUid: number, index: number, kind: FreezeKind, frozen: bo
         held.add(player.uid);
       } else {
         held.delete(player.uid);
+      }
+      changed += 1;
+    }
+  }
+  return { changed, failed: [] };
+}
+
+/** How many days `mockNextDay()` has moved the game on from the fixture's date. */
+let daysOn = 0;
+
+/** The days after the fixture's date that the team at `index` plays on: the first team on it and three days on. */
+const matchDaysOf = (index: number) => (index === 0 ? [0, 3] : [7]);
+
+/**
+ * `match_day`: whether the team at `index` of the fixture club plays on the game's day (see `matchDaysOf`), and its
+ * next match day after it. Without the game's date (`?nodate`, `?failedchecks`) it is refused, as the real command
+ * refuses it.
+ */
+function matchDay(clubUid: number, index: number): MatchDay {
+  fixtureTeam(clubUid, index);
+  if (gameDate === null || failedChecks) {
+    throw failure("boost.noDate", "the editor cannot read the game's date, so it cannot tell the day is over");
+  }
+  const days = matchDaysOf(index);
+  const next = days.find((day) => day > daysOn);
+  const dayAfter = (count: number) => {
+    const date = new Date(Date.UTC(gameDate.year, gameDate.month - 1, gameDate.day + count));
+    return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
+  };
+  return { today: days.includes(daysOn), next: next === undefined ? null : dayAfter(next) };
+}
+
+/**
+ * `boost_team`: every player of the fixture team boosted, or put back. Under `?failedchecks` the attributes do not
+ * check out, so it is refused at once, as the real command refuses it; so it is without the game's date, and to boost,
+ * on a day the team plays no match.
+ */
+function boostTeam(clubUid: number, index: number, on: boolean): TeamFreeze {
+  const team = fixtureTeam(clubUid, index);
+  if (failedChecks) {
+    throw failure(
+      "guard.failed",
+      "attribute.corners is left unchanged: attributes did not check out in this version of the game",
+      { field: "attribute.corners", check: "attributes" },
+    );
+  }
+  const day = on ? matchDay(clubUid, index) : null;
+  if (day && !day.today) {
+    const next: Record<string, number> = day.next ? { next: numberFromDate(day.next) } : {};
+    throw failure("boost.noMatch", "this team plays no match today, and a boost lasts a match day", next);
+  }
+  let changed = 0;
+  for (const player of team.players) {
+    if (boostedPlayers.has(player.uid) !== on) {
+      if (on) {
+        boostedPlayers.add(player.uid);
+      } else {
+        boostedPlayers.delete(player.uid);
       }
       changed += 1;
     }
@@ -3841,6 +3926,73 @@ function youthReputation(team: NationalTeamSummary, kind: number): number {
   return youthReputations.get(key) ?? Math.round((team.reputation ?? 0) * share);
 }
 
+const youthRatings = new Map<number, number>();
+
+/** The youth rating of the national team `team`, from 0 to 200: made up from its reputation until written. */
+function youthRating(team: NationalTeamSummary): number {
+  return youthRatings.get(team.uid) ?? Math.round(((team.reputation ?? 0) / 10_000) * 170);
+}
+
+/** The settings of a nation's national team, by the keys the editor uses for them and those of its profile. */
+const NATION_SETTINGS = [
+  ["game_importance", "gameImportance"],
+  ["fa_financial_power", "faFinancialPower"],
+  ["fa_patience", "faPatience"],
+  ["attendance", "attendance"],
+  ["min_attendance", "minAttendance"],
+  ["max_attendance", "maxAttendance"],
+  ["economic_factor", "economicFactor"],
+  ["state_of_development", "stateOfDevelopment"],
+] as const;
+
+type NationSettingField = (typeof NATION_SETTINGS)[number][0];
+
+/** The settings of a nation, which its men's and women's teams share rather than keep in a container. */
+const NATION_SETTINGS_SHARED: ReadonlySet<NationSettingField> = new Set(["economic_factor", "state_of_development"]);
+
+const nationSettingsWritten = new Map<string, number>();
+
+/** The value of `field` of the national team `team`: made up from its UID, or its nation's, until written. */
+function nationSetting(team: NationalTeamSummary, field: NationSettingField): number {
+  const uid = NATION_SETTINGS_SHARED.has(field) ? team.nationUid : team.uid;
+  const written = nationSettingsWritten.get(`${uid}:${field}`);
+  if (written !== undefined) {
+    return written;
+  }
+  switch (field) {
+    case "game_importance":
+      return 1 + (uid % 4);
+    case "fa_financial_power":
+      return 6 + (uid % 15);
+    case "fa_patience":
+      return (uid * 3) % 21;
+    case "attendance":
+      return 10_000 + (uid % 40) * 1_000;
+    case "min_attendance":
+      return Math.round((10_000 + (uid % 40) * 1_000) * 0.6);
+    case "max_attendance":
+      return Math.round((10_000 + (uid % 40) * 1_000) * 1.25);
+    case "economic_factor":
+      return 8 + (uid % 13);
+    case "state_of_development":
+      return 1 + (uid % 3);
+  }
+}
+
+/** The settings of the nation of the national team `team`, men's or women's. */
+function nationSettings(team: NationalTeamSummary): NationSettings {
+  return {
+    gameImportance: nationSetting(team, "game_importance"),
+    faFinancialPower: nationSetting(team, "fa_financial_power"),
+    faPatience: nationSetting(team, "fa_patience"),
+    attendance: nationSetting(team, "attendance"),
+    minAttendance: nationSetting(team, "min_attendance"),
+    maxAttendance: nationSetting(team, "max_attendance"),
+    economicFactor: nationSetting(team, "economic_factor"),
+    stateOfDevelopment: nationSetting(team, "state_of_development"),
+  };
+}
+
 /** What the tab says of the fixture: it has national teams, unless the address of the page says it has not. */
 function mockNationalStatus(): NationalStatus {
   const asked = new URLSearchParams(window.location.search).get("nationals");
@@ -3910,6 +4062,7 @@ function nationalProfile(uid: number, kind: number | null): NationalProfile {
       attributesFrozen: false,
       fitnessFrozen: false,
       positionsFrozen: false,
+      boosted: false,
     };
   });
   const teams: NationalSide[] = [
@@ -3925,6 +4078,8 @@ function nationalProfile(uid: number, kind: number | null): NationalProfile {
   const shown = teams.find((side) => side.kind === (youth?.kind ?? 0))!;
   return {
     team: { ...team, players: ofNation.length },
+    youthRating: youthRating(team),
+    settings: nationSettings(team),
     teams,
     squad: {
       clubUid: team.uid,
@@ -4318,6 +4473,12 @@ function mockLeagues(filter: ClubFilter): League[] {
   );
 }
 
+/**
+ * The fixture clubs whose transfer budget is no amount the board gave: FM stores -1 where the board has set none, and
+ * less for a club that spent more than its board gave (Sampdoria's was -£124,633 on a Game Pass save).
+ */
+const TRANSFER_BUDGETS: Record<number, number> = { 528: -1, 535: -1_250_000 };
+
 /** Made-up but self-consistent profile for a fixture club; women's clubs have no finances. */
 function clubDetails(club: ClubSummary): ClubDetails {
   const next = random(club.uid);
@@ -4338,7 +4499,7 @@ function clubDetails(club: ClubSummary): ClubDetails {
       ? null
       : {
           balance: Math.round((next() - 0.2) * 200_000_000),
-          transferBudget: Math.round(next() * 60_000_000),
+          transferBudget: TRANSFER_BUDGETS[club.uid] ?? Math.round(next() * 60_000_000),
           wageBudget: Math.round(1_000_000 + next() * 3_000_000),
           totalWageBudget: Math.round(1_200_000 + next() * 3_200_000),
           ticketPrice: Math.round(20 + next() * 60),
@@ -4501,6 +4662,22 @@ const frozenFitness = new Set<number>();
 
 /** The players whose positions are frozen in this page, likewise. */
 const frozenPositions = new Set<number>();
+
+/** The players boosted for the match of the day in this page, likewise. */
+const boostedPlayers = new Set<number>();
+
+/** The players whose boost went back since the window last asked (see `boosts_over`). */
+let boostsOverNames: string[] = [];
+
+/**
+ * In the browser console, `mockNextDay()` stands in for the game moving on from the match day: every boost goes back,
+ * as the app puts them back, and the window hears of it the next time it asks.
+ */
+(window as unknown as { mockNextDay?: () => void }).mockNextDay = () => {
+  boostsOverNames = [...boostsOverNames, ...players.filter((p) => boostedPlayers.has(p.uid)).map((p) => p.name)];
+  boostedPlayers.clear();
+  daysOn += 1;
+};
 
 /** The fixture connection, once `connect` has been called in this page. */
 let mockConnection: ConnectionInfo | null = null;
@@ -4750,6 +4927,8 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         frozenStaff.add(member.uid);
       }
       stadiumNames.set(clubs[0].uid, `${clubs[0].shortName} Arena`);
+      // The game on the day of a boost: the third player's holds again; two others had theirs put back.
+      boostedPlayers.add(players[2].uid);
       const again: Refrozen = {
         players: players.slice(0, 2).map((p) => p.name),
         staff: staff.slice(0, 2).map((s) => s.name),
@@ -4757,6 +4936,8 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         fitness: players.slice(0, 7).map((p) => p.name),
         positions: [],
         stadiums: [stadiumNameOf(clubs[0])],
+        boosted: [players[2].name],
+        putBack: players.slice(3, 5).map((p) => p.name),
         waiting: 1,
       };
       return { ...info, refrozen: again } as T;
@@ -4965,6 +5146,15 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return [...frozenPositions] as T;
     case "freeze_team":
       return freezeTeam(Number(args?.club), Number(args?.team), args?.kind as FreezeKind, Boolean(args?.frozen)) as T;
+    case "boost_team":
+      return boostTeam(Number(args?.club), Number(args?.team), Boolean(args?.on)) as T;
+    case "match_day":
+      return matchDay(Number(args?.club), Number(args?.team)) as T;
+    case "boosts_over": {
+      const over = boostsOverNames;
+      boostsOverNames = [];
+      return over as T;
+    }
     case "export_players":
     case "export_staff":
     case "export_clubs": {

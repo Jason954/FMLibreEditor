@@ -147,6 +147,14 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "Редактор не может прочитать сыгранность этой команды: эта версия игры не проверена для этого или ни у одного из " +
     "её игроков нет записи для клуба.",
+  "boost.noDate": () =>
+    "Редактор не может прочитать дату в игре и не знает, когда закончится день матча.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `У этой команды сегодня нет матча: усиление — только на день матча. Следующий матч — ${dayText(p.next)}.`
+      : "У этой команды сегодня нет матча: усиление — только на день матча.",
+  "boost.noFixtures": () =>
+    "Редактор не может прочитать матчи в этой версии игры и поэтому не может определить день матча.",
   "team.noTactics": () =>
     "Редактор не может прочитать, насколько эта команда знает свою тактику: эта версия игры не проверена для этого, " +
     "или команда играет не ту тактику, которую выбираете вы.",
@@ -681,6 +689,15 @@ export const ru: Strings = {
     "facilities.youth_coaching": "Подготовка молодёжи",
     "facilities.youth_recruitment": "Набор молодёжи",
     "facilities.corporate": "Корпоративные объекты",
+    youth_rating: "Оценка молодёжи",
+    game_importance: "Значимость футбола",
+    fa_financial_power: "Финансовая мощь федерации",
+    fa_patience: "Терпение федерации",
+    attendance: "Посещаемость",
+    min_attendance: "Минимальная посещаемость",
+    max_attendance: "Максимальная посещаемость",
+    economic_factor: "Экономический фактор",
+    state_of_development: "Уровень развития",
     "finance.balance": "Баланс",
     "finance.transfer_budget": "Трансферный бюджет",
     "finance.wage_budget": "Зарплатный бюджет",
@@ -1285,6 +1302,23 @@ export const ru: Strings = {
     mensTeam: "Мужская сборная",
     reputationShort: "РЕП",
     reputationTitle: "Репутация основной команды, от 0 до 10 000",
+    settings: {
+      heading: "Страна",
+      note: "Прочитано из игры. Экономический фактор и уровень развития принадлежат стране, поэтому мужская и женская сборные используют их совместно.",
+      gameImportance: {
+        0: "Не задано",
+        1: "Очень важно",
+        2: "Важно",
+        3: "Скорее неважно",
+        4: "Неважно",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Не задано",
+        1: "Развитая страна",
+        2: "Развивающаяся страна",
+        3: "Менее развитая страна",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "Основная команда", 9: "U-23", 10: "U-21", 18: "U-20", 11: "U-19", 12: "U-18" },
     teamType: (kind) => `Тип ${kind}`,
     teamsLabel: "Команды этой сборной",
@@ -1541,10 +1575,20 @@ export const ru: Strings = {
       fitness: (names) => `Энергия и форма: ${names}`,
       positions: (names) => `Позиции: ${names}`,
       stadiums: (names) => `Названия стадионов: ${names}`,
+      boosted: (names) => `Усилены на матч: ${names}`,
+      putBack: (names) => `Усиление закончилось: ${names}`,
+      putBackTitle: "Атрибуты снова как были",
       more: (count) => `и ещё ${format(count)}`,
       waiting: (count) =>
         `Запомнено, но сейчас не заморожено: ${format(count)}. FMLibreEditor пока не может записывать в эту версию игры.`,
       dismiss: "Скрыть",
+    },
+
+    boostInfo: {
+      label: "Как работает усиление на матч?",
+      note:
+        "На один день матча: если отметить в день, когда команда играет, все атрибуты на максимуме, пока в игре не " +
+        "сменится день, а затем возвращаются как было. Не закрывайте приложение до этого.",
     },
 
     freezeInfo: {
@@ -2500,6 +2544,16 @@ export const ru: Strings = {
     frozePositions: (count) =>
       count === 0 ? "Их позиции уже были заморожены" : `Заморожены позиции: ${playerCount(count)}`,
     unfrozePositions: (count) => `Разморожены позиции: ${playerCount(count)}`,
+    boost: "Усилить на матч",
+    boostTitle: "Все атрибуты на максимуме, пока в игре не сменится день, затем как было; не закрывайте приложение",
+    boostLooking: "Ищем сегодняшний матч команды…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Только в день матча, а игра не назначила этой команде матчей"
+        : `Только в день матча: следующий матч этой команды — ${next}`,
+    boostDone: (count) =>
+      count === 0 ? "Они уже усилены" : `Атрибуты усилены до смены дня: ${playerCount(count)}`,
+    boostPutBack: (count) => `Атрибуты снова как были: ${playerCount(count)}`,
 
     written: (count) => `Записано: ${changes(count)}`,
     refused: (name, reason) => `${name}: ${reason}`,
@@ -2561,6 +2615,8 @@ export const ru: Strings = {
     loaneeTitle: "Здесь в аренде из другого клуба",
     elsewhere: "В другой команде",
     elsewhereTitle: "Играет за другую команду клуба",
+    boostedTag: "Усилен",
+    boostedTagTitle: "Его атрибуты на максимуме, пока в игре не сменится день",
     frozen: "Заморожен",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [

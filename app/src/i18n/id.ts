@@ -112,6 +112,14 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "Editor tidak dapat membaca kekompakan tim ini: versi game ini belum diperiksa untuk itu, atau tidak ada " +
     "pemainnya yang memiliki kekompakan dengan klub.",
+  "boost.noDate": () =>
+    "Editor tidak bisa membaca tanggal game, jadi tidak tahu kapan hari pertandingan berakhir.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `Tim ini tidak bertanding hari ini: penguatan hanya untuk hari laga. Laga berikutnya pada ${dayText(p.next)}.`
+      : "Tim ini tidak bertanding hari ini: penguatan hanya untuk hari laga.",
+  "boost.noFixtures": () =>
+    "Editor tidak bisa membaca jadwal laga di versi game ini, jadi tidak tahu kapan hari laga.",
   "team.noTactics": () =>
     "Editor tidak dapat membaca seberapa baik tim ini memahami taktiknya: versi game ini belum diperiksa untuk itu, " +
     "atau tim tidak memainkan taktik yang Anda pilih.",
@@ -618,6 +626,15 @@ export const id: Strings = {
     "facilities.youth_coaching": "Kepelatihan pemain muda",
     "facilities.youth_recruitment": "Rekrutmen pemain muda",
     "facilities.corporate": "Fasilitas korporat",
+    youth_rating: "Peringkat pemain muda",
+    game_importance: "Pentingnya sepak bola",
+    fa_financial_power: "Kekuatan finansial federasi",
+    fa_patience: "Kesabaran federasi",
+    attendance: "Jumlah penonton",
+    min_attendance: "Jumlah penonton minimum",
+    max_attendance: "Jumlah penonton maksimum",
+    economic_factor: "Faktor ekonomi",
+    state_of_development: "Tingkat perkembangan",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Anggaran transfer",
     "finance.wage_budget": "Anggaran gaji",
@@ -1217,6 +1234,23 @@ export const id: Strings = {
     mensTeam: "Tim nasional pria",
     reputationShort: "REP",
     reputationTitle: "Reputasi tim utama, dari 0 sampai 10.000",
+    settings: {
+      heading: "Negara",
+      note: "Dibaca dari game. Faktor ekonomi dan tingkat perkembangan adalah milik negara, sehingga tim pria dan tim wanita sama-sama memakainya.",
+      gameImportance: {
+        0: "Belum diatur",
+        1: "Sangat penting",
+        2: "Penting",
+        3: "Kurang penting",
+        4: "Tidak penting",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Belum diatur",
+        1: "Negara maju",
+        2: "Negara berkembang",
+        3: "Negara kurang berkembang",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "Tim utama", 9: "U-23", 10: "U-21", 18: "U-20", 11: "U-19", 12: "U-18" },
     teamType: (kind: number) => `Tipe ${kind}`,
     teamsLabel: "Tim negara ini",
@@ -1474,10 +1508,20 @@ export const id: Strings = {
       fitness: (names: string) => `Energi dan ketajaman: ${names}`,
       positions: (names: string) => `Posisi: ${names}`,
       stadiums: (names: string) => `Nama stadion: ${names}`,
+      boosted: (names: string) => `Diperkuat untuk laga: ${names}`,
+      putBack: (names: string) => `Penguatan selesai: ${names}`,
+      putBackTitle: "Atribut kembali seperti semula",
       more: (count: number) => `dan ${format(count)} lainnya`,
       waiting: (count: number) =>
         `${format(count)} diingat tetapi tidak dibekukan sekarang: FMLibreEditor belum bisa menulis ke versi game ini.`,
       dismiss: "Tutup",
+    },
+
+    boostInfo: {
+      label: "Bagaimana penguatan untuk laga bekerja?",
+      note:
+        "Untuk satu hari laga: jika dicentang pada hari tim bertanding, semua atribut maksimal sampai hari di game " +
+        "berganti, lalu kembali seperti semula. Biarkan aplikasi terbuka sampai saat itu.",
     },
 
     freezeInfo: {
@@ -2451,6 +2495,16 @@ export const id: Strings = {
     frozePositions: (count: number) =>
       count === 0 ? "Posisi mereka sudah dibekukan" : `Posisi ${playerCount(count)} dibekukan`,
     unfrozePositions: (count: number) => `Pembekuan posisi ${playerCount(count)} dilepas`,
+    boost: "Perkuat untuk laga",
+    boostTitle: "Semua atribut maksimal sampai hari di game berganti, lalu kembali seperti semula; biarkan aplikasi terbuka",
+    boostLooking: "Mencari laga tim hari ini…",
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "Hanya pada hari laga, dan game belum menjadwalkan laga untuk tim ini"
+        : `Hanya pada hari laga: laga berikutnya tim ini pada ${next}`,
+    boostDone: (count: number) =>
+      count === 0 ? "Mereka sudah diperkuat" : `Atribut ${playerCount(count)} diperkuat sampai hari berganti`,
+    boostPutBack: (count: number) => `Atribut ${playerCount(count)} kembali seperti semula`,
 
     written: (count: number) => `${changeCount(count)} ditulis`,
     refused: (name: string, reason: string) => `${name}: ${reason}`,
@@ -2512,6 +2566,8 @@ export const id: Strings = {
     loaneeTitle: "Di sini sebagai pinjaman dari klub lain",
     elsewhere: "Di tim lain",
     elsewhereTitle: "Bermain untuk tim lain di klub ini",
+    boostedTag: "Diperkuat",
+    boostedTagTitle: "Atributnya maksimal sampai hari di game berganti",
     frozen: "Dibekukan",
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {
       const frozen = [

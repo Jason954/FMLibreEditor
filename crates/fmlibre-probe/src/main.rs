@@ -18,7 +18,7 @@ use fmlibre_core::{
     PersonNames, Picture, PlayerFilter, PlayerIndex, PlayerOrder, PlayerSort, PrizeAmount, PrizeMoney, PrizeStage,
     ProfileNotes, Purpose, STAFF_ATTRIBUTE_GROUPS, SUPPORTER_MIX, SUPPORTER_TRAITS, Scale, ScanOptions, ScoutOrder,
     ScoutRequest, Season, Session, SessionError, SponsorshipReadError, SquadRule, StaffIndex, Target, Tie, TieTarget,
-    date_line, diagnostics_report, find_game, job_name, layout_line, manager_line, nations, profile_text,
+    date_line, diagnostics_report, finance_line, find_game, job_name, layout_line, manager_line, nations, profile_text,
     retirement_line, saves_loaded_line, scan_object_arrays, sort_players,
 };
 #[cfg(target_os = "macos")]
@@ -739,6 +739,12 @@ enum Command {
     Teams {
         /// The club's UID.
         club: u32,
+    },
+    /// List the matches the game has arranged, as the app reads them to tell a team's match day: those of the club
+    /// with this UID, team by team, or without one those of the game's day. Only reads memory.
+    Matches {
+        /// The club's UID.
+        club: Option<u32>,
     },
     /// Show the teams of other clubs a club runs beside its own (its B team, which the game keeps as a club of its
     /// own), as the editor reads them from the club's list of linked teams. Without a club, check that list over every
@@ -1631,6 +1637,7 @@ fn run(cli: Cli) -> Result<()> {
             scout(&session, club, request, squad, tactics)
         }
         Command::Teams { club } => teams(&connect(process, ArraySource::ProfileFirst)?, club),
+        Command::Matches { club } => matches(&connect(process, ArraySource::ProfileFirst)?, club),
         Command::LinkedTeams { club, offset, show } => {
             let mut session = connect(process, ArraySource::ProfileFirst)?;
             if let Some(offset) = offset.as_deref().map(parse_hex).transpose()? {
@@ -3758,13 +3765,13 @@ fn profile(session: &Session, out: Option<&Path>) -> Result<()> {
     // Not one of the checks: a finance record or a team's tactics laid out otherwise leave only the finances or the
     // tactic in use unread, which is easy to miss.
     println!("Object layout: {}", layout_line(session));
-    match session.finance_class() {
-        Some(_) => println!("Club finances: the class of the full finance record is found."),
-        None => println!(
-            "Club finances: no class of the full finance record is found, so no club's finances are read; where the \
-             game keeps finances for the clubs of the leagues being played, the record has moved (see `fields club \
-             --stats` and DEVELOPING.md)."
-        ),
+    println!("Club finances: {}", finance_line(session));
+    let real = session.finance_class().and_then(|class| session.finance_records(class.vtable()));
+    if real.is_none_or(|(_, real)| real == 0) {
+        println!(
+            "  Where the game keeps finances for the clubs of the leagues being played, the record has moved (see \
+             `fields club --stats` and DEVELOPING.md)."
+        );
     }
     let club_index = ClubIndex::new(session.clubs()?);
     let members = session.staff()?;
@@ -5137,10 +5144,7 @@ fn fields(session: &Session, entity: Entity, stats: bool) -> Result<()> {
     }
     println!("Read {read} of {} {entity} objects in {:.1} s.", targets.len(), started.elapsed().as_secs_f64());
     if entity == Entity::Club {
-        match session.finance_class() {
-            Some(class) => println!("Full finance record class: {class:#x}"),
-            None => println!("Full finance record class: not found; finances are not writable"),
-        }
+        println!("Club finances: {}", finance_line(session));
     }
     println!();
     println!("{:<30}  {:>25}  {:>25}  {:>11}  {:>9}", "Field", "Writes", "Found", "Implausible", "No record");
@@ -7127,6 +7131,49 @@ fn teams(session: &Session, uid: u32) -> Result<()> {
                 member.morale,
                 tags.join(", ")
             );
+        }
+    }
+    Ok(())
+}
+
+/// `matches`: the matches the game has arranged, read as the app reads them to tell a team's match day. With a club,
+/// each of its teams' matches by day; without one, the matches of the game's day, each team as "Club (UID) team N", N
+/// its place in the club's list. A team of no club, a national team's, is named by where it is.
+fn matches(session: &Session, uid: Option<u32>) -> Result<()> {
+    let started = Instant::now();
+    let fixtures = session.fixtures()?;
+    let clubs = ClubIndex::new(session.clubs()?);
+    let by_address: HashMap<u64, &fmlibre_core::ClubSummary> = clubs.iter().map(|club| (club.address, club)).collect();
+    let team_name = |team: u64| -> String {
+        let club = session.process.read_u64(team + session.layout.team.club).ok().and_then(|at| by_address.get(&at));
+        match club {
+            Some(club) => {
+                let index = session.team_objects(club).ok().and_then(|teams| teams.iter().position(|&at| at == team));
+                format!("{} ({}) team {}", club.name, club.uid, index.map_or_else(|| "?".to_owned(), |i| i.to_string()))
+            }
+            None => format!("the team at {team:#x}"),
+        }
+    };
+    println!("Read {} matches in {:.1} s.", fixtures.matches().len(), started.elapsed().as_secs_f64());
+    match uid {
+        Some(uid) => {
+            let club = clubs.get(uid).with_context(|| format!("no club with UID {uid}"))?;
+            for (index, team) in session.team_objects(club)?.into_iter().enumerate() {
+                let own: Vec<_> = fixtures.matches().iter().filter(|m| m.home == team || m.away == team).collect();
+                println!("{} team {index}: {} matches", club.name, own.len());
+                for found in own {
+                    let (place, other) = if found.home == team { ("home", found.away) } else { ("away", found.home) };
+                    println!("  {}  {place}  {}", iso_date(Some(found.day)), team_name(other));
+                }
+            }
+        }
+        None => {
+            let today = session.game_date().context("the game's date cannot be read")?;
+            let own: Vec<_> = fixtures.matches().iter().filter(|m| m.day == today).collect();
+            println!("{} on the game's day, {}:", own.len(), iso_date(Some(today)));
+            for found in own {
+                println!("  {}  v  {}", team_name(found.home), team_name(found.away));
+            }
         }
     }
     Ok(())

@@ -124,6 +124,14 @@ const errors: ErrorTexts = {
   "team.nobodyInjured": () => "Nobody in this team is injured.",
   "team.noCohesion": () =>
     "The editor cannot read this team's cohesion: this version of the game has not been checked for it, or none of its players has an entry for the club.",
+  "boost.noDate": () =>
+    "The editor cannot read the game's date, so it cannot tell when the match day is over.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `This team plays no match today: the boost is for a match day only. Its next match is on ${dayText(p.next)}.`
+      : "This team plays no match today: the boost is for a match day only.",
+  "boost.noFixtures": () =>
+    "The editor cannot read the game's matches in this version of the game, so it cannot tell a match day.",
   "team.noTactics": () =>
     "The editor cannot read how well this team knows its tactic: this version of the game has not been checked for it, or the team does not play a tactic you pick.",
   "edit.unknownField": (p) => `There is no editable field “${p.field}” here.`,
@@ -558,6 +566,17 @@ export const en = {
     "facilities.youth_coaching": "Youth coaching",
     "facilities.youth_recruitment": "Youth recruitment",
     "facilities.corporate": "Corporate facilities",
+    // A nation's youth rating, edited from its national team.
+    youth_rating: "Youth rating",
+    // A nation's settings, edited from its men's or women's national team.
+    game_importance: "Game importance",
+    fa_financial_power: "FA financial power",
+    fa_patience: "FA patience",
+    attendance: "Attendance",
+    min_attendance: "Minimum attendance",
+    max_attendance: "Maximum attendance",
+    economic_factor: "Economic factor",
+    state_of_development: "State of development",
     "finance.balance": "Balance",
     "finance.transfer_budget": "Transfer budget",
     "finance.wage_budget": "Wage budget",
@@ -1322,6 +1341,27 @@ export const en = {
     reputationShort: "REP",
     reputationTitle: "Reputation of the senior team, from 0 to 10,000",
     /**
+     * A national team's settings, read from the game and edited for the men's or women's team; the economic factor and
+     * the state of development belong to the nation, which both share. The two codes are named as the pre-game editor names them.
+     */
+    settings: {
+      heading: "Nation",
+      note: "Read from the game. The economic factor and the state of development belong to the nation, so the men's and women's teams share them.",
+      gameImportance: {
+        0: "Not set",
+        1: "Very important",
+        2: "Important",
+        3: "Fairly unimportant",
+        4: "Unimportant",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Not set",
+        1: "Developed state",
+        2: "Developing state",
+        3: "Lower developed state",
+      } as Partial<Record<number, string>>,
+    },
+    /**
      * The game's names of a nation's teams by the code of their kind, as its national team screens name them; a kind
      * missing here is named by `teamType`. Kind 0 is the senior team.
      */
@@ -1688,6 +1728,12 @@ export const en = {
       positions: (names: string) => `Positions: ${names}`,
       /** `names` are the stadiums' new names, given again. */
       stadiums: (names: string) => `Stadium names: ${names}`,
+      /** The players whose boost for the match holds again, the game being on its day. */
+      boosted: (names: string) => `Match boost: ${names}`,
+      /** The players whose attributes went back as they were, the day of their boost being over. */
+      putBack: (names: string) => `Match boost over: ${names}`,
+      /** The title when nothing more than that is said. */
+      putBackTitle: "Attributes back as they were",
       /** After the first few names. */
       more: (count: number) => `and ${format(count)} more`,
       /** What was left for later: an update of the game, say. */
@@ -1695,6 +1741,14 @@ export const en = {
         `${count === 1 ? "1 is" : `${format(count)} are`} remembered but not frozen now: FMLibreEditor cannot write ` +
         "to this version of the game yet.",
       dismiss: "Dismiss",
+    },
+
+    /** The (i) beside the box that boosts a team for the match: that it lasts one match day. */
+    boostInfo: {
+      label: "How does the match boost work?",
+      note:
+        "For one match day: ticked on a day the team plays, it keeps every attribute at its best until the game's day " +
+        "changes, then puts each back as it was. Keep the app open until then.",
     },
 
     /** The (i) beside every box that freezes something: how freezing works, and that the app has to stay open. */
@@ -2995,6 +3049,20 @@ export const en = {
     frozePositions: (count: number) =>
       count === 0 ? "Their positions were frozen already" : `Froze the positions of ${playerCount(count)}`,
     unfrozePositions: (count: number) => `Unfroze the positions of ${playerCount(count)}`,
+    // Boosting the whole team for the match of the day, beside the boxes that freeze
+    boost: "Boost for the match",
+    boostTitle: "Every attribute at its best until the game's day changes, then back as it was; keep the app open",
+    /** Hover text of the box while it asks whether the team plays today. */
+    boostLooking: "Looking for the team's match today…",
+    /** Hover text of the box on a day the team plays no match; `next` is its next match day, written out. */
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "Only on a match day, and the game has arranged this team no match"
+        : `Only on a match day: this team plays next on ${next}`,
+    /** What the box did, in the line under the buttons; `count` is how many players it boosted or put back now. */
+    boostDone: (count: number) =>
+      count === 0 ? "They were boosted already" : `Boosted the attributes of ${playerCount(count)} until the day changes`,
+    boostPutBack: (count: number) => `Put back the attributes of ${playerCount(count)}`,
 
     // What an action did, under the buttons
     /** `count` is how many values were written. */
@@ -3076,6 +3144,8 @@ export const en = {
     loaneeTitle: "Here on loan from another club",
     elsewhere: "Elsewhere",
     elsewhereTitle: "Plays for another team of the club",
+    boostedTag: "Boosted",
+    boostedTagTitle: "His attributes are at their best until the game's day changes",
     frozen: "Frozen",
     /** Hover text of Frozen: what is frozen, one of them at least. */
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {

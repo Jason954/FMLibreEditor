@@ -236,6 +236,15 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "El editor no puede leer la cohesión de este equipo: esta versión del juego no se ha comprobado, o ninguno de " +
     "sus jugadores tiene cohesión con el club.",
+  "boost.noDate": () =>
+    "El editor no puede leer la fecha del juego, así que no sabe cuándo termina el día del partido.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? "Este equipo no juega hoy: potenciar es solo para un día de partido. " +
+        `Su próximo partido es el ${dayText(p.next)}.`
+      : "Este equipo no juega hoy: potenciar es solo para un día de partido.",
+  "boost.noFixtures": () =>
+    "El editor no puede leer los partidos en esta versión del juego, así que no puede saber cuándo hay día de partido.",
   "team.noTactics": () =>
     "El editor no puede leer cuánto conoce este equipo su táctica: esta versión del juego no se ha comprobado, o el " +
     "equipo no juega una táctica que elijas tú.",
@@ -644,6 +653,15 @@ export const es: Strings = {
     "facilities.youth_coaching": "Formación en la cantera",
     "facilities.youth_recruitment": "Captación de cantera",
     "facilities.corporate": "Instalaciones corporativas",
+    youth_rating: "Calificación juvenil",
+    game_importance: "Importancia del fútbol",
+    fa_financial_power: "Poder financiero de la federación",
+    fa_patience: "Paciencia de la federación",
+    attendance: "Asistencia",
+    min_attendance: "Asistencia mínima",
+    max_attendance: "Asistencia máxima",
+    economic_factor: "Factor económico",
+    state_of_development: "Estado de desarrollo",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Presupuesto de fichajes",
     "finance.wage_budget": "Presupuesto salarial",
@@ -1270,6 +1288,23 @@ export const es: Strings = {
     mensTeam: "Selección masculina",
     reputationShort: "REP",
     reputationTitle: "Reputación del primer equipo, de 0 a 10.000",
+    settings: {
+      heading: "País",
+      note: "Leído del juego. El factor económico y el estado de desarrollo pertenecen a la nación, así que la selección masculina y la femenina los comparten.",
+      gameImportance: {
+        0: "Sin fijar",
+        1: "Muy importante",
+        2: "Importante",
+        3: "No muy importante",
+        4: "Poco importante",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Sin fijar",
+        1: "País desarrollado",
+        2: "País en desarrollo",
+        3: "País menos desarrollado",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "Primer equipo", 9: "Sub-23", 10: "Sub-21", 18: "Sub-20", 11: "Sub-19", 12: "Sub-18" },
     teamType: (kind) => `Tipo ${kind}`,
     teamsLabel: "Equipos de esta selección",
@@ -1528,11 +1563,21 @@ export const es: Strings = {
       fitness: (names) => `Energía y ritmo: ${names}`,
       positions: (names) => `Posiciones: ${names}`,
       stadiums: (names) => `Nombres de estadio: ${names}`,
+      boosted: (names) => `Potenciados para el partido: ${names}`,
+      putBack: (names) => `Fin de la potenciación: ${names}`,
+      putBackTitle: "Atributos de vuelta a como eran",
       more: (count) => `y ${format(count)} más`,
       waiting: (count) =>
         `${count === 1 ? "1 sigue recordado" : `${format(count)} siguen recordados`}, pero no se congelan ahora: ` +
         "FMLibreEditor aún no puede escribir en esta versión del juego.",
       dismiss: "Cerrar",
+    },
+
+    boostInfo: {
+      label: "¿Cómo funciona potenciar para el partido?",
+      note:
+        "Para un día de partido: marcado un día en que juega el equipo, cada atributo queda al máximo hasta que cambie el " +
+        "día en el juego y luego vuelve a ser como era. Deje la app abierta hasta entonces.",
     },
 
     freezeInfo: {
@@ -2587,6 +2632,18 @@ export const es: Strings = {
         ? "Sus posiciones ya estaban congeladas"
         : `Se congelaron las posiciones de ${entityCount("player", count)}`,
     unfrozePositions: (count) => `Se descongelaron las posiciones de ${entityCount("player", count)}`,
+    boost: "Potenciar para el partido",
+    boostTitle: "Cada atributo al máximo hasta que cambie el día en el juego, luego como era; deje la app abierta",
+    boostLooking: "Buscando el partido de hoy del equipo…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Solo en día de partido, y el juego no ha programado ningún partido a este equipo"
+        : `Solo en día de partido: el próximo partido de este equipo es el ${next}`,
+    boostDone: (count) =>
+      count === 0
+        ? "Ya estaban potenciados"
+        : `Atributos de ${entityCount("player", count)} potenciados hasta que cambie el día`,
+    boostPutBack: (count) => `Atributos de ${entityCount("player", count)} de vuelta a como eran`,
 
     // Lo que hizo una acción
     written: (count) =>
@@ -2659,6 +2716,8 @@ export const es: Strings = {
     loaneeTitle: "Aquí cedido por otro club",
     elsewhere: "En otro equipo",
     elsewhereTitle: "Juega en otro equipo del club",
+    boostedTag: "Potenciado",
+    boostedTagTitle: "Sus atributos están al máximo hasta que cambie el día en el juego",
     frozen: "Congelado",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [

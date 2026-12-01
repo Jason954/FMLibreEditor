@@ -63,8 +63,9 @@ export function valueText(field: EditField | undefined, shown: number): string {
     case "flag":
       return shown === 0 ? editText.no : editText.yes;
     case "i32":
-      // FM stores a negative transfer budget when the board has not set one.
-      return field.key === "finance.transfer_budget" && shown < 0 ? profileText.notSet : formatAmount(shown);
+      // FM stores -1 when the board has not set a transfer budget, and less for a club that spent more than its board
+      // gave: that is an amount.
+      return field.key === "finance.transfer_budget" && shown === -1 ? profileText.notSet : formatAmount(shown);
     default:
       return field?.choices || field?.kind === "pointer" ? choiceLabel(field.key, shown) : formatNumber(shown);
   }
