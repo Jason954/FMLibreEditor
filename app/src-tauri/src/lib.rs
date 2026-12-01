@@ -1564,10 +1564,13 @@ impl Connection {
 
     /// Takes the record of the players that falls due as the game moves on while the app stays connected (see
     /// `Timeline::due_later`), from the players read again for it, and gives the lists their abilities, values and
-    /// attributes as read then, which a profile's development ends with. Not while the game may have loaded a save
-    /// since the lists were read, nor where its human managers are not this career's: reading the lists again takes the
-    /// record then.
+    /// attributes as read then, which a profile's development ends with. Not while a boost holds, as `take_record`
+    /// leaves it out; nor while the game may have loaded a save since the lists were read, nor where its human managers
+    /// are not this career's: reading the lists again takes the record then.
     fn record_as_game_moves_on(&mut self) {
+        if self.frozen.boosts.values().any(|boost| boost.active) {
+            return;
+        }
         let Some(date) = self.session.game_date().filter(|_| self.records_players()) else {
             return;
         };
