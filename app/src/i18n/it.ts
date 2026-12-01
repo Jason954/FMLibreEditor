@@ -671,6 +671,7 @@ export const it: Strings = {
     "contract.squad_status": "Stato in rosa",
     "contract.transfer_listed": "In lista trasferimenti",
     "contract.loan_listed": "In lista prestiti",
+    unsackable: "Non licenziabile",
     "loan.expires": "Fine del prestito",
     "loan.option_fee": "Diritto di riscatto",
     "contract.job": "Ruolo",
@@ -948,6 +949,7 @@ export const it: Strings = {
     // Staff
     you: "Tu",
     youTitle: "L'allenatore che controlli in questo salvataggio",
+    unsackableTitle: "«Nessun licenziamento» del gioco: non verrai mai esonerato.",
     id: "ID",
     job: "Ruolo",
     changeJob: "Cambia ruolo",

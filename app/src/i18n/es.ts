@@ -629,6 +629,7 @@ export const es: Strings = {
     "contract.squad_status": "Estatus en la plantilla",
     "contract.transfer_listed": "Transferible",
     "contract.loan_listed": "Cedible",
+    unsackable: "No destituible",
     "loan.expires": "Fin de la cesión",
     "loan.option_fee": "Opción de compra",
     "contract.job": "Puesto",
@@ -906,6 +907,7 @@ export const es: Strings = {
     // Personal
     you: "Tú",
     youTitle: "El mánager que controlas en esta partida",
+    unsackableTitle: "«Sin despidos» del juego: nunca te despedirán.",
     id: "ID",
     job: "Puesto",
     changeJob: "Cambiar de puesto",

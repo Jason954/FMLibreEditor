@@ -1168,6 +1168,7 @@ mod tests {
                 joined: Some(FmDate { year: 2019, month: 12, day: 20 }),
                 job: 16,
             }),
+            unsackable: None,
         }
     }
 

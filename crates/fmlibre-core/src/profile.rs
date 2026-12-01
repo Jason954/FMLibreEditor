@@ -1022,6 +1022,11 @@ pub struct StaffLayout {
     /// `u8` of flags in the identity block, as for players; unset where the layout has not placed them yet.
     #[serde(default)]
     pub gender: Option<u64>,
+    /// `u8` in the human manager's own block: the bytes his person-block shift puts before his person block, which no
+    /// other member of staff has. Its bit [`crate::NO_SACKING_BIT`] is the game's No Sacking: set, the board never
+    /// sacks him. Unset where the layout has not placed it.
+    #[serde(default)]
+    pub unsackable: Option<u64>,
     /// Attributes stored raw (0..100) by key; see [`crate::STAFF_ATTRIBUTE_GROUPS`].
     pub attributes: BTreeMap<String, u64>,
     /// Ratings stored as shown (1..20) by key.

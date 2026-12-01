@@ -37,6 +37,8 @@ The game shows a change once you press **Continue** in FM.
 - Contracts with their bonuses and clauses. One click extends a contract by five years.
 - Rename a player: first, last, common and full name. The game keeps names in its saves, so a
   new name stays once you save.
+- Make your own manager unsackable, as the game's own No Sacking does: Unsackable, in the
+  contract box of his profile, is a yes or no you tick while you edit him.
 
 ## Fix things in one click
 

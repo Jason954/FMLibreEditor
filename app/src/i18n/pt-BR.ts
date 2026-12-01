@@ -522,6 +522,7 @@ export const ptBR: Strings = {
     "contract.squad_status": "Status no elenco",
     "contract.transfer_listed": "Na lista de transferências",
     "contract.loan_listed": "Na lista de empréstimos",
+    unsackable: "Indemissível",
     "loan.expires": "Fim do empréstimo",
     "loan.option_fee": "Opção de compra",
     // A member of staff's job, which the change log keeps as a change of its code.
@@ -841,6 +842,7 @@ export const ptBR: Strings = {
     /** Badge on the manager the user controls. */
     you: "Você",
     youTitle: "O treinador que você controla neste save",
+    unsackableTitle: "“Sem demissões” do jogo: você nunca será demitido.",
     id: "ID",
     job: "Função",
     /** Giving a member of staff another job at their club, under the job in the contract. */

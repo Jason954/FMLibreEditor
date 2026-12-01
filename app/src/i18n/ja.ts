@@ -621,6 +621,7 @@ export const ja: Strings = {
     "contract.squad_status": "チーム内の立場",
     "contract.transfer_listed": "移籍リスト入り",
     "contract.loan_listed": "ローンリスト入り",
+    unsackable: "解任されない",
     "loan.expires": "ローン終了日",
     "loan.option_fee": "買い取りオプション",
     "contract.job": "職",
@@ -884,6 +885,7 @@ export const ja: Strings = {
     // Staff
     you: "あなた",
     youTitle: "このセーブであなたが操作している監督",
+    unsackableTitle: "ゲームの「解任されない」：解任されることはありません。",
     id: "ID",
     job: "職",
     changeJob: "職を変更",

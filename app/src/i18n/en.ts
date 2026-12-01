@@ -531,6 +531,7 @@ export const en = {
     "contract.squad_status": "Squad status",
     "contract.transfer_listed": "Transfer listed",
     "contract.loan_listed": "Loan listed",
+    unsackable: "Unsackable",
     "loan.expires": "Loan end",
     "loan.option_fee": "Option to buy",
     // A member of staff's job, which the change log keeps as a change of its code.
@@ -858,6 +859,7 @@ export const en = {
     /** Badge on the manager the user controls. */
     you: "You",
     youTitle: "The manager you control in this save",
+    unsackableTitle: "The game's No Sacking: you can never be sacked.",
     id: "ID",
     job: "Job",
     /** Giving a member of staff another job at their club, under the job in the contract. */

@@ -638,6 +638,7 @@ export const zhCN: Strings = {
     "contract.squad_status": "队内定位",
     "contract.transfer_listed": "已列入转会名单",
     "contract.loan_listed": "已列入外租名单",
+    unsackable: "不可解雇",
     "loan.expires": "租借到期日",
     "loan.option_fee": "买断选项",
     // A member of staff's job, which the change log keeps as a change of its code.
@@ -942,6 +943,7 @@ export const zhCN: Strings = {
     /** Badge on the manager the user controls. */
     you: "你",
     youTitle: "你在此存档中执教的主教练",
+    unsackableTitle: "游戏中的“禁止解雇”：你永远不会被解雇。",
     id: "ID",
     job: "职位",
     /** Giving a member of staff another job at their club, under the job in the contract. */

@@ -690,6 +690,7 @@ export const de: Strings = {
     "contract.squad_status": "Teamstatus",
     "contract.transfer_listed": "Auf Transferliste",
     "contract.loan_listed": "Auf Leihliste",
+    unsackable: "Kein Rauswurf",
     "loan.expires": "Ende der Leihe",
     "loan.option_fee": "Kaufoption",
     "contract.job": "Job",
@@ -968,6 +969,7 @@ export const de: Strings = {
     // Mitarbeiter
     you: "Sie",
     youTitle: "Der Trainer, den Sie in diesem Spielstand steuern",
+    unsackableTitle: "„Keine Entlassungen“ des Spiels: Sie werden nie entlassen.",
     id: "ID",
     job: "Job",
     changeJob: "Job ändern",
