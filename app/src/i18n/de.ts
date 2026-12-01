@@ -2622,6 +2622,24 @@ export const de: Strings = {
         ? "1 Spieler hat noch kein Teambuilding mit dem Verein"
         : `${format(count)} Spieler haben noch kein Teambuilding mit dem Verein`,
     maxTactics: "Taktik maximieren",
+    customTactics: "Taktik festlegen",
+    customTacticsTitle:
+      "Legt fest, wie gut jeder Spieler dieser Mannschaft die Taktik, die sie spielt, in den acht Bereichen der Seite Taktische Effektivität kennt, als Prozentsatz des Besten",
+    tacticsDialog: {
+      title: "Taktische Vertrautheit festlegen",
+      description:
+        "Legt fest, wie gut jeder Spieler dieser Mannschaft die Taktik, die sie spielt, in den acht Bereichen kennt.",
+      percentage: "Vertrautheit",
+      range: "Eine ganze Zahl von 10 bis 100",
+      presets: "Häufige Werte",
+      hint:
+        "Von 10 %, dem geringsten Wert, den die Seite für eine Option zeigt, bis 100 %. Die Attribute bleiben, wie sie " +
+        "sind. Die Bereiche sinken wieder, wenn das Training altert, nach etwa sechs Wochen, und eine andere Taktik " +
+        "braucht einen weiteren Klick. Das Spiel zeigt sie, sobald es weiterläuft: Klicken Sie im Spiel auf Fortfahren",
+      apply: "Festlegen",
+      applying: "Wird festgelegt…",
+      cancel: "Abbrechen",
+    },
     maxTacticsTitle:
       "Lässt jeden Spieler die Taktik der Mannschaft bestmöglich kennen; das sinkt nach etwa sechs Wochen, wie Training",
     tacticsNone:

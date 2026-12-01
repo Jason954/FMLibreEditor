@@ -713,8 +713,9 @@ function cohesionOf(uid: number): number | null {
 }
 
 /**
- * How well a player knows the team's tactic as Max tactics left it, by UID. The rest have the made-up one `tacticsOf`
- * gives; one player in nine does not train, as when injured, and Max tactics fills only his record: half his circles.
+ * How well a player knows the team's tactic as the team's actions left it, by UID. The rest have the made-up one
+ * `tacticsOf` gives; one player in nine does not train, as when injured, and Max tactics fills only his record: half his
+ * circles.
  */
 const tacticsSet = new Map<number, number>();
 
@@ -3395,6 +3396,43 @@ function actOnPlayers(players: readonly SquadPlayer[], action: TeamAction, batch
   return report;
 }
 
+/** `set_team_tactics`: sets tactical familiarity to `percent` for the team. A player who does not train keeps half of
+ * it, as his record goes to the percentage and his history stays as it is (see `familiarity.rs`). */
+function setTeamTacticsMock(clubUid: number, teamIndex: number, percent: number): TeamReport {
+  const [team] = clubSquads(clubUid).filter((t) => t.index === teamIndex);
+  if (!team) {
+    return { batch: nextMassId++, applied: 0, failed: [], skipped: [] };
+  }
+  const batch = nextMassId++;
+  const report: TeamReport = { batch, applied: 0, failed: [], skipped: [] };
+  // The least the screen shows for an option is 10; 0 is Min tactics, which reads 4.
+  const target = Math.min(100, Math.max(10, Math.round(percent)));
+  for (const player of team.players.filter((p) => p.playsHere)) {
+    const old = tacticsOf(player.uid);
+    const shown = percent === 0 ? 4 : trainsOf(player.uid) ? target : Math.floor(target / 2);
+    if (old === shown) {
+      continue;
+    }
+    tacticsSet.set(player.uid, shown);
+    changes.push({
+      id: changes.length + 1,
+      at: Date.now(),
+      name: player.name,
+      entity: "player",
+      uid: player.uid,
+      field: "tactics",
+      old,
+      new: shown,
+      undoneAt: null,
+      earlier: false,
+      undoable: true,
+      batch,
+    });
+    report.applied += 1;
+  }
+  return report;
+}
+
 /** An attribute at its best, as Max attributes writes it: 20, stored as 100, and 1 (stored as 5) where lower is better. */
 const bestAttribute = (key: string): [string, number] => [
   `attribute.${key}`,
@@ -5346,6 +5384,8 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         (args?.addTraits as number[]) ?? [],
         (args?.removeTraits as number[]) ?? [],
       ) as T;
+    case "set_team_tactics":
+      return setTeamTacticsMock(Number(args?.club), Number(args?.team), Number(args?.percent)) as T;
     case "national_team_action":
       return nationalTeamAction(Number(args?.uid), args?.action as TeamAction) as T;
     case "swap_players":

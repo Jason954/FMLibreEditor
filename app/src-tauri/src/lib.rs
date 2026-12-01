@@ -6231,6 +6231,17 @@ fn set_cohesion(
     (report, read)
 }
 
+/// Sets the tactical familiarity of the team `team` of the club `club` to `percent` (10..=100; 0 is Min tactics).
+#[tauri::command]
+fn set_team_tactics(state: State<'_, AppState>, club: u32, team: usize, percent: u8) -> Result<TeamReport, Failure> {
+    let mut guard = state.0.lock()?;
+    let connection = guard.as_mut().ok_or_else(not_connected)?;
+    let summary = connection.clubs.get(club).ok_or_else(|| not_found(Entity::Club, club))?.clone();
+    let batch = connection.fresh_id();
+    let report = set_custom_tactics(connection, &summary, team, batch, percent)?;
+    Ok(report.unwrap_or(MassReport { batch, applied: 0, failed: Vec::new() }).into())
+}
+
 /// The tactic the human manager plays with the team at `team` of the club known at its best, or with `best` false at
 /// its least, logged under `batch`: each player's record and history of training (see `familiarity.rs`). One the game
 /// keeps no history for has his record written; the app counts them. None where the editor cannot read the team's
@@ -6242,14 +6253,25 @@ fn set_tactics(
     batch: u32,
     best: bool,
 ) -> Result<Option<MassReport>, Failure> {
+    set_custom_tactics(connection, summary, team, batch, if best { 100 } else { 0 })
+}
+
+/// Sets the tactical familiarity of `summary`'s `team` to `percent` (10..=100; 0 is Min tactics), logged under `batch`.
+fn set_custom_tactics(
+    connection: &mut Connection,
+    summary: &ClubSummary,
+    team: usize,
+    batch: u32,
+    percent: u8,
+) -> Result<Option<MassReport>, Failure> {
     if let Some(lock) = connection.session.tactics_lock().or_else(|| connection.session.structure_lock()) {
         return Err(MoveError::Locked(lock).into());
     }
     let (session, players) = (&connection.session, &connection.players);
-    let planned = if best {
-        session.plan_max_tactics(summary, team, players)?
-    } else {
+    let planned = if percent == 0 {
         session.plan_min_tactics(summary, team, players)?
+    } else {
+        session.plan_custom_tactics(summary, team, players, percent)?
     };
     let Some(plans) = planned else {
         return Ok(None);
@@ -6877,6 +6899,7 @@ pub fn run() {
             birth_cities,
             set_captain,
             team_action,
+            set_team_tactics,
             national_team_action,
             batch_traits_team,
             max_attributes,

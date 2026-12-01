@@ -2426,6 +2426,23 @@ export const id: Strings = {
       "Tidak terbaca: versi game ini belum diperiksa untuk itu, atau tidak ada pemain yang memiliki kekompakan dengan klub",
     cohesionWithout: (count: number) => `${format(count)} pemain belum memiliki kekompakan dengan klub`,
     maxTactics: "Maksimalkan taktik",
+    customTactics: "Atur taktik",
+    customTacticsTitle:
+      "Atur seberapa baik setiap pemain di tim ini memahami taktik yang dimainkan, di delapan area layar Efektivitas Taktik, sebagai persentase dari yang terbaik",
+    tacticsDialog: {
+      title: "Atur pemahaman taktik",
+      description: "Atur seberapa baik setiap pemain di tim ini memahami taktik yang dimainkan, di delapan area taktik.",
+      percentage: "Pemahaman",
+      range: "Bilangan bulat dari 10 hingga 100",
+      presets: "Nilai umum",
+      hint:
+        "Dari 10%, nilai terkecil yang ditampilkan layar untuk suatu opsi, hingga 100%. Atribut tidak berubah. Area akan " +
+        "turun lagi seiring latihan menua, setelah sekitar enam minggu, dan taktik lain perlu ditekan sekali lagi. Game " +
+        "menampilkannya setelah waktu berjalan: tekan Lanjutkan di game",
+      apply: "Atur",
+      applying: "Mengatur…",
+      cancel: "Batal",
+    },
     maxTacticsTitle:
       "Buat setiap pemain memahami taktik tim sebaik mungkin; turun lagi setelah sekitar enam minggu, seperti latihan",
     tacticsNone:
