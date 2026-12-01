@@ -3,6 +3,7 @@
 
 #![cfg(any(windows, target_os = "macos"))]
 
+mod addressables;
 mod arranged;
 #[cfg(target_os = "macos")]
 pub mod bridge_setup;
@@ -19,7 +20,9 @@ mod edit;
 mod export;
 mod familiarity;
 mod filter;
+mod fixtures;
 mod game;
+mod game_pictures;
 mod graphics;
 mod health;
 mod heap;
@@ -58,6 +61,7 @@ mod text;
 mod timeline;
 mod transfer;
 mod tree;
+mod unity;
 mod youth_intake;
 
 pub use arranged::{Arranged, ArrangedPlan, LoanDeal, season_loan_end};
@@ -78,15 +82,21 @@ pub use details::{
     ATTRIBUTE_GROUPS, Attribute, Clause, Concern, ConcernSubject, Contract, International, PERSONALITY, POSITIONS,
     PlayerDetails, Reputation, read_player_details,
 };
-pub use diagnostics::{date_line, diagnostics_report, layout_line, manager_line, retirement_line, saves_loaded_line};
-pub use edit::{Change, EditError, Entity, Field, Kind, LOAN_EXPIRES, LOAN_OPTION_FEE, Scale, Target, fields};
+pub use diagnostics::{
+    date_line, diagnostics_report, finance_line, layout_line, manager_line, retirement_line, saves_loaded_line,
+};
+pub use edit::{
+    Change, EditError, Entity, Field, Kind, LOAN_EXPIRES, LOAN_OPTION_FEE, Scale, Target, YOUTH_RATING, fields,
+};
 pub use export::{ChangeRow, ExportFormat, ExportHeader, Exported, export_changes};
 pub use familiarity::{Familiarity, TacticsPlan, TacticsSet, TrainingHistory};
 pub use filter::{
     AttributeBound, ClubFilter, PlayerFilter, PlayerOrder, PlayerSort, StaffFilter, StaffOrder, StaffSort,
     sort_players, sort_staff,
 };
+pub use fixtures::{FixtureError, Fixtures, Match};
 pub use game::{GAME_EXE, GAME_PLUGIN, GameInfo, Storefront};
+pub use game_pictures::GamePictures;
 pub use graphics::{GraphicsCounts, GraphicsIndex, Picture};
 pub use health::{Check, CheckResult, DateEvidence, DateFit, Health, Lock, STRUCTURE};
 pub use index::{Listed, SearchIndex};
@@ -110,9 +120,9 @@ pub use prize_money::{
     PrizeReadError, PrizeStage, PrizeUnavailable, StagePrizes, competition_prizes,
 };
 pub use profile::{
-    ArrayRvas, BuildProfile, ContractLayout, GameLayout, Layout, LayoutOverrides, PlayerLayout, PluginFingerprint,
-    ProfileNotes, SelectionLayout, StaffLayout, TacticLayout, TacticsLayout, built_in_profiles, layout_for,
-    layout_lender, layout_of, profile_for, profile_text,
+    ArrayRvas, BuildProfile, ContractLayout, FixtureLayout, GameLayout, Layout, LayoutOverrides, PlayerLayout,
+    PluginFingerprint, ProfileNotes, SelectionLayout, StaffLayout, TacticLayout, TacticsLayout, built_in_profiles,
+    layout_for, layout_lender, layout_of, profile_for, profile_text,
 };
 pub use recipes::{Kept, LeftOut, RECIPES, Recipe, RecipeError, RecipePlan, Subject, recipe};
 pub use relations::{HOMEGROWN_RULES, Relation, RelationPlan, RelationSet, Tie, TieTarget};
@@ -131,7 +141,9 @@ pub use scouting::{
     ScoutError, ScoutOrder, ScoutPosition, ScoutRequest, Scouted, Side, Suggestion, TacticSlot, role, role_of_mask,
     scout_position,
 };
-pub use session::{ArraySource, IGNORE_PROFILES, SaveVouched, Session, SessionError, find_game, profiles_ignored};
+pub use session::{
+    ArraySource, FinanceClass, IGNORE_PROFILES, SaveVouched, Session, SessionError, find_game, profiles_ignored,
+};
 pub use signing::NewContract;
 pub use sponsorship::{Sponsorship, SponsorshipReadError, SponsorshipUnavailable, kind_name as sponsorship_kind_name};
 pub use squad::{CaptainPlan, CaptainRole, CaptainSet, ClubTeam, LinkedTeam, Loan, SquadMember};

@@ -14,6 +14,7 @@ import { ClubLogo, NationFlag, PersonFace, PICTURE_SIZE, WithPicture } from "./P
 import { FEET, GOALKEEPING, HIDDEN, isGoalkeeper, MENTAL, PHYSICAL, TECHNICAL } from "./playerAttributes";
 import { PositionFreeze, PositionPitch, PositionRatings } from "./PositionPitch";
 import { PermanentDialog } from "./PermanentDialog";
+import { RecommendedAbility } from "./RecommendedAbility";
 import { AbilityTrend, changeTitle, ProgressTab } from "./PlayerProgress";
 import { attributeChanges, DEFAULT_RANGE, referenceOf, type Change } from "./progress";
 import { RecallDialog } from "./RecallDialog";
@@ -157,6 +158,7 @@ export function PlayerProfile({ player, version, onClose, comparison, modal }: P
       currentAbility={info.currentAbility}
       potentialAbility={info.potentialAbility}
       abilityNote={progress?.details && <AbilityTrend progress={progress.details} onOpen={() => select("progress")} />}
+      abilityEditNote={<RecommendedAbility />}
       tabs={details && <PlayerTabs tab={shown} base={base} locked={locked} onSelect={select} />}
       loaded={loaded}
       onClose={onClose}
@@ -176,7 +178,7 @@ export function PlayerProfile({ player, version, onClose, comparison, modal }: P
               {info.club !== null && (
                 <ReleaseButton player={{ uid: info.uid, name: info.name, club: info.club, clubUid: info.clubUid }} />
               )}
-              <RenameButton player={{ uid: info.uid, name: info.name }} />
+              <RenameButton person={{ uid: info.uid, name: info.name }} />
             </div>
           )}
           {comparison && <CompareToggle comparison={comparison} player={{ uid: info.uid, name: info.name }} />}
@@ -603,7 +605,10 @@ function ConcernList({ uid, concerns }: { uid: number; concerns: Concern[] }) {
   );
 }
 
-/** The bits a player's traits are kept in: `trait.0` to `trait.63`. FMRTE's list names the first 62. */
+/**
+ * The bits a player's traits are kept in: `trait.0` to `trait.63`. All are named but 61 and 62, which the game shows
+ * no trait for.
+ */
 const TRAIT_BITS = Array.from({ length: 64 }, (_, bit) => bit);
 
 /**
