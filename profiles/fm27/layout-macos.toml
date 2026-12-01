@@ -222,6 +222,11 @@ person_block_shifts = [0x0, 0x340]
 # u8 of flags, 0x19 into the identity block as for players: 0x10 is set for Sarina Wiegman, Emma
 # Hayes and Sonia Bompastor, not for the men who work for women's clubs.
 gender = 0x221
+# u8 in the human manager's own block (0xF8..0x438, the 0x340 bytes his shift puts before his
+# person block), where Windows has it: bit 1 is the game's No Sacking ("Become Unsackable"). The
+# game's BECOME_UNSACKABLE_ACTION sets its tick from bit 1 of this byte of his object
+# (db::HUMAN_NON_PLAYER), in both halves of Steam 26797085 (see docs/recon/fm27-staff.md).
+unsackable = 0x3FC
 
 # u8, raw 0..100, shown as (raw + 2) / 5; as on Windows
 [staff.attributes]

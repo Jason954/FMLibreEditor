@@ -121,8 +121,17 @@ and a write is refused (`edit.noRecord`). Written with the probe on the other ma
 --restore`), read back as 1, and written back to 0. The app shows it to the human manager alone, in the contract group
 of his profile.
 
-Not checked yet: the Steam build (Windows builds share the layout), the Mac (`layout-macos.toml` does not place it), the
-flag through a save and a load, and a sacking it keeps away.
+On the Mac (Steam 26797085) the byte is at the same place, though the human manager's block runs from `+0xF8` to
+`+0x438` there. The game's `BECOME_UNSACKABLE_ACTION` sets its `tick` from bit 1 of `+0x3FC` of the human manager's
+object (`db::HUMAN_NON_PLAYER`), in both halves of game_plugin: arm64 `ldr w, [x, #0x3fc]` and `ubfx #1, #1`, Intel
+`movl 0x3fc(%r13)`, `shrb` and `andb $0x1`. The object it reads is the one whose `+0x3B0` holds a
+`sinetwork::LOCAL_CONNECTION`, as the manager's object does on the Arsenal save. So `layout-macos.toml` places it at
+`0x3FC` too. On that save (18 July 2027) the probe read 0 for the human manager and no record for anyone else; `set staff
+<id> unsackable 1 --restore` read back 1, then 0, with the bytes beside it unchanged; a write for someone else was
+refused.
+
+Not checked yet: the Steam build on Windows (Windows builds share the layout), the flag through a save and a load, and a
+sacking it keeps away.
 
 ## Staff contracts
 
