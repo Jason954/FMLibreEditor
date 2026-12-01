@@ -1541,6 +1541,11 @@ export const ru: Strings = {
     settingsLabel: "Настройки",
     languageLabel: "Язык",
     currencyLabel: "Валюта",
+    themeLabel: "Тема",
+    themeSystem: "Системная",
+    themeLight: "Светлая",
+    themeDark: "Тёмная",
+    settingsBack: "Назад",
 
     noteEditable: "Изменения попадают в игру только после применения. Сначала сделайте резервную копию сохранения.",
     noteReadOnly: "Только чтение: Windows не разрешила FMLibreEditor записывать в игру.",

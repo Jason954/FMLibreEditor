@@ -1494,6 +1494,11 @@ export const ja: Strings = {
     settingsLabel: "設定",
     languageLabel: "言語",
     currencyLabel: "通貨",
+    themeLabel: "テーマ",
+    themeSystem: "システム",
+    themeLight: "ライト",
+    themeDark: "ダーク",
+    settingsBack: "戻る",
 
     noteEditable: "編集内容は「適用」したときにだけゲームに反映されます。先にセーブデータをバックアップしてください。",
     noteReadOnly: "読み取り専用：Windows が FMLibreEditor にゲームへの書き込みを許可しませんでした。",

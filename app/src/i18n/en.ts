@@ -1674,10 +1674,17 @@ export const en = {
   app: {
     /** The small line under the name in the sidebar. */
     stage: "beta",
-    /** The settings menu at the right of the masthead: its name, and the headings of its two lists. */
+    /** The settings menu at the right of the masthead: its name, and the names of its language and currency lists. */
     settingsLabel: "Settings",
     languageLabel: "Language",
     currencyLabel: "Currency",
+    /** The theme's heading, and its three choices: as the system is, always light, always dark. */
+    themeLabel: "Theme",
+    themeSystem: "System",
+    themeLight: "Light",
+    themeDark: "Dark",
+    /** The button at the top of the language or currency list that goes back to the settings. */
+    settingsBack: "Back",
 
     // The note at the foot of the sidebar; which one shows depends on the connection (see `ConnectionInfo.editable`).
     /** Connected, and the game was opened for writing. */

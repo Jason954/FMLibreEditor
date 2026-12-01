@@ -1517,6 +1517,11 @@ export const ko: Strings = {
     settingsLabel: "설정",
     languageLabel: "언어",
     currencyLabel: "통화",
+    themeLabel: "테마",
+    themeSystem: "시스템",
+    themeLight: "라이트",
+    themeDark: "다크",
+    settingsBack: "뒤로",
 
     noteEditable: "편집한 내용은 적용해야 게임에 반영됩니다. 먼저 세이브를 백업하세요.",
     noteReadOnly: "읽기 전용: Windows가 FMLibreEditor의 게임 쓰기를 허용하지 않았습니다.",

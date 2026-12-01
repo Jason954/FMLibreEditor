@@ -1615,6 +1615,11 @@ export const zhCN: Strings = {
     settingsLabel: "设置",
     languageLabel: "语言",
     currencyLabel: "货币",
+    themeLabel: "主题",
+    themeSystem: "跟随系统",
+    themeLight: "浅色",
+    themeDark: "深色",
+    settingsBack: "返回",
 
     // The note at the foot of the sidebar; which one shows depends on the connection (see `ConnectionInfo.editable`).
     /** Connected, and the game was opened for writing. */
