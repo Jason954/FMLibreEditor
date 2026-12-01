@@ -3965,6 +3965,36 @@ export const en = {
      * the dialog shows it in English. A release adds its version here (see docs/DEVELOPING.md).
      */
     versions: {
+      "0.5.6": [
+        {
+          title: "Unsackable.",
+          text: "Make your own manager unsackable: tick Unsackable in his profile while you edit him.",
+        },
+        {
+          title: "The game's own pictures.",
+          text: "Club logos, faces, flags and competition logos come from the game itself where your graphics packs have none.",
+        },
+        {
+          title: "Boost for the match.",
+          text: "On a day a team plays, Boost for the match in its Squad tab takes every player's attributes to the top, and the app puts them back the next day.",
+        },
+        {
+          title: "Recommended CA.",
+          text: "While you edit a player, the CA his attributes and positions fit stands beside his CA, and one click puts it in.",
+        },
+        {
+          title: "National teams.",
+          text: "A national team's profile shows its nation's details, and its youth rating and the nation's settings can be changed.",
+        },
+        {
+          title: "Also new.",
+          text: "Rename members of staff, set a team's tactical familiarity to any percentage, choose a light or dark theme, and use the app in Brazilian Portuguese. Scouting knows five more roles, and the Development tab adds a record every game week while the app is open.",
+        },
+        {
+          title: "Fixes.",
+          text: "Club money can be changed again on saves where every change was refused, errors say what went wrong, and competitions without squad rules show in the Competitions tab. After a save is loaded in the game, Reload data lists the changes before it as earlier ones.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3972,11 +4002,11 @@ export const en = {
         },
         {
           title: "Competitions tab.",
-          text: "See and change each competition's squad rules, such as how many foreign players a squad may register, for this season and the next apart. On Windows and Apple silicon Macs.",
+          text: "See and change each competition's squad rules, such as how many foreign players a squad may register, for this season and the next apart.",
         },
         {
           title: "Loans.",
-          text: "The Transfer dialog's new Loan arranges a loan for the game's next day, in a transfer window or out of one. You set its last day, the share of his wage the other club pays, a monthly fee and, if you like, an option to buy. On Windows and Apple silicon Macs.",
+          text: "The Transfer dialog's new Loan arranges a loan for the game's next day, in a transfer window or out of one. You set its last day, the share of his wage the other club pays, a monthly fee and, if you like, an option to buy.",
         },
         {
           title: "Recipes.",
@@ -4018,7 +4048,7 @@ export const en = {
         },
         {
           title: "Sponsorship deals.",
-          text: "A club's finances list its sponsorship deals, read only: what each pays per season and in all, its term, and what a relegation changes. On Game Pass 0.9.2524.0 so far.",
+          text: "A club's finances list its sponsorship deals, read only: what each pays per season and in all, its term, and what a relegation changes.",
         },
         {
           title: "Fix.",

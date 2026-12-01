@@ -3696,6 +3696,36 @@ export const ptBR: Strings = {
     link: "Novidades",
     command: "Novidades desta versão",
     versions: {
+      "0.5.6": [
+        {
+          title: "Indemissível.",
+          text: "Torne seu próprio treinador indemissível: marque Indemissível no perfil dele enquanto o edita.",
+        },
+        {
+          title: "As imagens do próprio jogo.",
+          text: "Escudos dos clubes, rostos, bandeiras e logos das competições vêm do próprio jogo quando seus pacotes gráficos não os têm.",
+        },
+        {
+          title: "Reforçar para a partida.",
+          text: "No dia em que um time joga, Reforçar para a partida na aba Elenco leva os atributos de todos os jogadores ao máximo, e o app os devolve no dia seguinte.",
+        },
+        {
+          title: "HA recomendada.",
+          text: "Enquanto você edita um jogador, a HA que combina com os atributos e as posições dele aparece ao lado da HA dele, e um clique a coloca.",
+        },
+        {
+          title: "Seleções.",
+          text: "O perfil de uma seleção mostra os dados do país, e a avaliação da base e as configurações do país podem ser alteradas.",
+        },
+        {
+          title: "Mais novidades.",
+          text: "Renomeie funcionários, defina a familiaridade tática de um time em qualquer porcentagem, escolha um tema claro ou escuro e use o app em português do Brasil. A Observação conhece mais cinco funções, e a aba Evolução registra cada semana de jogo enquanto o app está aberto.",
+        },
+        {
+          title: "Correções.",
+          text: "O dinheiro de um clube volta a poder ser alterado nos saves em que toda alteração era recusada, os erros dizem o que deu errado e as competições sem regras de elenco aparecem na aba Competições. Depois que o jogo carrega um save, Recarregar dados lista as alterações anteriores como as de sessões passadas.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3703,11 +3733,11 @@ export const ptBR: Strings = {
         },
         {
           title: "Aba Competições.",
-          text: "Veja e altere as regras de elenco de cada competição, como quantos jogadores estrangeiros um elenco pode inscrever, para esta temporada e a próxima separadamente. No Windows e em Macs com chip Apple.",
+          text: "Veja e altere as regras de elenco de cada competição, como quantos jogadores estrangeiros um elenco pode inscrever, para esta temporada e a próxima separadamente.",
         },
         {
           title: "Empréstimos.",
-          text: "O novo Empréstimo do diálogo Transferir agenda um empréstimo para o dia seguinte do jogo, dentro ou fora de uma janela de transferências. Você define o último dia, a parte do salário que o outro clube paga, uma taxa mensal e, se quiser, uma opção de compra. No Windows e em Macs com chip Apple.",
+          text: "O novo Empréstimo do diálogo Transferir agenda um empréstimo para o dia seguinte do jogo, dentro ou fora de uma janela de transferências. Você define o último dia, a parte do salário que o outro clube paga, uma taxa mensal e, se quiser, uma opção de compra.",
         },
         {
           title: "Receitas.",
@@ -3749,7 +3779,7 @@ export const ptBR: Strings = {
         },
         {
           title: "Contratos de patrocínio.",
-          text: "As finanças de um clube listam os contratos de patrocínio, somente leitura: quanto cada um paga por temporada e no total, a duração e o que um rebaixamento muda. Por enquanto no Game Pass 0.9.2524.0.",
+          text: "As finanças de um clube listam os contratos de patrocínio, somente leitura: quanto cada um paga por temporada e no total, a duração e o que um rebaixamento muda.",
         },
         {
           title: "Correção.",

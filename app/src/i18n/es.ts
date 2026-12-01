@@ -3447,6 +3447,36 @@ export const es: Strings = {
     link: "Novedades",
     command: "Novedades de esta versión",
     versions: {
+      "0.5.6": [
+        {
+          title: "No destituible.",
+          text: "Haz que tu propio mánager no pueda ser destituido: marca No destituible en su perfil mientras lo editas.",
+        },
+        {
+          title: "Las imágenes del propio juego.",
+          text: "Los escudos de los clubes, las caras, las banderas y los logotipos de las competiciones vienen del propio juego cuando tus paquetes gráficos no los tienen.",
+        },
+        {
+          title: "Potenciar para el partido.",
+          text: "El día que juega un equipo, Potenciar para el partido en su pestaña Plantilla lleva al máximo los atributos de todos los jugadores, y la aplicación los devuelve al día siguiente.",
+        },
+        {
+          title: "HA recomendada.",
+          text: "Mientras editas un jugador, junto a su HA aparece la HA que encaja con sus atributos y posiciones, y un clic la pone.",
+        },
+        {
+          title: "Selecciones.",
+          text: "El perfil de una selección muestra los datos de su país, y se pueden cambiar su calificación juvenil y los ajustes del país.",
+        },
+        {
+          title: "Otras novedades.",
+          text: "Cambia el nombre del personal, fija la familiaridad táctica de un equipo en cualquier porcentaje, elige un tema claro u oscuro y usa la aplicación en portugués de Brasil. Ojeo conoce cinco roles más, y la pestaña Progresión añade un registro cada semana de juego mientras la aplicación está abierta.",
+        },
+        {
+          title: "Correcciones.",
+          text: "El dinero de un club se puede cambiar de nuevo en las partidas donde se rechazaba todo cambio, los errores dicen qué falló y las competiciones sin normas de plantilla aparecen en la pestaña Competiciones. Después de cargar una partida en el juego, Recargar datos muestra los cambios anteriores como los de sesiones previas.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3454,11 +3484,11 @@ export const es: Strings = {
         },
         {
           title: "Pestaña Competiciones.",
-          text: "Consulta y cambia las normas de plantilla de cada competición, como cuántos jugadores extranjeros puede inscribir una plantilla, para esta temporada y la siguiente por separado. En Windows y en Mac con Apple silicon.",
+          text: "Consulta y cambia las normas de plantilla de cada competición, como cuántos jugadores extranjeros puede inscribir una plantilla, para esta temporada y la siguiente por separado.",
         },
         {
           title: "Cesiones.",
-          text: "La nueva opción Cesión del diálogo Traspaso prepara una cesión para el día siguiente del juego, dentro o fuera de un periodo de traspasos. Tú eliges su último día, la parte del sueldo que paga el otro club, una cuota mensual y, si quieres, una opción de compra. En Windows y en Mac con Apple silicon.",
+          text: "La nueva opción Cesión del diálogo Traspaso prepara una cesión para el día siguiente del juego, dentro o fuera de un periodo de traspasos. Tú eliges su último día, la parte del sueldo que paga el otro club, una cuota mensual y, si quieres, una opción de compra.",
         },
         {
           title: "Recetas.",
@@ -3500,7 +3530,7 @@ export const es: Strings = {
         },
         {
           title: "Patrocinios.",
-          text: "Las finanzas de un club muestran sus patrocinios, solo para consultar: lo que paga cada uno por temporada y en total, su duración y lo que cambia con un descenso. Por ahora en Game Pass 0.9.2524.0.",
+          text: "Las finanzas de un club muestran sus patrocinios, solo para consultar: lo que paga cada uno por temporada y en total, su duración y lo que cambia con un descenso.",
         },
         {
           title: "Corrección.",

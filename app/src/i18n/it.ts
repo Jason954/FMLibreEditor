@@ -3464,6 +3464,36 @@ export const it: Strings = {
     link: "Novità",
     command: "Novità di questa versione",
     versions: {
+      "0.5.6": [
+        {
+          title: "Non licenziabile.",
+          text: "Rendi il tuo allenatore non licenziabile spuntando Non licenziabile nel suo profilo mentre lo modifichi.",
+        },
+        {
+          title: "Le immagini del gioco.",
+          text: "Loghi delle società, volti, bandiere e loghi delle competizioni arrivano dal gioco stesso quando i tuoi pacchetti grafici non li hanno.",
+        },
+        {
+          title: "Potenzia per la partita.",
+          text: "Nel giorno in cui una squadra gioca, Potenzia per la partita nella scheda Rosa porta al massimo gli attributi di tutti i giocatori, e l'app li rimette com'erano il giorno dopo.",
+        },
+        {
+          title: "AA consigliata.",
+          text: "Mentre modifichi un giocatore, accanto alla sua AA compare l'AA adatta ai suoi attributi e alle sue posizioni, e un clic la inserisce.",
+        },
+        {
+          title: "Nazionali.",
+          text: "Il profilo di una nazionale mostra i dati della sua nazione, e si possono cambiare la valutazione giovanile e le impostazioni della nazione.",
+        },
+        {
+          title: "Altre novità.",
+          text: "Rinomina i membri dello staff, imposta la familiarità tattica di una squadra a qualsiasi percentuale, scegli un tema chiaro o scuro e usa l'app in portoghese brasiliano. La scheda Osservatori conosce cinque ruoli in più, e la scheda Sviluppo aggiunge una registrazione ogni settimana di gioco finché l'app è aperta.",
+        },
+        {
+          title: "Correzioni.",
+          text: "Il denaro di una società si può di nuovo cambiare nei salvataggi in cui ogni modifica veniva rifiutata, gli errori dicono cosa è andato storto e le competizioni senza regole sulla rosa compaiono nella scheda Competizioni. Dopo che il gioco ha caricato un salvataggio, Ricarica i dati elenca le modifiche precedenti come quelle delle sessioni passate.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3471,11 +3501,11 @@ export const it: Strings = {
         },
         {
           title: "Scheda Competizioni.",
-          text: "Vedi e modifica le regole sulla rosa di ogni competizione, come quanti giocatori stranieri può registrare una rosa, per questa stagione e la prossima separatamente. Su Windows e sui Mac con Apple silicon.",
+          text: "Vedi e modifica le regole sulla rosa di ogni competizione, come quanti giocatori stranieri può registrare una rosa, per questa stagione e la prossima separatamente.",
         },
         {
           title: "Prestiti.",
-          text: "La nuova opzione Prestito della finestra Trasferimento prepara un prestito per il giorno dopo nel gioco, durante una sessione di mercato o fuori. Scegli tu l'ultimo giorno, la quota dello stipendio pagata dall'altra società, un compenso mensile e, se vuoi, un'opzione d'acquisto. Su Windows e sui Mac con Apple silicon.",
+          text: "La nuova opzione Prestito della finestra Trasferimento prepara un prestito per il giorno dopo nel gioco, durante una sessione di mercato o fuori. Scegli tu l'ultimo giorno, la quota dello stipendio pagata dall'altra società, un compenso mensile e, se vuoi, un'opzione d'acquisto.",
         },
         {
           title: "Ricette.",
@@ -3517,7 +3547,7 @@ export const it: Strings = {
         },
         {
           title: "Sponsorizzazioni.",
-          text: "Le finanze di una società elencano le sue sponsorizzazioni, in sola lettura: quanto paga ciascuna a stagione e in totale, la durata e cosa cambia con una retrocessione. Per ora su Game Pass 0.9.2524.0.",
+          text: "Le finanze di una società elencano le sue sponsorizzazioni, in sola lettura: quanto paga ciascuna a stagione e in totale, la durata e cosa cambia con una retrocessione.",
         },
         {
           title: "Correzione.",

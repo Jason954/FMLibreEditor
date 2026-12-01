@@ -3511,6 +3511,36 @@ export const de: Strings = {
     link: "Neuigkeiten",
     command: "Neu in dieser Version",
     versions: {
+      "0.5.6": [
+        {
+          title: "Kein Rauswurf.",
+          text: "Ihr eigener Trainer kann nicht mehr entlassen werden: Haken Sie „Kein Rauswurf“ in seinem Profil an, während Sie es bearbeiten.",
+        },
+        {
+          title: "Die Bilder des Spiels.",
+          text: "Vereinslogos, Gesichter, Flaggen und Wettbewerbslogos kommen aus dem Spiel selbst, wo Ihre Grafikpakete keine haben.",
+        },
+        {
+          title: "Für das Spiel stärken.",
+          text: "Am Spieltag einer Mannschaft bringt „Für das Spiel stärken“ unter „Kader“ die Attribute aller Spieler auf das Höchste, und die App setzt sie am nächsten Tag zurück.",
+        },
+        {
+          title: "Empfohlene CA.",
+          text: "Während Sie einen Spieler bearbeiten, steht neben seiner CA die CA, zu der seine Attribute und Positionen passen, und ein Klick setzt sie ein.",
+        },
+        {
+          title: "Nationalteams.",
+          text: "Das Profil eines Nationalteams zeigt die Angaben zu seiner Nation, und seine Jugendbewertung und die Einstellungen der Nation lassen sich ändern.",
+        },
+        {
+          title: "Außerdem neu.",
+          text: "Mitarbeiter umbenennen, die taktische Vertrautheit einer Mannschaft auf jeden Prozentwert setzen, ein helles oder dunkles Design wählen und die App auf brasilianischem Portugiesisch nutzen. Scouting kennt fünf Rollen mehr, und „Entwicklung“ hält jede Spielwoche fest, solange die App offen ist.",
+        },
+        {
+          title: "Korrekturen.",
+          text: "Das Geld eines Vereins lässt sich in Spielständen, in denen jede Änderung abgelehnt wurde, wieder ändern, Fehler sagen, was schiefging, und Wettbewerbe ohne Kaderregeln stehen unter „Wettbewerbe“. Nachdem das Spiel einen Spielstand geladen hat, führt „Daten neu laden“ die Änderungen davor als frühere Änderungen.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3518,11 +3548,11 @@ export const de: Strings = {
         },
         {
           title: "Wettbewerbe.",
-          text: "Unter „Wettbewerbe“ sehen und ändern Sie die Kaderregeln jedes Wettbewerbs, etwa wie viele ausländische Spieler ein Kader melden darf, für diese und die nächste Saison getrennt. Unter Windows und auf Macs mit Apple Silicon.",
+          text: "Unter „Wettbewerbe“ sehen und ändern Sie die Kaderregeln jedes Wettbewerbs, etwa wie viele ausländische Spieler ein Kader melden darf, für diese und die nächste Saison getrennt.",
         },
         {
           title: "Leihen.",
-          text: "„Leihe“, neu im Transfer-Dialog, vereinbart eine Leihe für den nächsten Tag im Spiel, in einer Transferperiode oder außerhalb. Sie legen den letzten Tag fest, den Anteil am Gehalt, den der andere Verein zahlt, eine monatliche Gebühr und auf Wunsch eine Kaufoption. Unter Windows und auf Macs mit Apple Silicon.",
+          text: "„Leihe“, neu im Transfer-Dialog, vereinbart eine Leihe für den nächsten Tag im Spiel, in einer Transferperiode oder außerhalb. Sie legen den letzten Tag fest, den Anteil am Gehalt, den der andere Verein zahlt, eine monatliche Gebühr und auf Wunsch eine Kaufoption.",
         },
         {
           title: "Rezepte.",
@@ -3564,7 +3594,7 @@ export const de: Strings = {
         },
         {
           title: "Sponsorenverträge.",
-          text: "Die Finanzen eines Vereins listen seine Sponsorenverträge auf, nur zum Lesen: was jeder pro Saison und insgesamt zahlt, seine Laufzeit und was ein Abstieg ändert. Bisher unter Game Pass 0.9.2524.0.",
+          text: "Die Finanzen eines Vereins listen seine Sponsorenverträge auf, nur zum Lesen: was jeder pro Saison und insgesamt zahlt, seine Laufzeit und was ein Abstieg ändert.",
         },
         {
           title: "Korrektur.",
