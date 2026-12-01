@@ -113,6 +113,14 @@ const STAFF_DEPARTMENTS: Partial<Record<string, string>> = {
 const errors: ErrorTexts = {
   "team.nobodyInjured": () => "このチームに負傷者はいません。",
   "team.noCohesion": () => "エディターはこのチームの連携を読み取れません：このバージョンのゲームで未確認か、どの選手にもクラブとの連携の記録がありません。",
+  "boost.noDate": () =>
+    "ゲーム内の日付を読み取れないため、試合日がいつ終わるか判断できません。",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `このチームは今日試合がありません。強化は試合日だけのものです。次の試合は${dayText(p.next)}です。`
+      : "このチームは今日試合がありません。強化は試合日だけのものです。",
+  "boost.noFixtures": () =>
+    "このバージョンのゲームでは試合を読み取れないため、試合日を判断できません。",
   "team.noTactics": () => "このチームが戦術をどれだけ理解しているか読み取れません：このバージョンのゲームではまだ確認されていないか、チームがあなたの選んだ戦術を使っていません。",
   "guard.unknownBuild": () =>
     "このバージョンのゲームは FMLibreEditor で未確認のため、ゲームへの書き込みは行いません。上部のお知らせの" +
@@ -335,7 +343,7 @@ const CLAUSE_NAMES_JA: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`). */
-const TRAIT_NAMES_JA: readonly string[] = [
+const TRAIT_NAMES_JA: readonly (string | undefined)[] = [
   "左サイドをドリブルで駆け上がる",
   "右サイドをドリブルで駆け上がる",
   "中央をドリブルで突破する",
@@ -397,6 +405,9 @@ const TRAIT_NAMES_JA: readonly string[] = [
   "右サイドからカットインする",
   "早めにクロスを上げる",
   "守備ラインからボールを持ち上がる",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "足元でボールを扱う"
 ];
 
@@ -634,6 +645,15 @@ export const ja: Strings = {
     "facilities.youth_coaching": "ユース指導",
     "facilities.youth_recruitment": "ユース獲得",
     "facilities.corporate": "法人向け施設",
+    youth_rating: "ユース評価",
+    game_importance: "サッカーの重要度",
+    fa_financial_power: "協会の財政力",
+    fa_patience: "協会の忍耐力",
+    attendance: "観客数",
+    min_attendance: "最低観客数",
+    max_attendance: "最高観客数",
+    economic_factor: "経済要因",
+    state_of_development: "発展状況",
     "finance.balance": "残高",
     "finance.transfer_budget": "移籍予算",
     "finance.wage_budget": "給与予算",
@@ -670,6 +690,11 @@ export const ja: Strings = {
     potentialAbility: "潜在能力",
     potentialAbilityShort: "PA",
     potentialRange: "潜在能力が範囲で設定されています",
+    recommendedAbility: "推奨",
+    recommendedAbilityTip: "この能力値を保てるCA。ゲームは能力値をCAに近づけていきます。",
+    abilityOverMost: (fitted: number) => `能力値は${fitted}相当`,
+    abilityOverMostTip: (most: number) => `CAの上限は${most}です。`,
+    abilityAbovePotential: "PA超え",
 
     // Attributes
     technical: "テクニカル",
@@ -1231,6 +1256,23 @@ export const ja: Strings = {
     mensTeam: "男子代表チーム",
     reputationShort: "評価",
     reputationTitle: "トップチームの評価（0〜10,000）",
+    settings: {
+      heading: "国",
+      note: "ゲームから読み取った値です。経済要因と発展状況は国に属するため、男子代表チームと女子代表チームで共有されます。",
+      gameImportance: {
+        0: "未設定",
+        1: "非常に重要",
+        2: "重要",
+        3: "あまり重要でない",
+        4: "重要でない",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "未設定",
+        1: "先進国",
+        2: "発展途上国",
+        3: "低開発国",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "トップチーム", 9: "U-23", 10: "U-21", 18: "U-20", 11: "U-19", 12: "U-18" },
     teamType: (kind: number) => `タイプ ${kind}`,
     teamsLabel: "この国のチーム",
@@ -1484,11 +1526,21 @@ export const ja: Strings = {
       fitness: (names: string) => `コンディションと試合勘：${names}`,
       positions: (names: string) => `ポジション：${names}`,
       stadiums: (names: string) => `スタジアム名：${names}`,
+      boosted: (names: string) => `試合用の強化：${names}`,
+      putBack: (names: string) => `強化終了：${names}`,
+      putBackTitle: "能力値を元に戻しました",
       more: (count: number) => `ほか${format(count)}件`,
       waiting: (count: number) =>
         `${format(count)}件は記憶されていますが、現在は固定されていません：FMLibreEditor はこのバージョンのゲームにまだ` +
         "書き込めません。",
       dismiss: "閉じる",
+    },
+
+    boostInfo: {
+      label: "試合用強化の仕組みは？",
+      note:
+        "1試合日だけの機能です。チームの試合がある日にチェックすると、ゲーム内の日付が変わるまで全能力値が最高になり、" +
+        "その後元に戻ります。それまでアプリは開いたままにしてください。",
     },
 
     freezeInfo: {
@@ -1544,6 +1596,9 @@ export const ja: Strings = {
       `グラフィック：クラブロゴ ${format(clubLogos)} · 国旗 ${format(flags)} · 顔写真 ${format(faces)}`,
     none: "グラフィックパックが見つかりません",
     noneHint: "ロゴや顔写真のパックは FM27 の graphics フォルダに入れます。",
+    game: ({ clubLogos, flags, faces }) =>
+      `ゲーム内蔵：クラブロゴ ${format(clubLogos)} · 国旗 ${format(flags)} · 顔写真 ${format(faces)}`,
+    gameHint: "パックに画像がない場合は、ゲーム自体の画像を表示します。ゲームにはライセンスのあるリーグの画像しかありません。",
   },
 
   compatibility: {
@@ -2264,7 +2319,7 @@ export const ja: Strings = {
 
   rename: {
     button: "名前を変更",
-    buttonTitle: "ゲーム内でこの選手の名前を変更します",
+    buttonTitle: "ゲーム内でこの人物の名前を変更します",
 
     // The dialog
     title: "名前を変更",
@@ -2286,7 +2341,7 @@ export const ja: Strings = {
     does: [
       "ゲームで「続ける」を押すと新しい名前が表示されます",
       "ゲームをセーブしても名前は残ります",
-      "新しい名・姓・通称はゲームの名前テーブルに追加され、ゲームはこの選手にのみ使います",
+      "新しい名・姓・通称はゲームの名前テーブルに追加され、ゲームはこの人物にのみ使います",
       "「変更履歴」に名前ごとに1行で記録され、「元に戻す」で元の名前に戻ります",
     ],
 
@@ -2388,8 +2443,24 @@ export const ja: Strings = {
     cohesionNone: "読み取れません：このバージョンのゲームで未確認か、どの選手にもクラブとの連携の記録がありません",
     cohesionWithout: (count: number) => `${format(count)}人はまだクラブとの連携の記録がありません`,
     maxTactics: "戦術を最大化",
+    customTactics: "戦術を設定",
+    customTacticsTitle:
+      "このチームの各選手が、チームの使う戦術を「戦術の有効性」画面の8つの分野でどれだけ理解するかを、最高に対する割合で設定します",
+    tacticsDialog: {
+      title: "戦術理解度を設定",
+      description: "このチームの各選手が、チームの使う戦術を8つの分野でどれだけ理解するかを設定します。",
+      percentage: "理解度",
+      range: "10から100までの整数",
+      presets: "よく使う値",
+      hint:
+        "10%（画面が選択肢に対して示す最小値）から100%まで。能力値は変わりません。トレーニングが古くなるにつれ、約6週間後から再び下がり、別の戦術に変えたらもう一度押す必要があります。ゲームが進むと画面に反映されます：ゲームで「続行」を押してください",
+      apply: "設定",
+      applying: "設定中…",
+      cancel: "キャンセル",
+    },
     maxTacticsTitle: "全選手がチームの戦術を最高まで理解するようにします。トレーニングと同じく約6週間で下がります",
-    tacticsNone: "読み取れません：このバージョンのゲームで未確認か、チームがあなたの選んだ戦術を使っていません",
+    tacticsNone:
+      "このチームが戦術をどれだけ理解しているか読み取れません：このバージョンのゲームではまだ確認されていないか、チームがあなたの選んだ戦術を使っていません",
     tacticsUntrained: (count: number) =>
       `${format(count)}人はトレーニングしていない（負傷など）ため、トレーニング履歴はそのままです`,
     refreshAll: "全員を回復",
@@ -2449,6 +2520,16 @@ export const ja: Strings = {
     frozePositions: (count: number) =>
       count === 0 ? "ポジションはすでに固定されていました" : `${playerCount(count)}のポジションを固定しました`,
     unfrozePositions: (count: number) => `${playerCount(count)}のポジションの固定を解除しました`,
+    boost: "試合用に強化",
+    boostTitle: "ゲーム内の日付が変わるまで全能力値を最高にし、その後元に戻します。アプリは開いたままにしてください",
+    boostLooking: "このチームの今日の試合を確認しています…",
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "試合日のみ使えます。このチームには試合が組まれていません"
+        : `試合日のみ使えます。このチームの次の試合は${next}です`,
+    boostDone: (count: number) =>
+      count === 0 ? "すでに強化されています" : `${playerCount(count)}の能力値を日付が変わるまで強化しました`,
+    boostPutBack: (count: number) => `${playerCount(count)}の能力値を元に戻しました`,
 
     // What an action did, under the buttons
     written: (count: number) => `${changeCount(count)}を書き込みました`,
@@ -2514,6 +2595,8 @@ export const ja: Strings = {
     loaneeTitle: "他のクラブからローンで加入中",
     elsewhere: "他チーム",
     elsewhereTitle: "クラブの別のチームでプレー中",
+    boostedTag: "強化中",
+    boostedTagTitle: "ゲーム内の日付が変わるまで能力値が最高になっています",
     frozen: "固定中",
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {
       const frozen = [

@@ -180,7 +180,7 @@ const CLAUSE_NAMES_DE: Partial<Record<number, string>> = {
  * its "Cuts Inside From Both Wings"). The game names 48, 53 and 54 nowhere, so they are worded here as it words the
  * others.
  */
-const TRAIT_NAMES_DE: readonly string[] = [
+const TRAIT_NAMES_DE: readonly (string | undefined)[] = [
   "Dribbelt über links",
   "Dribbelt über rechts",
   "Dribbelt durch die Mitte",
@@ -242,6 +242,9 @@ const TRAIT_NAMES_DE: readonly string[] = [
   "Zieht vom rechten Flügel nach innen",
   "Schlägt frühe Flanken",
   "Trägt den Ball aus der Defensive",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Spielt den Ball mit den Füßen",
 ];
 
@@ -259,6 +262,15 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "Der Editor kann das Teambuilding dieser Mannschaft nicht lesen: Diese Version des Spiels wurde dafür nicht " +
     "geprüft, oder keiner ihrer Spieler hat einen Eintrag für den Verein.",
+  "boost.noDate": () =>
+    "Der Editor kann das Datum im Spiel nicht lesen und weiß daher nicht, wann der Spieltag vorbei ist.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? "Dieses Team spielt heute nicht: Die Stärkung gilt nur für einen Spieltag. " +
+        `Sein nächstes Spiel ist am ${dayText(p.next)}.`
+      : "Dieses Team spielt heute nicht: Die Stärkung gilt nur für einen Spieltag.",
+  "boost.noFixtures": () =>
+    "Der Editor kann die Spiele in dieser Version des Spiels nicht lesen und erkennt daher keinen Spieltag.",
   "team.noTactics": () =>
     "Der Editor kann nicht lesen, wie gut diese Mannschaft ihre Taktik kennt: Diese Version des Spiels wurde dafür " +
     "nicht geprüft, oder die Mannschaft spielt keine Taktik, die Sie wählen.",
@@ -702,6 +714,15 @@ export const de: Strings = {
     "facilities.youth_coaching": "Jugendtraining",
     "facilities.youth_recruitment": "Nachwuchsrekrutierung",
     "facilities.corporate": "Businessbereich",
+    youth_rating: "Jugendbewertung",
+    game_importance: "Bedeutung des Fußballs",
+    fa_financial_power: "Finanzkraft des Verbands",
+    fa_patience: "Geduld des Verbands",
+    attendance: "Zuschauerzahl",
+    min_attendance: "Mindestzuschauerzahl",
+    max_attendance: "Höchstzuschauerzahl",
+    economic_factor: "Wirtschaftsfaktor",
+    state_of_development: "Entwicklungsstand",
     "finance.balance": "Kontostand",
     "finance.transfer_budget": "Transferbudget",
     "finance.wage_budget": "Gehaltsbudget",
@@ -738,6 +759,11 @@ export const de: Strings = {
     potentialAbility: "Potenzielle Fähigkeit",
     potentialAbilityShort: "PA",
     potentialRange: "Potenzial als Spanne festgelegt",
+    recommendedAbility: "Empfohlen",
+    recommendedAbilityTip: "Die CA, bei der diese Attribute bleiben. Das Spiel gleicht die Attribute der CA an.",
+    abilityOverMost: (fitted: number) => `Attribute entsprechen ${fitted}`,
+    abilityOverMostTip: (most: number) => `Die CA reicht bis ${most}.`,
+    abilityAbovePotential: "Über PA",
 
     // Attribute
     technical: "Technik",
@@ -1330,6 +1356,23 @@ export const de: Strings = {
     mensTeam: "Männer-Nationalteam",
     reputationShort: "ANS",
     reputationTitle: "Ansehen der ersten Mannschaft, von 0 bis 10.000",
+    settings: {
+      heading: "Nation",
+      note: "Aus dem Spiel gelesen. Der Wirtschaftsfaktor und der Entwicklungsstand gehören zur Nation, deshalb nutzen das Männer- und das Frauen-Nationalteam dieselben Werte.",
+      gameImportance: {
+        0: "Nicht festgelegt",
+        1: "Sehr wichtig",
+        2: "Wichtig",
+        3: "Eher unwichtig",
+        4: "Unwichtig",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Nicht festgelegt",
+        1: "Entwickeltes Land",
+        2: "Entwicklungsland",
+        3: "Wenig entwickeltes Land",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "Erste Mannschaft", 9: "U23", 10: "U21", 18: "U20", 11: "U19", 12: "U18" },
     teamType: (kind) => `Typ ${kind}`,
     teamsLabel: "Mannschaften dieser Nation",
@@ -1591,11 +1634,21 @@ export const de: Strings = {
       fitness: (names) => `Energie und Spielpraxis: ${names}`,
       positions: (names) => `Positionen: ${names}`,
       stadiums: (names) => `Stadionnamen: ${names}`,
+      boosted: (names) => `Für das Spiel gestärkt: ${names}`,
+      putBack: (names) => `Stärkung vorbei: ${names}`,
+      putBackTitle: "Attribute wieder wie zuvor",
       more: (count) => (count === 1 ? "und 1 weiterer" : `und ${format(count)} weitere`),
       waiting: (count) =>
         `${count === 1 ? "1 Eintrag ist" : `${format(count)} Einträge sind`} gespeichert, aber derzeit nicht ` +
         "eingefroren: FMLibreEditor kann in diese Version des Spiels noch nicht schreiben.",
       dismiss: "Ausblenden",
+    },
+
+    boostInfo: {
+      label: "Wie funktioniert die Stärkung für das Spiel?",
+      note:
+        "Für einen Spieltag: An einem Tag angehakt, an dem das Team spielt, ist jedes Attribut am besten, bis sich der " +
+        "Tag im Spiel ändert, und dann wieder wie zuvor. Lassen Sie die App bis dahin geöffnet.",
     },
 
     freezeInfo: {
@@ -1660,6 +1713,10 @@ export const de: Strings = {
       `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
     none: "Keine Grafikpakete gefunden",
     noneHint: "Logo- und Gesichterpakete gehören in den Ordner graphics von FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Aus dem Spiel: ${format(clubLogos)} ${clubLogos === 1 ? "Vereinslogo" : "Vereinslogos"} · ` +
+      `${format(flags)} ${flags === 1 ? "Flagge" : "Flaggen"} · ${format(faces)} ${faces === 1 ? "Gesicht" : "Gesichter"}`,
+    gameHint: "Wo ein Paket kein Bild hat, wird das des Spiels gezeigt. Das Spiel hat sie nur für seine lizenzierten Ligen.",
   },
 
   compatibility: {
@@ -2432,7 +2489,7 @@ export const de: Strings = {
 
   rename: {
     button: "Umbenennen",
-    buttonTitle: "Ändert im Spiel die Namen dieses Spielers",
+    buttonTitle: "Ändert im Spiel die Namen dieser Person",
 
     // Das Fenster
     title: "Umbenennen",
@@ -2454,7 +2511,7 @@ export const de: Strings = {
     does: [
       "Das Spiel zeigt den neuen Namen, sobald Sie darin auf Weiter klicken",
       "Der Name bleibt beim Speichern des Spiels erhalten",
-      "Ein neuer Vor-, Nach- oder Allgemeiner Name kommt in die Namenstabellen des Spiels, wo das Spiel ihn nur für diesen Spieler verwendet",
+      "Ein neuer Vor-, Nach- oder Allgemeiner Name kommt in die Namenstabellen des Spiels, wo das Spiel ihn nur für diese Person verwendet",
       "Steht unter Änderungen, eine Zeile pro Name, wo Rückgängig den alten Namen zurückholt",
     ],
 
@@ -2565,6 +2622,24 @@ export const de: Strings = {
         ? "1 Spieler hat noch kein Teambuilding mit dem Verein"
         : `${format(count)} Spieler haben noch kein Teambuilding mit dem Verein`,
     maxTactics: "Taktik maximieren",
+    customTactics: "Taktik festlegen",
+    customTacticsTitle:
+      "Legt fest, wie gut jeder Spieler dieser Mannschaft die Taktik, die sie spielt, in den acht Bereichen der Seite Taktische Effektivität kennt, als Prozentsatz des Besten",
+    tacticsDialog: {
+      title: "Taktische Vertrautheit festlegen",
+      description:
+        "Legt fest, wie gut jeder Spieler dieser Mannschaft die Taktik, die sie spielt, in den acht Bereichen kennt.",
+      percentage: "Vertrautheit",
+      range: "Eine ganze Zahl von 10 bis 100",
+      presets: "Häufige Werte",
+      hint:
+        "Von 10 %, dem geringsten Wert, den die Seite für eine Option zeigt, bis 100 %. Die Attribute bleiben, wie sie " +
+        "sind. Die Bereiche sinken wieder, wenn das Training altert, nach etwa sechs Wochen, und eine andere Taktik " +
+        "braucht einen weiteren Klick. Das Spiel zeigt sie, sobald es weiterläuft: Klicken Sie im Spiel auf Fortfahren",
+      apply: "Festlegen",
+      applying: "Wird festgelegt…",
+      cancel: "Abbrechen",
+    },
     maxTacticsTitle:
       "Lässt jeden Spieler die Taktik der Mannschaft bestmöglich kennen; das sinkt nach etwa sechs Wochen, wie Training",
     tacticsNone:
@@ -2640,6 +2715,16 @@ export const de: Strings = {
     frozePositions: (count) =>
       count === 0 ? "Ihre Positionen waren bereits eingefroren" : `Positionen von ${playersDative(count)} eingefroren`,
     unfrozePositions: (count) => `Einfrieren der Positionen bei ${playersDative(count)} aufgehoben`,
+    boost: "Für das Spiel stärken",
+    boostTitle: "Jedes Attribut am besten, bis sich der Tag im Spiel ändert, dann wieder wie zuvor; App offen lassen",
+    boostLooking: "Suche das heutige Spiel des Teams …",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Nur an einem Spieltag; das Spiel hat diesem Team kein Spiel angesetzt"
+        : `Nur an einem Spieltag: Dieses Team spielt als Nächstes am ${next}`,
+    boostDone: (count) =>
+      count === 0 ? "Sie waren schon gestärkt" : `Attribute von ${playersDative(count)} bis zum Tageswechsel gestärkt`,
+    boostPutBack: (count) => `Attribute von ${playersDative(count)} wieder wie zuvor`,
 
     // Was eine Aktion bewirkt hat, unter den Schaltflächen
     written: (count) => `${changes(count)} geschrieben`,
@@ -2706,6 +2791,8 @@ export const de: Strings = {
     loaneeTitle: "Von einem anderen Verein hierher ausgeliehen",
     elsewhere: "Anderswo",
     elsewhereTitle: "Spielt für eine andere Mannschaft des Vereins",
+    boostedTag: "Gestärkt",
+    boostedTagTitle: "Seine Attribute sind am besten, bis sich der Tag im Spiel ändert",
     frozen: "Eingefroren",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [

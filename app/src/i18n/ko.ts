@@ -187,7 +187,7 @@ const CLAUSE_NAMES_KO: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's Korean names. */
-const TRAIT_NAMES_KO: readonly string[] = [
+const TRAIT_NAMES_KO: readonly (string | undefined)[] = [
   "왼쪽 측면 돌파 선호",
   "오른쪽 측면 돌파 선호",
   "중앙 돌파 선호",
@@ -249,12 +249,23 @@ const TRAIT_NAMES_KO: readonly string[] = [
   "오른쪽 측면에서 중앙으로 침투",
   "얼리 크로스",
   "수비 진영에서 드리블하기",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "발로 공을 다룸",
 ];
 
 const errors: ErrorTexts = {
   "team.nobodyInjured": () => "이 팀에는 부상 선수가 없습니다.",
   "team.noCohesion": () => "이 팀의 결속력을 읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 구단에 대한 결속력 항목이 있는 선수가 없습니다.",
+  "boost.noDate": () =>
+    "게임 날짜를 읽을 수 없어 경기일이 언제 끝나는지 알 수 없습니다.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `이 팀은 오늘 경기가 없습니다. 강화는 경기일에만 쓸 수 있습니다. 다음 경기는 ${dayText(p.next)}입니다.`
+      : "이 팀은 오늘 경기가 없습니다. 강화는 경기일에만 쓸 수 있습니다.",
+  "boost.noFixtures": () =>
+    "이 버전의 게임에서는 경기를 읽을 수 없어 경기일을 알 수 없습니다.",
   "team.noTactics": () => "이 팀이 전술을 얼마나 익혔는지 읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 팀이 직접 고른 전술을 쓰지 않습니다.",
   "guard.unknownBuild": () =>
     "FMLibreEditor는 이 게임 버전에서 아직 확인되지 않아 게임에 쓰지 않습니다. 위쪽 알림의 '그래도 편집'을 누르면 " +
@@ -664,6 +675,15 @@ export const ko: Strings = {
     "facilities.youth_coaching": "유소년 코치",
     "facilities.youth_recruitment": "유소년 모집",
     "facilities.corporate": "기업 시설",
+    youth_rating: "유소년 평가",
+    game_importance: "축구의 중요도",
+    fa_financial_power: "협회의 재정력",
+    fa_patience: "협회의 인내심",
+    attendance: "관중 수",
+    min_attendance: "최소 관중 수",
+    max_attendance: "최대 관중 수",
+    economic_factor: "경제 요인",
+    state_of_development: "발전 상태",
     "finance.balance": "보유 금액",
     "finance.transfer_budget": "이적 예산",
     "finance.wage_budget": "급료 예산",
@@ -700,6 +720,11 @@ export const ko: Strings = {
     potentialAbility: "잠재 능력",
     potentialAbilityShort: "PA",
     potentialRange: "잠재 능력이 범위로 설정됨",
+    recommendedAbility: "권장",
+    recommendedAbilityTip: "이 능력치를 유지하는 CA입니다. 게임은 능력치를 CA 쪽으로 맞춰 갑니다.",
+    abilityOverMost: (fitted: number) => `능력치 기준 ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA는 최대 ${most}입니다.`,
+    abilityAbovePotential: "PA 초과",
 
     // Attributes
     technical: "기술",
@@ -1254,6 +1279,23 @@ export const ko: Strings = {
     mensTeam: "남자 국가대표팀",
     reputationShort: "명성",
     reputationTitle: "1군의 명성, 0~10,000",
+    settings: {
+      heading: "국가",
+      note: "게임에서 읽은 값입니다. 경제 요인과 발전 상태는 국가에 속하므로 남자 국가대표팀과 여자 국가대표팀이 이를 함께 사용합니다.",
+      gameImportance: {
+        0: "설정되지 않음",
+        1: "매우 중요",
+        2: "중요",
+        3: "별로 중요하지 않음",
+        4: "중요하지 않음",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "설정되지 않음",
+        1: "선진국",
+        2: "개발도상국",
+        3: "저개발국",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "1군", 9: "U-23", 10: "U-21", 18: "U-20", 11: "U-19", 12: "U-18" },
     teamType: (kind) => `유형 ${kind}`,
     teamsLabel: "이 나라의 팀",
@@ -1512,11 +1554,21 @@ export const ko: Strings = {
       fitness: (names) => `컨디션 및 경기력: ${names}`,
       positions: (names) => `포지션: ${names}`,
       stadiums: (names) => `경기장 이름: ${names}`,
+      boosted: (names) => `경기용 강화: ${names}`,
+      putBack: (names) => `강화 종료: ${names}`,
+      putBackTitle: "능력치가 원래대로 돌아왔습니다",
       more: (count) => `외 ${format(count)}개`,
       waiting: (count) =>
         `${format(count)}개 항목을 기억하고 있지만 지금은 고정하지 못했습니다. FMLibreEditor가 아직 이 게임 버전에 쓸 수 ` +
         "없습니다.",
       dismiss: "닫기",
+    },
+
+    boostInfo: {
+      label: "경기용 강화는 어떻게 작동하나요?",
+      note:
+        "경기일 하루만을 위한 기능입니다. 팀의 경기가 있는 날 체크하면 게임 날짜가 바뀔 때까지 모든 능력치가 최고가 " +
+        "되고, 그 뒤 원래대로 돌아갑니다. 그때까지 앱을 켜 두세요.",
     },
 
     freezeInfo: {
@@ -1572,6 +1624,9 @@ export const ko: Strings = {
       `그래픽: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
     none: "그래픽 팩을 찾지 못했습니다",
     noneHint: "로고와 얼굴 사진 팩은 FM27 graphics 폴더에 넣습니다.",
+    game: ({ clubLogos, flags, faces }) =>
+      `게임 내장: 구단 로고 ${format(clubLogos)}개 · 국기 ${format(flags)}개 · 얼굴 사진 ${format(faces)}개`,
+    gameHint: "팩에 이미지가 없으면 게임 자체의 이미지를 보여 줍니다. 게임에는 라이선스가 있는 리그의 이미지만 있습니다.",
   },
 
   compatibility: {
@@ -2296,7 +2351,7 @@ export const ko: Strings = {
 
   rename: {
     button: "이름 변경",
-    buttonTitle: "게임에서 이 선수의 이름을 바꿉니다",
+    buttonTitle: "게임에서 이 사람의 이름을 바꿉니다",
 
     title: "이름 변경",
     loading: "이름을 읽는 중…",
@@ -2317,7 +2372,7 @@ export const ko: Strings = {
     does: [
       "게임에서 '진행하기'를 누르면 새 이름이 표시됩니다",
       "게임을 저장해도 이름은 그대로 유지됩니다",
-      "새 이름, 성, 호칭은 게임의 이름 표에 들어가며, 게임은 이를 이 선수에게만 사용합니다",
+      "새 이름, 성, 호칭은 게임의 이름 표에 들어가며, 게임은 이를 이 사람에게만 사용합니다",
       "변경 내역에 이름마다 한 줄씩 기록되며, 되돌리기를 누르면 이전 이름으로 돌아갑니다",
     ],
 
@@ -2419,8 +2474,27 @@ export const ko: Strings = {
     cohesionNone: "읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 구단에 대한 결속력 항목이 있는 선수가 없습니다",
     cohesionWithout: (count) => `${playerCount(count)}은 아직 구단과의 결속력이 없습니다`,
     maxTactics: "전술 최대",
+    customTactics: "전술 설정",
+    customTacticsTitle:
+      "이 팀의 각 선수가 팀이 쓰는 전술을 '전술 효율성' 화면의 여덟 영역에서 최고의 몇 퍼센트까지 익히게 할지 설정합니다",
+    tacticsDialog: {
+      title: "전술 숙련도 설정",
+      description: "이 팀의 각 선수가 팀이 쓰는 전술을 여덟 영역에서 얼마나 익히게 할지 설정합니다.",
+      percentage: "숙련도",
+      range: "10에서 100까지의 정수",
+      presets: "자주 쓰는 값",
+      hint:
+        "10%('전술 효율성' 화면이 선택지에 보여 주는 최솟값)부터 100%까지입니다. 능력치는 바뀌지 않습니다. 훈련이 " +
+        "오래되면 약 6주 뒤부터 다시 떨어지며, 다른 전술로 바꾸면 다시 눌러야 합니다. 게임이 진행된 뒤 화면에 " +
+        "반영됩니다. 게임에서 '진행하기'를 누르세요",
+      apply: "설정",
+      applying: "설정 중…",
+      cancel: "취소",
+    },
     maxTacticsTitle: "모든 선수가 팀 전술을 최고 수준으로 익히게 합니다. 훈련처럼 약 6주 뒤부터 다시 떨어집니다",
-    tacticsNone: "읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 팀이 직접 고른 전술을 쓰지 않습니다",
+    tacticsNone:
+      "이 팀이 전술을 얼마나 익혔는지 읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 팀이 직접 고른 " +
+      "전술을 쓰지 않습니다",
     tacticsUntrained: (count) => `${playerCount(count)}은 훈련하지 않아(부상 등) 훈련 기록이 그대로 남습니다`,
     refreshAll: "모두 회복",
     refreshAllTitle: "모든 선수의 컨디션과 경기력을 100%로 설정하고 완전히 쉬게 합니다(피로도 -500)",
@@ -2480,6 +2554,16 @@ export const ko: Strings = {
     frozePositions: (count) =>
       count === 0 ? "포지션이 이미 고정되어 있습니다" : `${playerCount(count)}의 포지션을 고정했습니다`,
     unfrozePositions: (count) => `${playerCount(count)}의 포지션 고정을 해제했습니다`,
+    boost: "경기용 강화",
+    boostTitle: "게임 날짜가 바뀔 때까지 모든 능력치를 최고로 두고, 그 뒤 원래대로 되돌립니다. 앱을 켜 두세요",
+    boostLooking: "이 팀의 오늘 경기를 확인하는 중…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "경기일에만 쓸 수 있습니다. 이 팀에는 잡힌 경기가 없습니다"
+        : `경기일에만 쓸 수 있습니다. 이 팀의 다음 경기는 ${next}입니다`,
+    boostDone: (count) =>
+      count === 0 ? "이미 강화되어 있습니다" : `${playerCount(count)}의 능력치를 날짜가 바뀔 때까지 강화했습니다`,
+    boostPutBack: (count) => `${playerCount(count)}의 능력치를 원래대로 되돌렸습니다`,
 
     // What an action did
     written: (count) => `${changeCount(count)} 기록됨`,
@@ -2545,6 +2629,8 @@ export const ko: Strings = {
     loaneeTitle: "다른 구단에서 임대로 와 있습니다",
     elsewhere: "다른 팀",
     elsewhereTitle: "구단의 다른 팀에서 뜁니다",
+    boostedTag: "강화됨",
+    boostedTagTitle: "게임 날짜가 바뀔 때까지 능력치가 최고입니다",
     frozen: "고정됨",
     frozenTitle: (attributes, fitness, positions): string => {
       const frozen = [

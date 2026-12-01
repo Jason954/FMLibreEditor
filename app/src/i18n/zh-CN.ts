@@ -138,6 +138,14 @@ const STAFF_DEPARTMENTS: Partial<Record<string, string>> = {
 const errors: ErrorTexts = {
   "team.nobodyInjured": () => "这支球队没有受伤球员。",
   "team.noCohesion": () => "无法读取这支球队的凝聚力：此游戏版本尚未验证该功能，或球员都没有与俱乐部的凝聚力记录。",
+  "boost.noDate": () =>
+    "编辑器无法读取游戏日期，因此无法判断比赛日何时结束。",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `该球队今天没有比赛：强化只用于比赛日。下一场比赛在${dayText(p.next)}。`
+      : "该球队今天没有比赛：强化只用于比赛日。",
+  "boost.noFixtures": () =>
+    "编辑器无法读取此游戏版本的比赛，因此无法判断比赛日。",
   "team.noTactics": () => "无法读取这支球队对其战术的熟悉程度：此游戏版本尚未验证该功能，或这支球队使用的不是你选择的战术。",
   "edit.unknownField": (p) => `此处没有可编辑的字段“${p.field}”。`,
   "edit.outOfRange": (p) => `${p.value} 不是有效的${field(p.field)}；取值范围为 ${p.min}–${p.max}。`,
@@ -346,7 +354,7 @@ const CLAUSE_NAMES_ZH: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_ZH: readonly string[] = [
+const TRAIT_NAMES_ZH: readonly (string | undefined)[] = [
   "带球从左路推进",
   "带球从右路推进",
   "带球从中路推进",
@@ -408,6 +416,9 @@ const TRAIT_NAMES_ZH: readonly string[] = [
   "从右边锋位置内切",
   "提前传中",
   "后场带球推进",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "用脚处理球"
 ];
 
@@ -659,6 +670,15 @@ export const zhCN: Strings = {
     "facilities.youth_coaching": "青训教练",
     "facilities.youth_recruitment": "青训招募",
     "facilities.corporate": "企业设施",
+    youth_rating: "青训评级",
+    game_importance: "足球重要性",
+    fa_financial_power: "足协的财政实力",
+    fa_patience: "足协的耐心",
+    attendance: "上座人数",
+    min_attendance: "最低上座人数",
+    max_attendance: "最高上座人数",
+    economic_factor: "经济因素",
+    state_of_development: "发展状况",
     "finance.balance": "余额",
     "finance.transfer_budget": "转会预算",
     "finance.wage_budget": "工资预算",
@@ -699,6 +719,11 @@ export const zhCN: Strings = {
     potentialAbilityShort: "PA",
     /** Hover text of a potential ability that is set as a range (the game stores it as a negative number). */
     potentialRange: "潜力以范围形式设定",
+    recommendedAbility: "推荐",
+    recommendedAbilityTip: "能保住这些属性的 CA。游戏会让属性逐渐向 CA 靠拢。",
+    abilityOverMost: (fitted: number) => `属性相当于 ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA 最高为 ${most}。`,
+    abilityAbovePotential: "高于 PA",
 
     // Attributes
     technical: "技术",
@@ -1350,6 +1375,23 @@ export const zhCN: Strings = {
     mensTeam: "男子国家队",
     reputationShort: "声望",
     reputationTitle: "一线队的声望，0 至 10,000",
+    settings: {
+      heading: "国家",
+      note: "从游戏读取。经济因素和发展状况属于国家，因此男子国家队和女子国家队共用。",
+      gameImportance: {
+        0: "未设置",
+        1: "非常重要",
+        2: "重要",
+        3: "不太重要",
+        4: "不重要",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "未设置",
+        1: "发达国家",
+        2: "发展中国家",
+        3: "欠发达国家",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "一线队", 9: "U23", 10: "U21", 18: "U20", 11: "U19", 12: "U18" },
     teamType: (kind: number) => `类型 ${kind}`,
     teamsLabel: "该国的球队",
@@ -1622,12 +1664,22 @@ export const zhCN: Strings = {
       positions: (names: string) => `位置能力：${names}`,
       /** `names` are the stadiums' new names, given again. */
       stadiums: (names: string) => `球场名称：${names}`,
+      boosted: (names: string) => `为比赛强化：${names}`,
+      putBack: (names: string) => `强化结束：${names}`,
+      putBackTitle: "属性已恢复原样",
       /** After the first few names. */
       more: (count: number) => `以及另外 ${format(count)} 项`,
       /** What was left for later: an update of the game, say. */
       waiting: (count: number) =>
         `已记住 ${format(count)} 项，但暂未锁定：FMLibreEditor 尚未验证此游戏版本，无法写入。`,
       dismiss: "关闭",
+    },
+
+    boostInfo: {
+      label: "比赛强化如何运作？",
+      note:
+        "只用于一个比赛日：在球队有比赛的那天勾选后，所有属性保持最高，直到游戏内日期变化，然后恢复原样。" +
+        "在此之前请保持应用打开。",
     },
 
     /** The (i) beside every box that freezes something: how freezing works, and that the app has to stay open. */
@@ -1685,6 +1737,11 @@ export const zhCN: Strings = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "未找到图像包",
     noneHint: "队徽和头像包应放入 FM27 的 graphics 文件夹。",
+    /** The game's own pictures, which are shown where the packs have none. */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `游戏自带：${format(clubLogos)} 个队徽 · ${format(flags)} 面旗帜 · ${format(faces)} 张头像`,
+    /** The hover text of that line. */
+    gameHint: "图像包中没有的图片，会显示游戏自带的图片。游戏只带有其授权联赛的图片。",
   },
 
   /**
@@ -2585,10 +2642,10 @@ export const zhCN: Strings = {
     cancel: "取消",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
     button: "重命名",
-    buttonTitle: "修改这名球员在游戏中的姓名",
+    buttonTitle: "在游戏中修改此人的姓名",
 
     // The dialog
     title: "重命名",
@@ -2608,7 +2665,7 @@ export const zhCN: Strings = {
     does: [
       "在游戏中点击“继续”后，游戏会显示新名字",
       "保存游戏后名字依然保留",
-      "新的名、姓或常用名会进入游戏的名字表，游戏只为这名球员使用它",
+      "新的名、姓或常用名会进入游戏的名字表，游戏只为这个人使用它",
       "会列在“改动记录”中，每个名字一行，撤销后恢复旧名字",
     ],
 
@@ -2747,8 +2804,23 @@ export const zhCN: Strings = {
     cohesionNone: "无法读取：此游戏版本尚未验证该功能，或球员都没有与俱乐部的凝聚力记录。",
     cohesionWithout: (count: number) => `${format(count)} 名球员尚无与俱乐部的凝聚力记录`,
     maxTactics: "战术拉满",
+    customTactics: "设置战术",
+    customTacticsTitle: "按最高水平的百分比设置这支球队每位球员在“战术效率”页面八个方面对球队所用战术的熟悉程度",
+    tacticsDialog: {
+      title: "设置战术熟悉度",
+      description: "设置这支球队每位球员在八个方面对球队所用战术的熟悉程度。",
+      percentage: "熟悉度",
+      range: "10 到 100 之间的整数",
+      presets: "常用值",
+      hint:
+        "从该页面为选项显示的最低值 10% 到 100%。属性不会改变。随着训练变旧，约六周后各方面会再次下降；换用其他" +
+        "战术需要再点一次。在游戏中点击“继续”推进后，页面才会显示更新后的数值。",
+      apply: "设置",
+      applying: "正在设置…",
+      cancel: "取消",
+    },
     maxTacticsTitle: "让每位球员把球队所用的战术掌握到最高；与训练一样，约六周后会再次下降。",
-    tacticsNone: "无法读取：此游戏版本尚未验证该功能，或这支球队使用的不是你选择的战术。",
+    tacticsNone: "无法读取这支球队对其战术的熟悉程度：此游戏版本尚未验证该功能，或这支球队使用的不是你选择的战术。",
     tacticsUntrained: (count: number) => `${format(count)} 名球员没有训练（例如受伤），其训练记录保持不变`,
     refreshAll: "恢复全队状态",
     refreshAllTitle: "将全队体能和比赛状态恢复至 100%，并彻底消除疲劳（疲劳度 -500）",
@@ -2812,6 +2884,16 @@ export const zhCN: Strings = {
     frozePositions: (count: number) =>
       count === 0 ? "球员的位置能力已锁定" : `已锁定 ${playerCount(count)} 的位置能力`,
     unfrozePositions: (count: number) => `已解除 ${playerCount(count)} 的位置能力锁定`,
+    boost: "为比赛强化",
+    boostTitle: "所有属性保持最高，直到游戏内日期变化，之后恢复原样；请保持应用打开",
+    boostLooking: "正在查找该球队今天的比赛…",
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "仅限比赛日，而游戏没有为该球队安排比赛"
+        : `仅限比赛日：该球队的下一场比赛在${next}`,
+    boostDone: (count: number) =>
+      count === 0 ? "他们已经强化过了" : `已强化 ${playerCount(count)} 的属性，直到日期变化`,
+    boostPutBack: (count: number) => `已将 ${playerCount(count)} 的属性恢复原样`,
 
     // What an action did, under the buttons
     /** `count` is how many values were written. */
@@ -2889,6 +2971,8 @@ export const zhCN: Strings = {
     loaneeTitle: "从其他俱乐部租借而来",
     elsewhere: "其他梯队",
     elsewhereTitle: "效力于本俱乐部的另一支球队",
+    boostedTag: "已强化",
+    boostedTagTitle: "在游戏内日期变化前，他的属性保持最高",
     frozen: "已锁定",
     /** Hover text of Frozen: what is frozen, one of them at least. */
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {

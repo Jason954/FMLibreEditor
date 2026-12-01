@@ -117,6 +117,15 @@ const errors: ErrorTexts = {
   "team.nobodyInjured": () => "Ninguém neste time está lesionado.",
   "team.noCohesion": () =>
     "O editor não consegue ler o entrosamento deste time: esta versão do jogo ainda não foi verificada para isso, ou nenhum jogador tem registro no clube.",
+  "boost.noDate": () =>
+    "O editor não consegue ler a data do jogo, então não sabe quando o dia da partida termina.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? "Este time não joga hoje: o reforço vale só para um dia de partida. " +
+        `A próxima partida dele é em ${dayText(p.next)}.`
+      : "Este time não joga hoje: o reforço vale só para um dia de partida.",
+  "boost.noFixtures": () =>
+    "O editor não consegue ler as partidas nesta versão do jogo, então não sabe quando é dia de partida.",
   "team.noTactics": () =>
     "O editor não consegue ler o quanto este time conhece a tática: esta versão do jogo ainda não foi verificada para isso, ou o time não joga com uma tática que você escolhe.",
   "edit.unknownField": (p) => `Não existe um campo editável “${p.field}” aqui.`,
@@ -231,7 +240,7 @@ const CLAUSE_NAMES_EN: Partial<Record<number, string>> = {
 };
 
 /** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_EN: readonly string[] = [
+const TRAIT_NAMES_EN: readonly (string | undefined)[] = [
   "Corre com a bola pela esquerda",
   "Corre com a bola pela direita",
   "Corre com a bola pelo meio",
@@ -293,6 +302,9 @@ const TRAIT_NAMES_EN: readonly string[] = [
   "Corta para dentro pela ponta direita",
   "Cruza cedo",
   "Sai jogando com a bola da defesa",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Joga com os pés"
 ];
 
@@ -545,6 +557,15 @@ export const ptBR: Strings = {
     "facilities.youth_coaching": "Treinadores da base",
     "facilities.youth_recruitment": "Captação da base",
     "facilities.corporate": "Camarotes corporativos",
+    youth_rating: "Avaliação da base",
+    game_importance: "Importância do futebol",
+    fa_financial_power: "Poder financeiro da federação",
+    fa_patience: "Paciência da federação",
+    attendance: "Público",
+    min_attendance: "Público mínimo",
+    max_attendance: "Público máximo",
+    economic_factor: "Fator econômico",
+    state_of_development: "Estado de desenvolvimento",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Orçamento de transferências",
     "finance.wage_budget": "Orçamento salarial",
@@ -586,6 +607,11 @@ export const ptBR: Strings = {
     potentialAbilityShort: "POT",
     /** Hover text of a potential ability that is set as a range (the game stores it as a negative number). */
     potentialRange: "Potencial definido como faixa",
+    recommendedAbility: "Recomendada",
+    recommendedAbilityTip: "A HA que mantém esses atributos. O jogo aproxima os atributos da HA.",
+    abilityOverMost: (fitted: number) => `Atributos valem ${fitted}`,
+    abilityOverMostTip: (most: number) => `A HA vai até ${most}.`,
+    abilityAbovePotential: "Acima do POT",
 
     // Attributes
     technical: "Técnicos",
@@ -1297,6 +1323,23 @@ export const ptBR: Strings = {
     mensTeam: "Seleção masculina",
     reputationShort: "REP",
     reputationTitle: "Reputação da seleção principal, de 0 a 10.000",
+    settings: {
+      heading: "País",
+      note: "Lido do jogo. O fator econômico e o estado de desenvolvimento pertencem ao país, então as seleções masculina e feminina os compartilham.",
+      gameImportance: {
+        0: "Não definido",
+        1: "Muito importante",
+        2: "Importante",
+        3: "Não muito importante",
+        4: "Sem importância",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Não definido",
+        1: "País desenvolvido",
+        2: "País em desenvolvimento",
+        3: "País menos desenvolvido",
+      } as Partial<Record<number, string>>,
+    },
     /**
      * The game's names of a nation's teams by the code of their kind, as its national team screens name them; a kind
      * missing here is named by `teamType`. Kind 0 is the senior team.
@@ -1663,6 +1706,9 @@ export const ptBR: Strings = {
       positions: (names: string) => `Posições: ${names}`,
       /** `names` are the stadiums' new names, given again. */
       stadiums: (names: string) => `Nomes de estádios: ${names}`,
+      boosted: (names: string) => `Reforço para a partida: ${names}`,
+      putBack: (names: string) => `Fim do reforço: ${names}`,
+      putBackTitle: "Atributos de volta ao que eram",
       /** After the first few names. */
       more: (count: number) => `e mais ${format(count)}`,
       /** What was left for later: an update of the game, say. */
@@ -1670,6 +1716,13 @@ export const ptBR: Strings = {
         `${count === 1 ? "1 item está lembrado" : `${format(count)} itens estão lembrados`}, mas não ${count === 1 ? "congelado" : "congelados"} agora: o FMLibreEditor ainda não consegue gravar ` +
         "nesta versão do jogo.",
       dismiss: "Fechar",
+    },
+
+    boostInfo: {
+      label: "Como funciona o reforço para a partida?",
+      note:
+        "Para um dia de partida: marcado num dia em que o time joga, todo atributo fica no máximo até o dia mudar no " +
+        "jogo e depois volta ao que era. Mantenha o app aberto até lá.",
     },
 
     /** The (i) beside every box that freezes something: how freezing works, and that the app has to stay open. */
@@ -1734,6 +1787,12 @@ export const ptBR: Strings = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "Nenhum pacote gráfico encontrado",
     noneHint: "Pacotes de escudos e rostos vão na pasta de gráficos do FM27.",
+    /** The game's own pictures, which are shown where the packs have none. */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `Do jogo: ${format(clubLogos)} ${clubLogos === 1 ? "escudo" : "escudos"} · ` +
+      `${format(flags)} ${flags === 1 ? "bandeira" : "bandeiras"} · ${format(faces)} ${faces === 1 ? "rosto" : "rostos"}`,
+    /** The hover text of that line. */
+    gameHint: "Onde um pacote não tem a imagem, aparece a do próprio jogo. O jogo só tem imagens das ligas licenciadas.",
   },
 
   /**
@@ -2624,10 +2683,10 @@ export const ptBR: Strings = {
     cancel: "Cancelar",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
     button: "Renomear",
-    buttonTitle: "Altera os nomes deste jogador no jogo",
+    buttonTitle: "Altera os nomes desta pessoa no jogo",
 
     title: "Renomear",
     loading: "Lendo os nomes…",
@@ -2648,7 +2707,7 @@ export const ptBR: Strings = {
     does: [
       "O jogo mostra o novo nome depois que você clica em Continuar nele",
       "O nome permanece quando você salva o jogo",
-      "Um novo nome, sobrenome ou nome popular entra nas tabelas de nomes do jogo, onde o jogo o usa só para este jogador",
+      "Um novo nome, sobrenome ou nome popular entra nas tabelas de nomes do jogo, onde o jogo o usa só para esta pessoa",
       "Listado em Alterações, uma linha por nome, onde Desfazer recoloca o nome antigo",
     ],
 
@@ -2763,6 +2822,21 @@ export const ptBR: Strings = {
     maxTactics: "Táticas no máximo",
     maxTacticsTitle:
       "Faz todos os jogadores conhecerem a tática do time no nível máximo; isso diminui em cerca de seis semanas, como o treino",
+    customTactics: "Definir táticas",
+    customTacticsTitle:
+      "Define em que porcentagem do máximo cada jogador deste time conhece a tática que ele joga, nas oito áreas da tela de Eficácia Tática",
+    tacticsDialog: {
+      title: "Definir familiaridade tática",
+      description: "Define em que medida cada jogador deste time conhece a tática que ele joga, nas oito áreas táticas.",
+      percentage: "Familiaridade",
+      range: "Um número inteiro de 10 a 100",
+      presets: "Valores comuns",
+      hint:
+        "De 10%, o mínimo que a tela mostra para uma opção, a 100%. Os atributos não mudam. As áreas voltam a cair à medida que o treino envelhece, após umas seis semanas, e outra tática exige outro clique. O jogo as mostra quando avança: pressione Continuar no jogo",
+      apply: "Definir",
+      applying: "Definindo…",
+      cancel: "Cancelar",
+    },
     tacticsNone: "Não dá para ler: esta versão do jogo não foi verificada para isso, ou o time não joga com uma tática que você escolhe",
     tacticsUntrained: (count: number) =>
       count === 1
@@ -2830,6 +2904,16 @@ export const ptBR: Strings = {
     frozePositions: (count: number) =>
       count === 0 ? "As posições deles já estavam congeladas" : `Posições congeladas: ${playerCount(count)}`,
     unfrozePositions: (count: number) => `Posições descongeladas: ${playerCount(count)}`,
+    boost: "Reforçar para a partida",
+    boostTitle: "Todo atributo no máximo até o dia mudar no jogo, depois volta ao que era; mantenha o app aberto",
+    boostLooking: "Procurando a partida de hoje do time…",
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "Só em dia de partida, e o jogo não marcou nenhuma partida para este time"
+        : `Só em dia de partida: a próxima partida deste time é em ${next}`,
+    boostDone: (count: number) =>
+      count === 0 ? "Eles já estavam reforçados" : `Atributos reforçados até o dia mudar: ${playerCount(count)}`,
+    boostPutBack: (count: number) => `Atributos de volta ao que eram: ${playerCount(count)}`,
 
     // What an action did, under the buttons
     written: (count: number) => `Gravado: ${changeCount(count)}`,
@@ -2897,6 +2981,8 @@ export const ptBR: Strings = {
     loaneeTitle: "Está aqui por empréstimo de outro clube",
     elsewhere: "Em outro time",
     elsewhereTitle: "Joga em outro time do clube",
+    boostedTag: "Reforçado",
+    boostedTagTitle: "Os atributos dele estão no máximo até o dia mudar no jogo",
     frozen: "Congelado",
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {
       const frozen = [

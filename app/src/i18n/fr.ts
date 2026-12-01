@@ -200,7 +200,7 @@ const CLAUSE_NAMES_FR: Partial<Record<number, string>> = {
  * Players' traits (preferred moves), by their bit in the game's mask (see `en.ts`); the game's French names, and for
  * the few it has none for (48, 49, 53, 54) a name in its words.
  */
-const TRAIT_NAMES_FR: readonly string[] = [
+const TRAIT_NAMES_FR: readonly (string | undefined)[] = [
   "Court avec le ballon sur le flanc gauche",
   "Court avec le ballon sur le flanc droit",
   "Court avec le ballon dans l'axe",
@@ -262,6 +262,9 @@ const TRAIT_NAMES_FR: readonly string[] = [
   "Repique dans l'axe depuis l'aile droite",
   "Centre rapidement",
   "Sort de la défense balle au pied",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Joue au pied",
 ];
 
@@ -279,6 +282,15 @@ const errors: ErrorTexts = {
   "team.noCohesion": () =>
     "L'éditeur ne peut pas lire la cohésion de cette équipe\u00a0: cette version du jeu n'a pas été vérifiée pour " +
     "cela, ou aucun de ses joueurs n'a d'entrée pour le club.",
+  "boost.noDate": () =>
+    "L'éditeur ne peut pas lire la date du jeu et ne sait donc pas quand la journée du match se termine.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? "Cette équipe ne joue pas aujourd'hui\u00a0: le boost ne vaut que pour un jour de match. " +
+        `Son prochain match est le ${dayText(p.next)}.`
+      : "Cette équipe ne joue pas aujourd'hui\u00a0: le boost ne vaut que pour un jour de match.",
+  "boost.noFixtures": () =>
+    "L'éditeur ne peut pas lire les matchs dans cette version du jeu et ne sait donc pas quand il y a un jour de match.",
   "team.noTactics": () =>
     "L'éditeur ne peut pas lire à quel point cette équipe connaît sa tactique\u00a0: cette version du jeu n'a pas " +
     "été vérifiée pour cela, ou l'équipe ne joue pas une tactique que vous choisissez.",
@@ -727,6 +739,15 @@ export const fr: Strings = {
     "facilities.youth_coaching": "Encadrement des jeunes",
     "facilities.youth_recruitment": "Recrutement des jeunes",
     "facilities.corporate": "Loges VIP",
+    youth_rating: "Note de formation",
+    game_importance: "Importance du football",
+    fa_financial_power: "Puissance financière de la fédération",
+    fa_patience: "Patience de la fédération",
+    attendance: "Affluence",
+    min_attendance: "Affluence minimale",
+    max_attendance: "Affluence maximale",
+    economic_factor: "Facteur économique",
+    state_of_development: "État de développement",
     "finance.balance": "Solde",
     "finance.transfer_budget": "Budget transferts",
     "finance.wage_budget": "Budget salarial",
@@ -763,6 +784,11 @@ export const fr: Strings = {
     potentialAbility: "Niveau potentiel",
     potentialAbilityShort: "PA",
     potentialRange: "Potentiel défini comme une plage",
+    recommendedAbility: "Recommandée",
+    recommendedAbilityTip: "La CA qui garde ces attributs. Le jeu ramène les attributs vers la CA.",
+    abilityOverMost: (fitted: number) => `Attributs valant ${fitted}`,
+    abilityOverMostTip: (most: number) => `La CA va jusqu'à ${most}.`,
+    abilityAbovePotential: "Au-dessus du PA",
 
     // Attributs
     technical: "Technique",
@@ -1351,6 +1377,23 @@ export const fr: Strings = {
     mensTeam: "Sélection masculine",
     reputationShort: "RÉP",
     reputationTitle: "Réputation de l'équipe première, de 0 à 10\u00a0000",
+    settings: {
+      heading: "Nation",
+      note: "Lu dans le jeu. Le facteur économique et l'état de développement appartiennent à la nation\u00a0: les sélections masculine et féminine les partagent.",
+      gameImportance: {
+        0: "Non défini",
+        1: "Très important",
+        2: "Important",
+        3: "Plutôt peu important",
+        4: "Sans importance",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Non défini",
+        1: "Pays développé",
+        2: "Pays en développement",
+        3: "Pays moins développé",
+      } as Partial<Record<number, string>>,
+    },
     teamKinds: { 0: "Équipe première", 9: "Moins de 23 ans", 10: "Moins de 21 ans", 18: "Moins de 20 ans", 11: "Moins de 19 ans", 12: "Moins de 18 ans" },
     teamType: (kind) => `Type ${kind}`,
     teamsLabel: "Équipes de cette sélection",
@@ -1614,12 +1657,22 @@ export const fr: Strings = {
       fitness: (names) => `Énergie et forme physique\u00a0: ${names}`,
       positions: (names) => `Postes\u00a0: ${names}`,
       stadiums: (names) => `Noms de stade\u00a0: ${names}`,
+      boosted: (names) => `Boost pour le match\u00a0: ${names}`,
+      putBack: (names) => `Boost terminé\u00a0: ${names}`,
+      putBackTitle: "Attributs remis comme avant",
       more: (count) => `et ${counted(count, "autre", "autres")}`,
       waiting: (count) =>
         `${plural(count) ? `${format(count)} éléments sont mémorisés` : `${format(count)} élément est mémorisé`} ` +
         `mais pas bloqué${agree(count)} pour l'instant\u00a0: FMLibreEditor ne peut pas encore écrire dans cette ` +
         "version du jeu.",
       dismiss: "Fermer",
+    },
+
+    boostInfo: {
+      label: "Comment fonctionne le boost pour le match\u00a0?",
+      note:
+        "Pour un jour de match\u00a0: cochée un jour où l'équipe joue, la case met chaque attribut au maximum jusqu'au " +
+        "changement de jour dans le jeu, puis le remet comme avant. Gardez l'app ouverte jusque-là.",
     },
 
     freezeInfo: {
@@ -1684,6 +1737,10 @@ export const fr: Strings = {
       `${counted(flags, "drapeau", "drapeaux")} · ${counted(faces, "visage", "visages")}`,
     none: "Aucun pack graphique trouvé",
     noneHint: "Les packs de logos et de visages vont dans le dossier graphics de FM27.",
+    game: ({ clubLogos, flags, faces }) =>
+      `Du jeu\u00a0: ${counted(clubLogos, "logo de club", "logos de club")} · ` +
+      `${counted(flags, "drapeau", "drapeaux")} · ${counted(faces, "visage", "visages")}`,
+    gameHint: "Là où un pack n'a pas l'image, celle du jeu est affichée. Le jeu n'en a que pour ses championnats sous licence.",
   },
 
   compatibility: {
@@ -2453,7 +2510,7 @@ export const fr: Strings = {
 
   rename: {
     button: "Renommer",
-    buttonTitle: "Modifier les noms de ce joueur dans le jeu",
+    buttonTitle: "Modifier les noms de cette personne dans le jeu",
 
     // La fenêtre
     title: "Renommer",
@@ -2478,7 +2535,7 @@ export const fr: Strings = {
       "Le jeu affiche le nouveau nom dès que vous appuyez sur Continuer dans le jeu",
       "Le nom reste quand vous sauvegardez la partie",
       "Un nouveau prénom, nom de famille ou nom utilisé communément entre dans les tables de noms du jeu, où il ne " +
-        "sert que pour ce joueur",
+        "sert que pour cette personne",
       "Apparaît dans Modifications, une ligne par nom, où Annuler remet l'ancien nom",
     ],
 
@@ -2589,6 +2646,25 @@ export const fr: Strings = {
         ? `${format(count)} joueurs n'ont pas encore de cohésion avec le club`
         : `${format(count)} joueur n'a pas encore de cohésion avec le club`,
     maxTactics: "Tactique au maximum",
+    customTactics: "Définir la tactique",
+    customTacticsTitle:
+      "Définir à quel point chaque joueur de cette équipe connaît la tactique qu'elle joue, dans les huit domaines de " +
+      "l'écran Efficacité tactique, en pourcentage de son maximum",
+    tacticsDialog: {
+      title: "Définir la familiarité tactique",
+      description:
+        "Définir à quel point chaque joueur de cette équipe connaît la tactique qu'elle joue, dans les huit domaines tactiques.",
+      percentage: "Familiarité",
+      range: "Un nombre entier de 10 à 100",
+      presets: "Valeurs courantes",
+      hint:
+        "De 10 %, le minimum que l'écran affiche pour une option, à 100 %. Les attributs ne changent pas. Les domaines " +
+        "baissent de nouveau à mesure que l'entraînement vieillit, au bout de six semaines environ, et une autre tactique " +
+        "demande un autre clic. Le jeu les affiche une fois qu'il avance\u00a0: appuyez sur Continuer dans le jeu",
+      apply: "Définir",
+      applying: "Définition…",
+      cancel: "Annuler",
+    },
     maxTacticsTitle:
       "Faire connaître au mieux la tactique de l'équipe à chaque joueur\u00a0; cela baisse au bout de six semaines environ",
     tacticsNone:
@@ -2664,6 +2740,18 @@ export const fr: Strings = {
     frozePositions: (count) =>
       count === 0 ? "Leurs postes étaient déjà bloqués" : `Postes de ${playerCount(count)} bloqués`,
     unfrozePositions: (count) => `Postes de ${playerCount(count)} débloqués`,
+    boost: "Booster pour le match",
+    boostTitle: "Chaque attribut au maximum jusqu'au changement de jour dans le jeu, puis comme avant. Gardez l'app ouverte",
+    boostLooking: "Recherche du match du jour de l'équipe…",
+    boostNoMatch: (next) =>
+      next === null
+        ? "Seulement un jour de match, et le jeu n'a prévu aucun match pour cette équipe"
+        : `Seulement un jour de match\u00a0: le prochain match de cette équipe est le ${next}`,
+    boostDone: (count) =>
+      count === 0
+        ? "Ils étaient déjà boostés"
+        : `Attributs de ${playerCount(count)} boostés jusqu'au changement de jour`,
+    boostPutBack: (count) => `Attributs de ${playerCount(count)} remis comme avant`,
 
     // Ce qu'a fait une action, sous les boutons
     written: (count) => (count === 0 ? "Aucune modification écrite" : `${changes(count)} écrite${agree(count)}`),
@@ -2731,6 +2819,8 @@ export const fr: Strings = {
     loaneeTitle: "Prêté ici par un autre club",
     elsewhere: "Ailleurs",
     elsewhereTitle: "Joue dans une autre équipe du club",
+    boostedTag: "Boosté",
+    boostedTagTitle: "Ses attributs sont au maximum jusqu'au changement de jour dans le jeu",
     frozen: "Bloqué",
     frozenTitle: (attributes, fitness, positions) => {
       const frozen = [

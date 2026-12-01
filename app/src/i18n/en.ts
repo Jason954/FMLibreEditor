@@ -124,6 +124,14 @@ const errors: ErrorTexts = {
   "team.nobodyInjured": () => "Nobody in this team is injured.",
   "team.noCohesion": () =>
     "The editor cannot read this team's cohesion: this version of the game has not been checked for it, or none of its players has an entry for the club.",
+  "boost.noDate": () =>
+    "The editor cannot read the game's date, so it cannot tell when the match day is over.",
+  "boost.noMatch": (p) =>
+    p.next
+      ? `This team plays no match today: the boost is for a match day only. Its next match is on ${dayText(p.next)}.`
+      : "This team plays no match today: the boost is for a match day only.",
+  "boost.noFixtures": () =>
+    "The editor cannot read the game's matches in this version of the game, so it cannot tell a match day.",
   "team.noTactics": () =>
     "The editor cannot read how well this team knows its tactic: this version of the game has not been checked for it, or the team does not play a tactic you pick.",
   "edit.unknownField": (p) => `There is no editable field “${p.field}” here.`,
@@ -237,8 +245,11 @@ const CLAUSE_NAMES_EN: Partial<Record<number, string>> = {
   63: "Not shown in the game (63)",
 };
 
-/** Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. */
-const TRAIT_NAMES_EN: readonly string[] = [
+/**
+ * Players' traits (preferred moves), by their bit in the game's mask; named as FMRTE names them. Seen in the game: no
+ * trait for bits 61 and 62 (Harry Wilson has 61, Harry Kane 62), and Plays Ball With Feet for bit 63.
+ */
+const TRAIT_NAMES_EN: readonly (string | undefined)[] = [
   "Runs with ball down left",
   "Runs with ball down right",
   "Runs with ball through centre",
@@ -300,6 +311,9 @@ const TRAIT_NAMES_EN: readonly string[] = [
   "Cuts inside from right wing",
   "Crosses early",
   "Brings ball out of defence",
+  // Bits 61 and 62: the game shows no trait for them.
+  undefined,
+  undefined,
   "Plays ball with feet"
 ];
 
@@ -552,6 +566,17 @@ export const en = {
     "facilities.youth_coaching": "Youth coaching",
     "facilities.youth_recruitment": "Youth recruitment",
     "facilities.corporate": "Corporate facilities",
+    // A nation's youth rating, edited from its national team.
+    youth_rating: "Youth rating",
+    // A nation's settings, edited from its men's or women's national team.
+    game_importance: "Game importance",
+    fa_financial_power: "FA financial power",
+    fa_patience: "FA patience",
+    attendance: "Attendance",
+    min_attendance: "Minimum attendance",
+    max_attendance: "Maximum attendance",
+    economic_factor: "Economic factor",
+    state_of_development: "State of development",
     "finance.balance": "Balance",
     "finance.transfer_budget": "Transfer budget",
     "finance.wage_budget": "Wage budget",
@@ -593,6 +618,17 @@ export const en = {
     potentialAbilityShort: "PA",
     /** Hover text of a potential ability that is set as a range (the game stores it as a negative number). */
     potentialRange: "Potential set as a range",
+    /**
+     * Under the abilities while a player is edited, before the number: the current ability his attributes and positions
+     * fit, as FM's own editors recommend one. A click puts it in.
+     */
+    recommendedAbility: "Recommended",
+    recommendedAbilityTip: "The CA that keeps these attributes. The game moves attributes towards the CA.",
+    /** When his attributes are worth more current ability than the game holds. */
+    abilityOverMost: (fitted: number) => `Attributes fit ${fitted}`,
+    abilityOverMostTip: (most: number) => `CA goes up to ${most}.`,
+    /** When the current ability typed is above the potential ability. */
+    abilityAbovePotential: "Above PA",
 
     // Attributes
     technical: "Technical",
@@ -1305,6 +1341,27 @@ export const en = {
     reputationShort: "REP",
     reputationTitle: "Reputation of the senior team, from 0 to 10,000",
     /**
+     * A national team's settings, read from the game and edited for the men's or women's team; the economic factor and
+     * the state of development belong to the nation, which both share. The two codes are named as the pre-game editor names them.
+     */
+    settings: {
+      heading: "Nation",
+      note: "Read from the game. The economic factor and the state of development belong to the nation, so the men's and women's teams share them.",
+      gameImportance: {
+        0: "Not set",
+        1: "Very important",
+        2: "Important",
+        3: "Fairly unimportant",
+        4: "Unimportant",
+      } as Partial<Record<number, string>>,
+      stateOfDevelopment: {
+        0: "Not set",
+        1: "Developed state",
+        2: "Developing state",
+        3: "Lower developed state",
+      } as Partial<Record<number, string>>,
+    },
+    /**
      * The game's names of a nation's teams by the code of their kind, as its national team screens name them; a kind
      * missing here is named by `teamType`. Kind 0 is the senior team.
      */
@@ -1671,6 +1728,12 @@ export const en = {
       positions: (names: string) => `Positions: ${names}`,
       /** `names` are the stadiums' new names, given again. */
       stadiums: (names: string) => `Stadium names: ${names}`,
+      /** The players whose boost for the match holds again, the game being on its day. */
+      boosted: (names: string) => `Match boost: ${names}`,
+      /** The players whose attributes went back as they were, the day of their boost being over. */
+      putBack: (names: string) => `Match boost over: ${names}`,
+      /** The title when nothing more than that is said. */
+      putBackTitle: "Attributes back as they were",
       /** After the first few names. */
       more: (count: number) => `and ${format(count)} more`,
       /** What was left for later: an update of the game, say. */
@@ -1678,6 +1741,14 @@ export const en = {
         `${count === 1 ? "1 is" : `${format(count)} are`} remembered but not frozen now: FMLibreEditor cannot write ` +
         "to this version of the game yet.",
       dismiss: "Dismiss",
+    },
+
+    /** The (i) beside the box that boosts a team for the match: that it lasts one match day. */
+    boostInfo: {
+      label: "How does the match boost work?",
+      note:
+        "For one match day: ticked on a day the team plays, it keeps every attribute at its best until the game's day " +
+        "changes, then puts each back as it was. Keep the app open until then.",
     },
 
     /** The (i) beside every box that freezes something: how freezing works, and that the app has to stay open. */
@@ -1742,6 +1813,12 @@ export const en = {
     /** When the app found no pack, and under it where packs go. The folder itself is the hover text of both lines. */
     none: "No graphics packs found",
     noneHint: "Logo and face packs go in the FM27 graphics folder.",
+    /** The game's own pictures, which are shown where the packs have none: "From the game: 900 club logos · …". */
+    game: ({ clubLogos, flags, faces }: Pick<GraphicsCounts, "clubLogos" | "flags" | "faces">) =>
+      `From the game: ${format(clubLogos)} club ${clubLogos === 1 ? "logo" : "logos"} · ` +
+      `${format(flags)} ${flags === 1 ? "flag" : "flags"} · ${format(faces)} ${faces === 1 ? "face" : "faces"}`,
+    /** The hover text of that line. */
+    gameHint: "Where a pack has no picture, the game's own is shown. The game has them for its licensed leagues only.",
   },
 
   /**
@@ -2717,11 +2794,11 @@ export const en = {
     cancel: "Cancel",
   },
 
-  /** Changing a player's names: the button beside Release and its dialog. */
+  /** Changing a player's or a member of staff's names: the button beside Release and its dialog. */
   rename: {
-    /** The button in the header of a player's profile, beside Release. */
+    /** The button in the header of a player's or a member of staff's profile, beside Release. */
     button: "Rename",
-    buttonTitle: "Change this player's names in the game",
+    buttonTitle: "Change this person's names in the game",
 
     // The dialog
     title: "Rename",
@@ -2744,7 +2821,7 @@ export const en = {
     does: [
       "The game shows the new name once you press Continue in it",
       "The name stays when you save the game",
-      "A new first, last or common name goes into the game's tables of names, where the game uses it for this player only",
+      "A new first, last or common name goes into the game's tables of names, where the game uses it for this person only",
       "Listed under Changes, one line per name, where Undo puts the old name back",
     ],
 
@@ -2892,6 +2969,25 @@ export const en = {
     maxTactics: "Max tactics",
     maxTacticsTitle:
       "Have every player know the team's tactic at its best; it fades after some six weeks, as training does",
+    customTactics: "Set tactics",
+    customTacticsTitle:
+      "Set how well every player in this team knows the tactic it plays, in the eight areas of the Tactical Effectiveness screen, to a percentage of its best",
+    tacticsDialog: {
+      title: "Set tactical familiarity",
+      description: "Set how well every player in this team knows the tactic it plays, across the eight tactical areas.",
+      /** The name of the input for assistive technology, and of the section it is in. */
+      percentage: "Familiarity",
+      /** Why the typed percentage cannot be set. */
+      range: "A whole number from 10 to 100",
+      /** The name of the group of buttons that set a common percentage. */
+      presets: "Common values",
+      /** The line under the buttons in the footer. */
+      hint:
+        "From 10%, the least the screen shows for an option, to 100%. Attributes stay as they are. The areas fall again as the training ages, after some six weeks, and another tactic needs another press. The game shows them once it moves on: press Continue in the game",
+      apply: "Set",
+      applying: "Setting…",
+      cancel: "Cancel",
+    },
     /** Hover text of Max tactics while no player's familiarity with the team's tactic can be read. */
     tacticsNone: "Cannot be read: this game version is not checked for it, or the team does not play a tactic you pick",
     /** After Max tactics: how many players of the team do not train, whose history of training was left as it is. */
@@ -2972,6 +3068,20 @@ export const en = {
     frozePositions: (count: number) =>
       count === 0 ? "Their positions were frozen already" : `Froze the positions of ${playerCount(count)}`,
     unfrozePositions: (count: number) => `Unfroze the positions of ${playerCount(count)}`,
+    // Boosting the whole team for the match of the day, beside the boxes that freeze
+    boost: "Boost for the match",
+    boostTitle: "Every attribute at its best until the game's day changes, then back as it was; keep the app open",
+    /** Hover text of the box while it asks whether the team plays today. */
+    boostLooking: "Looking for the team's match today…",
+    /** Hover text of the box on a day the team plays no match; `next` is its next match day, written out. */
+    boostNoMatch: (next: string | null) =>
+      next === null
+        ? "Only on a match day, and the game has arranged this team no match"
+        : `Only on a match day: this team plays next on ${next}`,
+    /** What the box did, in the line under the buttons; `count` is how many players it boosted or put back now. */
+    boostDone: (count: number) =>
+      count === 0 ? "They were boosted already" : `Boosted the attributes of ${playerCount(count)} until the day changes`,
+    boostPutBack: (count: number) => `Put back the attributes of ${playerCount(count)}`,
 
     // What an action did, under the buttons
     /** `count` is how many values were written. */
@@ -3053,6 +3163,8 @@ export const en = {
     loaneeTitle: "Here on loan from another club",
     elsewhere: "Elsewhere",
     elsewhereTitle: "Plays for another team of the club",
+    boostedTag: "Boosted",
+    boostedTagTitle: "His attributes are at their best until the game's day changes",
     frozen: "Frozen",
     /** Hover text of Frozen: what is frozen, one of them at least. */
     frozenTitle: (attributes: boolean, fitness: boolean, positions: boolean): string => {

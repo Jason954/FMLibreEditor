@@ -4955,6 +4955,12 @@ button.destroy[aria-disabled="true"]:hover {
   color: var(--accent-text);
 }
 
+/* Boosted for the match of the day: in the colour of what is pending, as it goes back by itself. */
+.tag.boosted {
+  border-color: var(--pending);
+  color: var(--pending);
+}
+
 /* C and VC after a name: the captain's is filled in the accent colour, the vice-captain's outlined. */
 .role-badge {
   padding: 0 5px;
@@ -7988,6 +7994,44 @@ kbd {
   font-weight: 800;
 }
 
+/* Under the abilities while a player is edited, where the trend is while he is read: the current ability his
+   attributes fit, a click away from the input, and what to know about the ability typed. */
+.ability-fit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 100%;
+}
+
+.ability-fit-button {
+  min-height: 0;
+  margin: -1px -5px 0;
+  padding: 1px 5px;
+  border: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ability-fit-button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.ability-fit-figure {
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.ability-fit-note {
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .ability-trend .trend-mark,
 .ability-trend-figure,
 .ability-change,
@@ -8193,4 +8237,38 @@ kbd {
 /* A national team's profile: what the game shows of its nation and federation, over its teams. */
 .nation-details {
   margin-bottom: 16px;
+}
+
+/* Tactics dialog: the slider and the number that set the percentage, and the presets under them. */
+.tactics-dialog {
+  max-width: 480px;
+}
+
+.tactics-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tactics-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.tactics-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The percentage itself: narrower than the wage inputs, its digits centred. */
+.move-input.tactics-number {
+  width: 4.5rem;
+  text-align: center;
+}
+
+/* The presets under the slider, across the dialog as the move dialog's switch is. */
+.tactics-presets {
+  margin-top: 10px;
 }
