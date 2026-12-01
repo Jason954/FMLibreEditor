@@ -3370,6 +3370,36 @@ export const tr: Strings = {
     link: "Yenilikler",
     command: "Bu sürümdeki yenilikler",
     versions: {
+      "0.5.6": [
+        {
+          title: "Kovulamaz.",
+          text: "Kendi menajerini kovulamaz yap: düzenlerken profilindeki Kovulamaz kutusunu işaretle.",
+        },
+        {
+          title: "Oyunun kendi görselleri.",
+          text: "Grafik paketlerinde olmayan kulüp logoları, yüzler, bayraklar ve organizasyon logoları oyunun kendisinden geliyor.",
+        },
+        {
+          title: "Maç için güçlendir.",
+          text: "Bir takımın maç gününde, Kadro sekmesindeki Maç için güçlendir bütün oyuncuların özelliklerini en üste çıkarıyor; uygulama ertesi gün hepsini eski haline getiriyor.",
+        },
+        {
+          title: "Önerilen MY.",
+          text: "Bir oyuncuyu düzenlerken, özelliklerine ve mevkilerine uyan MY kendi MY'sinin yanında görünüyor; tek tıkla yazılıyor.",
+        },
+        {
+          title: "Milli takımlar.",
+          text: "Milli takım profili ülkenin bilgilerini gösteriyor; altyapı derecesi ve ülke ayarları da değiştirilebiliyor.",
+        },
+        {
+          title: "Diğer yenilikler.",
+          text: "Personelin adını değiştir, bir takımın taktik aşinalığını istediğin yüzdeye ayarla, açık ya da koyu tema seç ve uygulamayı Brezilya Portekizcesiyle kullan. Gözlem beş rol daha tanıyor; Gelişim sekmesi de uygulama açıkken her oyun haftası bir ölçüm ekliyor.",
+        },
+        {
+          title: "Düzeltmeler.",
+          text: "Her değişikliğin reddedildiği kayıtlarda kulübün parası yeniden değiştirilebiliyor, hatalar neyin ters gittiğini söylüyor ve kadro kuralı olmayan organizasyonlar da Organizasyonlar sekmesinde görünüyor. Oyunda bir kayıt yüklendikten sonra Verileri yeniden oku, ondan önceki değişiklikleri önceki oturumlarınki gibi listeliyor.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3377,11 +3407,11 @@ export const tr: Strings = {
         },
         {
           title: "Organizasyonlar sekmesi.",
-          text: "Her organizasyonun kadro kurallarını gör ve değiştir; örneğin bir kadroya kaç yabancı oyuncu yazdırılabileceğini, bu sezon ve gelecek sezon için ayrı ayrı. Windows'ta ve Apple silicon Mac'lerde.",
+          text: "Her organizasyonun kadro kurallarını gör ve değiştir; örneğin bir kadroya kaç yabancı oyuncu yazdırılabileceğini, bu sezon ve gelecek sezon için ayrı ayrı.",
         },
         {
           title: "Kiralama.",
-          text: "Transfer penceresindeki yeni Kiralık seçeneği, kiralamayı oyunun ertesi gününe ayarlıyor; transfer döneminde de dışında da. Son gününü, maaşın karşı kulübün ödeyeceği payını, aylık ücreti ve istersen satın alma opsiyonunu sen belirliyorsun. Windows'ta ve Apple silicon Mac'lerde.",
+          text: "Transfer penceresindeki yeni Kiralık seçeneği, kiralamayı oyunun ertesi gününe ayarlıyor; transfer döneminde de dışında da. Son gününü, maaşın karşı kulübün ödeyeceği payını, aylık ücreti ve istersen satın alma opsiyonunu sen belirliyorsun.",
         },
         {
           title: "Tarifler.",
@@ -3423,7 +3453,7 @@ export const tr: Strings = {
         },
         {
           title: "Sponsorluk anlaşmaları.",
-          text: "Bir kulübün finansları sponsorluk anlaşmalarını salt okunur olarak listeliyor: her birinin sezon başına ve toplamda ne ödediği, süresi ve küme düşmede neyin değiştiği. Şimdilik Game Pass 0.9.2524.0'da.",
+          text: "Bir kulübün finansları sponsorluk anlaşmalarını salt okunur olarak listeliyor: her birinin sezon başına ve toplamda ne ödediği, süresi ve küme düşmede neyin değiştiği.",
         },
         {
           title: "Düzeltme.",

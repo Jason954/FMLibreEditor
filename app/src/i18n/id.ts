@@ -3285,6 +3285,36 @@ export const id: Strings = {
     link: "Yang baru",
     command: "Yang baru di versi ini",
     versions: {
+      "0.5.6": [
+        {
+          title: "Tidak Bisa Dipecat.",
+          text: "Buat manajermu sendiri tidak bisa dipecat: centang Tidak Bisa Dipecat di profilnya saat mengeditnya.",
+        },
+        {
+          title: "Gambar dari game.",
+          text: "Logo klub, wajah, bendera, dan logo kompetisi diambil dari game itu sendiri bila paket grafismu tidak memilikinya.",
+        },
+        {
+          title: "Perkuat untuk laga.",
+          text: "Pada hari sebuah tim bertanding, Perkuat untuk laga di tab Skuad menaikkan atribut semua pemain ke puncak, dan aplikasi mengembalikannya keesokan harinya.",
+        },
+        {
+          title: "CA yang disarankan.",
+          text: "Saat kamu mengedit pemain, CA yang cocok dengan atribut dan posisinya tampil di samping CA-nya, dan satu klik memasukkannya.",
+        },
+        {
+          title: "Tim nasional.",
+          text: "Profil tim nasional menampilkan detail negaranya, dan peringkat pemain mudanya serta pengaturan negaranya bisa diubah.",
+        },
+        {
+          title: "Hal baru lainnya.",
+          text: "Ganti nama staf, atur pemahaman taktik sebuah tim ke persentase berapa pun, pilih tema terang atau gelap, dan pakai aplikasi dalam bahasa Portugis Brasil. Pemanduan Bakat mengenal lima peran lagi, dan tab Perkembangan menambah catatan setiap pekan game selama aplikasi terbuka.",
+        },
+        {
+          title: "Perbaikan.",
+          text: "Uang klub bisa diubah lagi pada save yang dulu menolak setiap perubahan, pesan galat menyebut apa yang salah, dan kompetisi tanpa aturan skuad muncul di tab Kompetisi. Setelah game memuat sebuah save, Muat ulang data mencantumkan perubahan sebelumnya seperti perubahan dari sesi sebelumnya.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3292,11 +3322,11 @@ export const id: Strings = {
         },
         {
           title: "Tab Kompetisi.",
-          text: "Lihat dan ubah aturan skuad setiap kompetisi, misalnya berapa pemain asing yang boleh didaftarkan sebuah skuad, untuk musim ini dan musim depan secara terpisah. Di Windows dan Mac dengan Apple silicon.",
+          text: "Lihat dan ubah aturan skuad setiap kompetisi, misalnya berapa pemain asing yang boleh didaftarkan sebuah skuad, untuk musim ini dan musim depan secara terpisah.",
         },
         {
           title: "Pinjaman.",
-          text: "Pilihan baru Pinjaman di dialog Transfer mengatur peminjaman untuk hari berikutnya di game, di dalam atau di luar jendela transfer. Kamu menentukan hari terakhirnya, bagian gaji yang dibayar klub lain, biaya bulanan, dan kalau mau, opsi beli. Di Windows dan Mac dengan Apple silicon.",
+          text: "Pilihan baru Pinjaman di dialog Transfer mengatur peminjaman untuk hari berikutnya di game, di dalam atau di luar jendela transfer. Kamu menentukan hari terakhirnya, bagian gaji yang dibayar klub lain, biaya bulanan, dan kalau mau, opsi beli.",
         },
         {
           title: "Resep.",
@@ -3338,7 +3368,7 @@ export const id: Strings = {
         },
         {
           title: "Kesepakatan sponsor.",
-          text: "Keuangan sebuah klub menampilkan kesepakatan sponsornya, hanya untuk dibaca: berapa yang dibayar masing-masing per musim dan secara total, masa berlakunya, dan apa yang berubah jika terdegradasi. Sejauh ini di Game Pass 0.9.2524.0.",
+          text: "Keuangan sebuah klub menampilkan kesepakatan sponsornya, hanya untuk dibaca: berapa yang dibayar masing-masing per musim dan secara total, masa berlakunya, dan apa yang berubah jika terdegradasi.",
         },
         {
           title: "Perbaikan.",

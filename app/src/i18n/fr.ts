@@ -3550,6 +3550,36 @@ export const fr: Strings = {
     link: "Nouveautés",
     command: "Nouveautés de cette version",
     versions: {
+      "0.5.6": [
+        {
+          title: "Aucun licenciement.",
+          text: "Votre propre entraîneur ne peut plus être licencié, il suffit de cocher Aucun licenciement dans son profil pendant que vous le modifiez.",
+        },
+        {
+          title: "Les images du jeu.",
+          text: "Les logos des clubs, les visages, les drapeaux et les logos des compétitions viennent du jeu lui-même là où vos packs graphiques n'en ont pas.",
+        },
+        {
+          title: "Booster pour le match.",
+          text: "Le jour où une équipe joue, Booster pour le match dans son onglet Effectif porte les attributs de tous ses joueurs au maximum, et l'application les remet comme avant le lendemain.",
+        },
+        {
+          title: "CA recommandée.",
+          text: "Pendant que vous modifiez un joueur, la CA que justifient ses attributs et ses postes s'affiche à côté de sa CA, et un clic la reporte.",
+        },
+        {
+          title: "Sélections.",
+          text: "Le profil d'une sélection montre les informations de sa nation, et sa note de formation ainsi que les réglages de la nation peuvent être modifiés.",
+        },
+        {
+          title: "Autres nouveautés.",
+          text: "Renommez les membres du staff, réglez la familiarité tactique d'une équipe à n'importe quel pourcentage, choisissez un thème clair ou sombre et utilisez l'application en portugais du Brésil. Le recrutement connaît cinq rôles de plus, et l'onglet Progression ajoute une trace à chaque semaine de jeu tant que l'application est ouverte.",
+        },
+        {
+          title: "Corrections.",
+          text: "L'argent d'un club se modifie de nouveau dans les sauvegardes où chaque changement était refusé, les erreurs disent ce qui n'a pas marché et les compétitions sans règles d'effectif apparaissent dans l'onglet Compétitions. Après le chargement d'une sauvegarde dans le jeu, Recharger les données liste les changements d'avant comme ceux des sessions précédentes.",
+        },
+      ],
       "0.5.5": [
         {
           title: "FM 27.1.1.",
@@ -3557,11 +3587,11 @@ export const fr: Strings = {
         },
         {
           title: "Onglet Compétitions.",
-          text: "Consultez et modifiez les règles d'effectif de chaque compétition, par exemple combien de joueurs étrangers un effectif peut inscrire, pour cette saison et la suivante séparément. Sous Windows et sur les Mac à puce Apple.",
+          text: "Consultez et modifiez les règles d'effectif de chaque compétition, par exemple combien de joueurs étrangers un effectif peut inscrire, pour cette saison et la suivante séparément.",
         },
         {
           title: "Prêts.",
-          text: "Le nouveau choix Prêt de la fenêtre Transfert prépare un prêt pour le lendemain dans le jeu, pendant un mercato ou en dehors. Vous fixez son dernier jour, la part du salaire que paie l'autre club, une redevance mensuelle et, si vous le souhaitez, une option d'achat. Sous Windows et sur les Mac à puce Apple.",
+          text: "Le nouveau choix Prêt de la fenêtre Transfert prépare un prêt pour le lendemain dans le jeu, pendant un mercato ou en dehors. Vous fixez son dernier jour, la part du salaire que paie l'autre club, une redevance mensuelle et, si vous le souhaitez, une option d'achat.",
         },
         {
           title: "Recettes.",
@@ -3603,7 +3633,7 @@ export const fr: Strings = {
         },
         {
           title: "Contrats de sponsoring.",
-          text: "Les finances d'un club listent ses contrats de sponsoring, en lecture seule, avec ce que chacun paie par saison et au total, sa durée et ce que change une relégation. Pour l'instant sous Game Pass 0.9.2524.0.",
+          text: "Les finances d'un club listent ses contrats de sponsoring, en lecture seule, avec ce que chacun paie par saison et au total, sa durée et ce que change une relégation.",
         },
         {
           title: "Correction.",
