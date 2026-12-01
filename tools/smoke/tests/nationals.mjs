@@ -239,10 +239,11 @@ export async function run({ app, report, probe }) {
     JSON.stringify(shownNames) === JSON.stringify(profile.squad.players.map((p) => p.name)), shownNames.slice(0, 4).join(", "));
   const heading = await app.js(`${PROFILE}.querySelector(".squad-count")?.textContent`);
   report.check("the heading counts them", heading?.includes(String(squad.length)), heading);
-  // Above its teams, the nation's details and its federation's staff, each with his job as the probe names it.
+  // Above its teams, the nation's details and its federation's staff, each with his job as the probe names it. Where
+  // the profile shows the nation's settings, the year and the continent stand among them, not in the details block.
   if (details && nation) {
     const block = `${PROFILE}.querySelector(".nation-details")`;
-    const facts = await app.js(`${block}?.querySelector("dl.stats")?.textContent ?? ""`);
+    const facts = await app.js(`[...${PROFILE}.querySelectorAll("dl.stats")].map((dl) => dl.textContent).join(" ")`);
     report.check("the profile shows the year its federation was founded and the continent",
       [nation.founded, nation.continent].every((fact) => fact === null || facts.includes(String(fact))), facts);
     const rows = await app.js(

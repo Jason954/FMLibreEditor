@@ -216,6 +216,11 @@ of the 378 managers' and 1,250 listed pointers a member of staff the editor know
 container's teams. Fewer than the Mac's 2,090 because the save has no women's football: 20 women's teams have a
 manager.
 
+Game Pass 0.9.2562.0 (FM 27.1.1, a save of 9 January 2028, English; probe only, nothing written) reads with the same
+layout: 452 founding years from 1863 to 2011, the same continent counts, and 1,590 people at 447 containers, each with
+a job in one of his container's teams. Italy, England and Brazil read 1898, 1863 and 1914. The `nationals` smoke test
+passes there too (witness France: 1904, Europe, 28 staff).
+
 ## Youth teams
 
 On the Mac build and a save of 29 September 2026, with the probe (`national-teams --teams`, `--kinds`):
@@ -367,8 +372,7 @@ first copy's old value into both.
   turns the reputation into words ("Mondiale").
 - The world ranking (15 for Italia), which none of the three objects holds as a byte. Where a manager keeps his
   contract is now known (see [A nation's details](#a-nations-details-and-its-federations-staff)).
-- A nation's details on Game Pass (read on Steam only, with the same layout), and whether the game's Italian names job
-  2 "Preparatore" anywhere.
+- Whether the game's Italian names job 2 "Preparatore" anywhere.
 - The two arrays' places on the Mac's Steam build 26577676 and on the Intel Macs (Windows Game Pass 0.9.2435.0 and
   Steam build 26577676 are read: see [On Windows](#on-windows)).
 - The names of team kinds 3 and 33, and what the numbers from `+0x180` of a nation are.
