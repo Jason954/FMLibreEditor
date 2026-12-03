@@ -924,6 +924,8 @@ export interface PlayerDetails extends PlayerSummary {
   positionRatings: Record<string, number>;
   /** adaptability, ambition, loyalty, pressure, professionalism, sportsmanship, temperament, controversy → 1–20 */
   personality: Record<string, number>;
+  /** Whether the game made him (a newgen); null where the editor cannot tell. */
+  madeByGame: boolean | null;
   /** Attribute key (e.g. "first_touch") → raw and shown value. */
   attributes: Record<string, Attribute>;
   contract: Contract | null;

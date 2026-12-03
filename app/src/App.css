@@ -2219,6 +2219,25 @@ input::placeholder {
   text-transform: uppercase;
 }
 
+/* A note at the right end of a group's title: the personality type beside "Personality". */
+.profile-group h3.with-aside {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.group-aside {
+  overflow: hidden;
+  color: var(--accent-text);
+  font-stretch: 100%;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
 /* Label and value rows: attributes, contract and career facts, reputation. */
 
 .stats {

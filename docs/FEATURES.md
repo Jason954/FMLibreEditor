@@ -34,6 +34,8 @@ The game shows a change once you press **Continue** in FM.
 - While you edit a player, the current ability his attributes and positions fit, as FM's own
   editors recommend one: one click puts it in, so raised attributes are not pulled back down by
   the game.
+- The personality the game gives a player (Model Citizen, Determined...), beside the
+  Personality title: it changes as you edit his values, so you see it before you apply.
 - Contracts with their bonuses and clauses. One click extends a contract by five years.
 - Rename a player: first, last, common and full name. The game keeps names in its saves, so a
   new name stays once you save.

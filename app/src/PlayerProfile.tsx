@@ -27,6 +27,7 @@ import {
   ContractDates,
   Fact,
   LOWER_IS_BETTER,
+  PersonalityTypeNote,
   personalityRows,
   ProfileFrame,
   RatingGroup,
@@ -285,7 +286,11 @@ function ProfileBody({ details, progress, panel }: ProfileBodyProps) {
             <RatingGroup title={profileText.hidden} rows={attributeRows(details, HIDDEN)} />
             <RatingGroup title={profileText.feet} rows={attributeRows(details, FEET)} />
           </div>
-          <RatingGroup title={profileText.personality} rows={personalityRows(details.personality)} />
+          <RatingGroup
+            title={profileText.personality}
+            aside={<PersonalityTypeNote details={details} />}
+            rows={personalityRows(details.personality)}
+          />
           <section className="profile-group">
             <h3>{profileText.positions}</h3>
             <PositionPitch ratings={details.positionRatings}>

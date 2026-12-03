@@ -451,6 +451,8 @@ function details(player: PlayerSummary): PlayerDetails {
     tiesGrow: true,
     clauseRoom: player.club ? clauseRoomOf(player.uid) : 0,
     retirementKnown: true,
+    // Every third player is one the game made.
+    madeByGame: player.uid % 3 === 0,
     retires: retiresOf(player.uid),
     loan: loanOf(player),
     // Drawn last, so that the values above come out as before.

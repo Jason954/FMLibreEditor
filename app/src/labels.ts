@@ -28,6 +28,9 @@ export const PERSONALITY_LABELS = strings.personality;
 
 export type PersonalityKey = keyof Strings["personality"];
 
+/** The names of the personality types (see `personality.ts`). */
+export const PERSONALITY_TYPE_LABELS = strings.personalityTypes;
+
 export const POSITION_LABELS = strings.positions;
 
 export type PositionKey = keyof Strings["positions"];
