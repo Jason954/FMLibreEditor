@@ -104,6 +104,8 @@ pub struct PlayerDetails {
     pub position_ratings: BTreeMap<&'static str, u8>,
     /// Personality ratings (1–20) by [`PERSONALITY`] key.
     pub personality: BTreeMap<&'static str, u8>,
+    /// Whether the game made him (see [`crate::MADE_BY_GAME`]): `None` where the layout does not place the mark.
+    pub made_by_game: Option<bool>,
     pub attributes: BTreeMap<String, Attribute>,
     pub contract: Option<Contract>,
     /// Energy and match sharpness, 0–10000 (100.00%), jadedness, -500 when rested, and morale,
@@ -362,6 +364,7 @@ pub fn read_player_details(
         },
         position_ratings,
         personality,
+        made_by_game: p.made_by_game.map(|offset| u8_at(offset) & crate::MADE_BY_GAME != 0),
         attributes,
         contract: read_contract(process, layout, u64_at(p.contract)),
         condition: u16_at(p.condition),
