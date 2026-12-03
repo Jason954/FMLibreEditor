@@ -1016,6 +1016,8 @@ export const ru: Strings = {
       contractEndsBy: "Контракт истекает до",
       transferListedOnly: "Только выставленные на трансфер",
       loanListedOnly: "Только выставленные на аренду",
+      newgensOnly: "Только сгенерированные",
+      newgensOnlyTitle: "Игроки, созданные самой игрой",
       attributes: {
         heading: "Атрибуты",
         attribute: "Атрибут",

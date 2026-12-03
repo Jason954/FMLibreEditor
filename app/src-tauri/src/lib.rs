@@ -1818,6 +1818,7 @@ impl Connection {
             writable: self.session.process.can_write(),
             known_build: self.session.known_build(),
             gender_known: self.session.layout.player.gender.is_some() && self.session.layout.staff.gender.is_some(),
+            made_by_game_known: self.session.layout.player.made_by_game.is_some(),
             arranges_transfers: self.session.arranges_transfers(),
             arranges_loans: self.session.arranges_loans(),
             health: Health::clone(&self.session.health()),
@@ -3780,6 +3781,9 @@ struct ConnectionInfo {
     known_build: bool,
     /// Whether the layout tells women from men, players and staff alike: the lists offer that filter only then.
     gender_known: bool,
+    /// Whether the layout places the game's mark of the players it made: the player list offers the newgens' filter
+    /// only then.
+    made_by_game_known: bool,
     /// Whether a transfer can be arranged for the game to make the next day: this version of the game's layout places
     /// its transfers, and the editor can take blocks of the game's heap (Windows).
     arranges_transfers: bool,

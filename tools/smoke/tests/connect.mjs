@@ -51,6 +51,13 @@ export async function run({ app, report, connection: c }) {
   await app.press("Escape");
   await sleep(300);
 
+  // The newgens (#304), where the build's layout places the game's mark of the players it made.
+  if (c.madeByGameKnown) {
+    await newgens(app, report, c, rows);
+  } else {
+    report.skip("the newgens' filter", "the build's layout does not place the game's mark of the players it made");
+  }
+
   // Staff and clubs.
   await app.openTab("Staff");
   await app.waitFor(`${rows}.length > 0`, "the staff's rows");
@@ -67,4 +74,79 @@ export async function run({ app, report, connection: c }) {
   // Nothing written yet.
   const log = await app.must("change_log");
   report.check("the change log starts empty", log.length === 0, `${log.length} changes`);
+}
+
+/**
+ * Where the game's own numbers start: it numbers the people it makes after its database's own, which stay below (on
+ * the saves read, the newgens from 2,002,068,314 to 2,002,071,511 up; of the database's players, one of FM 27.1.1 at
+ * 2,002,040,995 and the rest below 2,001,100,000). See docs/recon/fm27-youth-intake.md.
+ */
+const GAME_UIDS = 2_002_000_000;
+
+/** The least potential ability of the newgens a mass edit is planned for: the issue's own case. */
+const PROMISING = 150;
+
+/**
+ * The newgens' filter (#304): through the command it takes players the game numbered itself, nearly all of those; in
+ * the list's bar its box shows only them, as one filter; a mass edit that lowers the potential of the most promising
+ * ones plans for each of them. Writes nothing: the mass edit is only planned.
+ */
+async function newgens(app, report, c, rows) {
+  // Counted in the page, so that the whole list does not cross the debugging connection.
+  const count = (filter) =>
+    app.js(
+      `window.__TAURI_INTERNALS__.invoke("search_players", ${JSON.stringify({ query: "", limit: c.players, filter })})` +
+        `.then((page) => ({ total: page.total, numbered: page.rows.filter((p) => p.uid >= ${GAME_UIDS}).length }))`,
+    );
+  const all = await count(undefined);
+  const made = await count({ madeByGame: true });
+  report.check("the newgens' filter takes players the game numbered itself, nearly all of those",
+    made.numbered === made.total && made.total >= all.numbered * 0.99,
+    `${made.total} newgens of ${all.total} players, ${made.numbered} of them and ${all.numbered} in all with the game's own UIDs`);
+
+  // In the list's bar: the box, one filter, and only newgens in the rows.
+  const bar = `${VIS}(".filter-bar")`;
+  const toggle = `${bar}.querySelector(".filter-toggle")`;
+  const closed = await app.js(`${toggle}.getAttribute("aria-expanded") !== "true"`);
+  if (closed) {
+    await app.click(toggle, "Filters");
+  }
+  const box = `[...${bar}.querySelectorAll(".filter-field")].find((f) => f.textContent === "Newgens only")?.querySelector("input")`;
+  await app.waitFor(box, "the Newgens only box");
+  await app.click(box, "Newgens only");
+  if (made.total > 0) {
+    const shown = Math.min(made.total, 200);
+    const newgen = `((tr) => Number(tr.querySelector(".col-uid")?.textContent) >= ${GAME_UIDS})`;
+    await app.waitFor(`${rows}.length === ${shown} && ${rows}.every(${newgen})`, `the ${shown} newgens' rows`, 20000);
+    report.check("the list shows only newgens once the box is ticked", true, `${shown} rows`);
+  } else {
+    await app.waitFor(`${VIS}(".empty")`, "the list's note that no player matches", 20000);
+    report.check("the list shows no player once the box is ticked: the save has no newgens", true);
+  }
+  const counted = await app.js(`${bar}.querySelector(".filter-count")?.textContent`);
+  report.check("the filter button counts one filter", counted === "1", String(counted));
+  await app.shot("connect-newgens");
+
+  // A mass edit over the list plans for each newgen it shows; here those of a high potential, whose potential it would
+  // lower, as the issue asked.
+  const promising = { madeByGame: true, minPotentialAbility: PROMISING };
+  const many = await count(promising);
+  if (many.total === 0) {
+    report.skip("a mass edit over the promising newgens", `no newgen has a potential of ${PROMISING} or more`);
+  } else {
+    const plan = await app.must("plan_mass_edit", {
+      entity: "player",
+      query: "",
+      filters: { playerFilter: promising },
+      operations: [{ field: "potential_ability", operation: { op: "atMost", value: PROMISING } }],
+    });
+    report.check(`a mass edit over the newgens of ${PROMISING} PA or more plans for each of them`,
+      plan.targets === many.total, `${plan.targets} of ${many.total}`);
+  }
+
+  await app.click(`${bar}.querySelector(".filter-clear")`, "Clear");
+  await app.waitFor(`!${bar}.querySelector(".filter-count")`, "no filter");
+  if (closed) {
+    await app.click(toggle, "Filters");
+  }
 }

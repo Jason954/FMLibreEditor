@@ -996,6 +996,8 @@ export const ko: Strings = {
       contractEndsBy: "계약 만료일 이전",
       transferListedOnly: "이적 명단 등록 선수만",
       loanListedOnly: "임대 명단 등록 선수만",
+      newgensOnly: "생성된 선수만",
+      newgensOnlyTitle: "게임이 직접 만들어 낸 선수",
       attributes: {
         heading: "능력치",
         attribute: "능력치",

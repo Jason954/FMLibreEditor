@@ -81,6 +81,8 @@ pub struct PlayerFilter {
     pub loan_listed: bool,
     /// `Some(true)` for women only, `Some(false)` for men only. Whom the layout cannot tell apart matches neither.
     pub women: Option<bool>,
+    /// Only players the game made (newgens). Where the layout does not place the game's mark, no one.
+    pub made_by_game: bool,
     /// Bounds on attributes, every one of which must hold.
     pub attributes: Vec<AttributeBound>,
 }
@@ -106,6 +108,7 @@ impl PlayerFilter {
             && (!self.transfer_listed || p.transfer_listed)
             && (!self.loan_listed || p.loan_listed)
             && self.women.is_none_or(|women| p.woman == Some(women))
+            && (!self.made_by_game || p.made_by_game == Some(true))
             && self.attributes.iter().all(|bound| bound.holds(&PLAYER_ATTRIBUTES, &p.attributes))
     }
 }
@@ -318,6 +321,7 @@ mod tests {
             loan_listed: false,
             transfer_value: None,
             woman: Some(false),
+            made_by_game: Some(false),
             address: 0,
             shift: 0,
         }
@@ -403,6 +407,24 @@ mod tests {
         // Where the layout cannot tell, the player is neither, and only a list without the filter shows him.
         player.woman = None;
         assert!(!women.matches(&player) && !men.matches(&player));
+        assert!(PlayerFilter::default().matches(&player));
+    }
+
+    #[test]
+    fn newgens() {
+        let mut player = player("Yıldız", Some(16), 90, Some("Fenerbahçe"), 1);
+        let newgens = PlayerFilter { made_by_game: true, ..PlayerFilter::default() };
+        assert!(!newgens.matches(&player));
+        player.made_by_game = Some(true);
+        assert!(newgens.matches(&player));
+        // With the other filters, as a mass edit of the newgens' potential takes them.
+        let promising = PlayerFilter { min_potential_ability: Some(150), ..newgens.clone() };
+        assert!(!promising.matches(&player));
+        player.potential_ability = 170;
+        assert!(promising.matches(&player));
+        // Where the layout does not place the game's mark, no one: a mass edit must never widen to everyone.
+        player.made_by_game = None;
+        assert!(!newgens.matches(&player));
         assert!(PlayerFilter::default().matches(&player));
     }
 

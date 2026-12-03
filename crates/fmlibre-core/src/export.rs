@@ -1022,6 +1022,7 @@ mod tests {
             loan_listed: false,
             transfer_value: None,
             woman: Some(false),
+            made_by_game: None,
             address: 0,
             shift: 0,
         };

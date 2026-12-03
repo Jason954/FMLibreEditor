@@ -1053,6 +1053,8 @@ export const de: Strings = {
       contractEndsBy: "Vertrag endet bis",
       transferListedOnly: "Nur auf Transferliste",
       loanListedOnly: "Nur auf Leihliste",
+      newgensOnly: "Nur generierte Spieler",
+      newgensOnlyTitle: "Spieler, die das Spiel selbst erzeugt hat",
       attributes: {
         heading: "Attribute",
         attribute: "Attribut",

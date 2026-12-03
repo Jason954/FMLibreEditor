@@ -90,6 +90,11 @@ export interface ConnectionInfo {
   /** Whether the game's layout tells women from men, players and staff alike: the lists offer that filter only then. */
   genderKnown: boolean;
   /**
+   * Whether the game's layout places its mark of the players it made: the player list offers the newgens' filter only
+   * then.
+   */
+  madeByGameKnown: boolean;
+  /**
    * Whether a transfer can be arranged for the game to make the next day (`arrange_transfer`): the game's layout places
    * its transfers, and the editor can take memory of the game's own (Windows).
    */
@@ -788,6 +793,8 @@ export interface PlayerFilter extends PersonFilter {
   /** Only players their club has put on the transfer list, and on the loan list. */
   transferListed?: boolean;
   loanListed?: boolean;
+  /** Only players the game made (newgens); no one where the layout does not place the game's mark. */
+  madeByGame?: boolean;
 }
 
 export type PlayerSort =

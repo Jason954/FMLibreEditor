@@ -949,6 +949,8 @@ export const id: Strings = {
       contractEndsBy: "Kontrak berakhir sebelum",
       transferListedOnly: "Hanya yang masuk daftar transfer",
       loanListedOnly: "Hanya yang masuk daftar pinjaman",
+      newgensOnly: "Hanya newgen",
+      newgensOnlyTitle: "Pemain yang dibuat game sendiri",
       attributes: {
         heading: "Atribut",
         attribute: "Atribut",
