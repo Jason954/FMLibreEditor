@@ -1127,6 +1127,12 @@ const womenStaff = new Set(staff.filter((_, i) => isStaffWoman(i)).map((s) => s.
 const isWoman = (uid: number) => women.has(uid) || womenStaff.has(uid);
 
 /**
+ * Whether the game made the fixture player (a newgen), as the real rows know it from the game's mark: the game numbers
+ * the people it makes after its database's own, so here the youngsters of its youth intakes.
+ */
+const madeByGame = (uid: number) => uid >= 2_002_000_000;
+
+/**
  * The board of each fixture men's club, whom a release leaves at the club as the real commands do: a chairperson, and
  * at the first club an owner too. After the others, so that the generated staff come out as before.
  */
@@ -4608,6 +4614,7 @@ function matchesPlayerFilter(p: PlayerSummary, f: PlayerFilter): boolean {
     (!f.transferListed || d?.contract?.transferListed === true) &&
     (!f.loanListed || d?.contract?.loanListed === true) &&
     (f.women === undefined || isWoman(p.uid) === f.women) &&
+    (f.madeByGame === undefined || madeByGame(p.uid) === f.madeByGame) &&
     (f.attributes ?? []).every((bound) => holds(bound, d?.attributes[bound.key]?.value))
   );
 }
@@ -4956,8 +4963,9 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         editable: !unknownBuild,
         writable: true,
         knownBuild: !unknownBuild,
-        // The fixtures know who is a woman, as a layout that places the gender flags does.
+        // The fixtures know who is a woman, and whom the game made, as a layout that places those flags does.
         genderKnown: true,
+        madeByGameKnown: true,
         arrangesTransfers: true,
         arrangesLoans: true,
         health: mockHealth(),

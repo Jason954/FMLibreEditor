@@ -10,6 +10,7 @@ use crate::filter::attribute_keys;
 use crate::index::{Listed, SearchIndex};
 use crate::profile::{Layout, PlayerLayout};
 use crate::text::{Memo, display_name, is_name_like, read_fm_string, read_name_entry};
+use crate::youth_intake::MADE_BY_GAME;
 
 /// The fields shown in player lists.
 #[derive(Debug, Clone, Serialize)]
@@ -55,6 +56,10 @@ pub struct PlayerSummary {
     /// Whether this is a woman, for the list's filter; unknown where the layout does not place the gender flags.
     #[serde(skip)]
     pub woman: Option<bool>,
+    /// Whether the game made him (a newgen), for the list's filter and the youth intakes; unknown where the layout does
+    /// not place the game's mark (see [`PlayerLayout::made_by_game`]).
+    #[serde(skip)]
+    pub made_by_game: Option<bool>,
     /// Address of the player object in the game process.
     #[serde(skip)]
     pub address: u64,
@@ -201,6 +206,7 @@ pub fn read_players(
             loan_listed: listing & 2 != 0,
             transfer_value: p.transfer_value.map(|offset| u32_at(offset) as i32),
             woman: p.gender.map(|offset| is_woman(buf[at(offset)])),
+            made_by_game: p.made_by_game.map(|offset| buf[at(offset)] & MADE_BY_GAME != 0),
             address: object,
             shift,
         });
@@ -328,6 +334,7 @@ mod tests {
             loan_listed: false,
             transfer_value: Some(1_000),
             woman: None,
+            made_by_game: None,
             address,
             shift: 0,
         }

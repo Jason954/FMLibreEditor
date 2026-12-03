@@ -1006,6 +1006,11 @@ export const en = {
       contractEndsBy: "Contract ends by",
       transferListedOnly: "Transfer listed only",
       loanListedOnly: "Loan listed only",
+      /** The players the game made (newgens): the select's name, its hover text, and its choices after `any`. */
+      newgens: "Newgens",
+      newgensTitle: "Players the game made itself",
+      newgensOnly: "Only",
+      newgensExcluded: "Excluded",
       /** Bounds on attributes, a row each, under the other filters; the staff list has them too. */
       attributes: {
         heading: "Attributes",

@@ -23,6 +23,9 @@ export const POSITION_ORDER: readonly PositionKey[] = [
   "gk", "sw", "dl", "dc", "dr", "wbl", "wbr", "dm", "ml", "mc", "mr", "aml", "amc", "amr", "st",
 ];
 
+/** The players the game made (newgens): with the others (""), on their own, or left out. */
+export type Newgens = "" | "only" | "excluded";
+
 /** What the filter inputs hold, as typed: an empty string, or `false`, is no filter. */
 export interface PlayerFilterFields extends PersonFilterFields {
   /** A position key. */
@@ -30,6 +33,7 @@ export interface PlayerFilterFields extends PersonFilterFields {
   freeAgents: boolean;
   transferListed: boolean;
   loanListed: boolean;
+  newgens: Newgens;
 }
 
 export const NO_PLAYER_FILTERS: PlayerFilterFields = {
@@ -38,6 +42,7 @@ export const NO_PLAYER_FILTERS: PlayerFilterFields = {
   freeAgents: false,
   transferListed: false,
   loanListed: false,
+  newgens: "",
 };
 
 /** The filter the inputs ask for, or `undefined` while none is in effect. */
@@ -48,6 +53,7 @@ export function toPlayerFilter(fields: PlayerFilterFields): PlayerFilter | undef
     freeAgents: fields.freeAgents || undefined,
     transferListed: fields.transferListed || undefined,
     loanListed: fields.loanListed || undefined,
+    madeByGame: fields.newgens === "" ? undefined : fields.newgens === "only",
   };
   return countFilters(filter) > 0 ? filter : undefined;
 }
@@ -57,9 +63,13 @@ export function countFilters(filter: PlayerFilter | undefined): number {
   if (!filter) {
     return 0;
   }
-  const single = [filter.position, filter.freeAgents, filter.transferListed, filter.loanListed].filter(
-    (value) => value !== undefined,
-  ).length;
+  const single = [
+    filter.position,
+    filter.freeAgents,
+    filter.transferListed,
+    filter.loanListed,
+    filter.madeByGame,
+  ].filter((value) => value !== undefined).length;
   return single + countPersonFilters(filter);
 }
 
@@ -70,12 +80,21 @@ interface PlayerFilterBarProps {
   active: number;
   /** Whether the game's layout tells women from men: only then is there a choice between them. */
   genderKnown: boolean;
+  /** Whether the game's layout places its mark of the players it made: only then can the list keep to or leave them. */
+  madeByGameKnown: boolean;
   /** More controls after Clear in the head of the bar, e.g. those of the saved filters. */
   actions?: ReactNode;
 }
 
 /** The filter bar of the player list: a button with the number of filters in effect, and the inputs behind it. */
-export function PlayerFilterBar({ fields, onChange, active, genderKnown, actions }: PlayerFilterBarProps) {
+export function PlayerFilterBar({
+  fields,
+  onChange,
+  active,
+  genderKnown,
+  madeByGameKnown,
+  actions,
+}: PlayerFilterBarProps) {
   const set = <K extends keyof PlayerFilterFields>(key: K, value: PlayerFilterFields[K]) =>
     onChange({ ...fields, [key]: value });
   const input = <K extends keyof PlayerFilterFields>(key: K) => ({
@@ -114,6 +133,20 @@ export function PlayerFilterBar({ fields, onChange, active, genderKnown, actions
       <ContractEndInput {...input("contractExpiresBy")} />
       <CheckInput label={text.transferListedOnly} {...input("transferListed")} />
       <CheckInput label={text.loanListedOnly} {...input("loanListed")} />
+      {madeByGameKnown && (
+        <label className="filter-field" title={text.newgensTitle}>
+          <span>{text.newgens}</span>
+          <select
+            className="newgens-select"
+            value={fields.newgens}
+            onChange={(e) => set("newgens", e.currentTarget.value as Newgens)}
+          >
+            <option value="">{text.any}</option>
+            <option value="only">{text.newgensOnly}</option>
+            <option value="excluded">{text.newgensExcluded}</option>
+          </select>
+        </label>
+      )}
       <AttributeFilters
         rows={fields.attributes}
         choices={PLAYER_ATTRIBUTES}

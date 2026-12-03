@@ -1077,6 +1077,10 @@ export const it: Strings = {
       contractEndsBy: "Contratto in scadenza entro",
       transferListedOnly: "Solo in lista trasferimenti",
       loanListedOnly: "Solo in lista prestiti",
+      newgens: "Giocatori generati",
+      newgensTitle: "Giocatori creati dal gioco stesso",
+      newgensOnly: "Solo loro",
+      newgensExcluded: "Esclusi",
       attributes: {
         heading: "Attributi",
         attribute: "Attributo",

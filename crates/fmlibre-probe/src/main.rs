@@ -4075,6 +4075,12 @@ struct PlayerFilterArgs {
     /// Only men.
     #[arg(long)]
     men: bool,
+    /// Only players the game made (newgens).
+    #[arg(long, conflicts_with = "no_newgens")]
+    newgens: bool,
+    /// Only players of the database: the newgens left out.
+    #[arg(long)]
+    no_newgens: bool,
     /// A bound on an attribute as FM shows it (1-20): finishing=15.., pace=15..18 or injury_proneness=..5.
     /// Repeat it for more.
     #[arg(long = "attribute", value_name = "KEY=MIN..MAX")]
@@ -4130,6 +4136,7 @@ impl PlayerFilterArgs {
             transfer_listed: self.transfer_listed,
             loan_listed: self.loan_listed,
             women: (self.women || self.men).then_some(self.women),
+            made_by_game: (self.newgens || self.no_newgens).then_some(self.newgens),
             attributes,
         };
         let by = match self.sort.as_deref() {

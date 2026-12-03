@@ -1036,6 +1036,10 @@ export const es: Strings = {
       contractEndsBy: "Contrato hasta",
       transferListedOnly: "Solo transferibles",
       loanListedOnly: "Solo cedibles",
+      newgens: "Jugadores generados",
+      newgensTitle: "Jugadores que creó el propio juego",
+      newgensOnly: "Solo ellos",
+      newgensExcluded: "Excluidos",
       attributes: {
         heading: "Atributos",
         attribute: "Atributo",

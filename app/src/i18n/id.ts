@@ -993,6 +993,10 @@ export const id: Strings = {
       contractEndsBy: "Kontrak berakhir sebelum",
       transferListedOnly: "Hanya yang masuk daftar transfer",
       loanListedOnly: "Hanya yang masuk daftar pinjaman",
+      newgens: "Newgen",
+      newgensTitle: "Pemain yang dibuat game sendiri",
+      newgensOnly: "Hanya newgen",
+      newgensExcluded: "Dikecualikan",
       attributes: {
         heading: "Atribut",
         attribute: "Atribut",
