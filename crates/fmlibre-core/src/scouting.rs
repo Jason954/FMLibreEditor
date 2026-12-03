@@ -190,6 +190,8 @@ macro_rules! role {
 /// The roles whose masks are known: read on Monza's tactic (Steam build 26340721) in three formations and role sets.
 /// `cm` with the ball, `wm` without it and the plain goalkeeper (`gk`) of both phases were read later, on macOS (Steam
 /// build 26797085).
+/// The 17 that remained were read on the tactics screen on Windows (same build), so that every role the game offers has
+/// a mask: 78.
 pub const ROLES: &[Role] = &[
     // In possession.
     role!(
@@ -456,6 +458,64 @@ pub const ROLES: &[Role] = &[
         ["finishing", "off_the_ball", "anticipation", "composure", "acceleration"],
         ["first_touch", "heading", "pace", "agility"]
     ),
+    // Read later on Windows (Steam build 26797085): the other roles of the tactics screen. Their key attributes are the
+    // ones the game lists for the role, with none beyond them.
+    role!(
+        "wm",
+        InPossession,
+        Wide,
+        6 / 22,
+        ["crossing", "passing", "decisions", "technique", "teamwork", "work_rate", "stamina", "pace"],
+        []
+    ),
+    role!(
+        "wcb",
+        InPossession,
+        CentreBack,
+        51 / 21,
+        ["heading", "marking", "tackling", "anticipation", "positioning", "strength", "jumping_reach"],
+        []
+    ),
+    role!(
+        "tf",
+        InPossession,
+        Striker,
+        18 / 23,
+        ["finishing", "heading", "off_the_ball", "strength", "jumping_reach", "balance", "bravery", "aggression"],
+        []
+    ),
+    role!(
+        "fn",
+        InPossession,
+        Striker,
+        40 / 23,
+        ["dribbling", "off_the_ball", "passing", "vision", "decisions", "first_touch", "technique", "teamwork"],
+        []
+    ),
+    role!(
+        "ss",
+        InPossession,
+        AttackingMidfield,
+        41 / 23,
+        ["finishing", "off_the_ball", "anticipation", "first_touch", "acceleration", "composure"],
+        []
+    ),
+    role!(
+        "fr",
+        InPossession,
+        AttackingMidfield,
+        32 / 23,
+        ["dribbling", "long_shots", "off_the_ball", "passing", "vision", "first_touch", "technique", "flair"],
+        []
+    ),
+    role!(
+        "mp",
+        InPossession,
+        CentralMidfield,
+        57 / 22,
+        ["off_the_ball", "passing", "vision", "decisions", "first_touch", "technique", "teamwork", "composure"],
+        []
+    ),
     // Out of possession.
     role!(
         "gk",
@@ -680,6 +740,80 @@ pub const ROLES: &[Role] = &[
         44 / 23,
         ["off_the_ball", "anticipation", "acceleration", "pace", "strength", "first_touch"],
         ["composure", "finishing"]
+    ),
+    // Read later on Windows, as above.
+    role!(
+        "twm",
+        OutOfPossession,
+        Wide,
+        36 / 21,
+        ["anticipation", "decisions", "teamwork", "work_rate", "acceleration", "stamina", "aggression"],
+        []
+    ),
+    role!(
+        "wowm",
+        OutOfPossession,
+        Wide,
+        37 / 23,
+        ["off_the_ball", "anticipation", "decisions", "teamwork", "pace", "concentration"],
+        []
+    ),
+    role!(
+        "wccm",
+        OutOfPossession,
+        CentralMidfield,
+        29 / 22,
+        ["marking", "tackling", "decisions", "teamwork", "work_rate", "stamina", "agility"],
+        []
+    ),
+    role!(
+        "sdm",
+        OutOfPossession,
+        DefensiveMidfield,
+        18 / 21,
+        ["marking", "tackling", "anticipation", "decisions", "positioning", "concentration"],
+        []
+    ),
+    role!(
+        "socf",
+        OutOfPossession,
+        Striker,
+        45 / 23,
+        ["off_the_ball", "anticipation", "decisions", "teamwork", "pace", "concentration"],
+        []
+    ),
+    role!("am", OutOfPossession, AttackingMidfield, 30 / 22, ["anticipation", "decisions", "work_rate"], []),
+    role!(
+        "tam",
+        OutOfPossession,
+        AttackingMidfield,
+        31 / 21,
+        ["anticipation", "decisions", "teamwork", "work_rate", "stamina", "aggression"],
+        []
+    ),
+    role!(
+        "prwb",
+        OutOfPossession,
+        WingBack,
+        13 / 22,
+        ["marking", "tackling", "anticipation", "positioning", "teamwork", "work_rate", "acceleration", "stamina"],
+        []
+    ),
+    role!(
+        "swcb",
+        OutOfPossession,
+        CentreBack,
+        7 / 21,
+        ["heading", "marking", "tackling", "anticipation", "positioning", "strength", "jumping_reach", "bravery"],
+        []
+    ),
+    role!(
+        "cwcb",
+        OutOfPossession,
+        CentreBack,
+        8 / 21,
+        ["heading", "marking", "tackling", "anticipation", "decisions", "positioning", "strength", "pace"],
+        []
     ),
 ];
 
@@ -1721,6 +1855,20 @@ mod tests {
         assert_eq!(role_of_mask(Phase::OutOfPossession, 0x40_0400).map(|r| r.key), Some("pfb"));
         assert_eq!(role_of_mask(Phase::OutOfPossession, 0x80_0000_0000 | 0x20_0000).map(|r| r.key), Some("tw"));
         assert_eq!(role_of_mask(Phase::OutOfPossession, 0x1_0080_0000).map(|r| r.key), Some("oam"));
+    }
+
+    #[test]
+    fn the_last_masks_read_on_windows() {
+        // Read on the tactics screen: the same mask names a role in each phase, so phases are asked apart.
+        assert_eq!(role_of_mask(Phase::InPossession, 0x20000800000).map(|r| r.key), Some("ss"));
+        assert_eq!(role_of_mask(Phase::OutOfPossession, 0x20000800000).map(|r| r.key), Some("wow"));
+        assert_eq!(role_of_mask(Phase::InPossession, 0x200000000400000).map(|r| r.key), Some("mp"));
+        assert_eq!(role_of_mask(Phase::InPossession, 0x8000000200000).map(|r| r.key), Some("wcb"));
+        assert_eq!(role_of_mask(Phase::OutOfPossession, 0x200000800000).map(|r| r.key), Some("socf"));
+        assert_eq!(role_of_mask(Phase::OutOfPossession, 0x200100).map(|r| r.key), Some("cwcb"));
+        // Every role the game offers has one: 78, 40 with the ball and 38 without it.
+        assert_eq!(ROLES.iter().filter(|r| r.phase == Phase::InPossession).count(), 40);
+        assert_eq!(ROLES.iter().filter(|r| r.phase == Phase::OutOfPossession).count(), 38);
     }
 
     #[test]
