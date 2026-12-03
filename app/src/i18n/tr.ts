@@ -975,8 +975,10 @@ export const tr: Strings = {
       contractEndsBy: "Sözleşme bitişi (en geç)",
       transferListedOnly: "Yalnızca transfer listesindekiler",
       loanListedOnly: "Yalnızca kiralık listesindekiler",
-      newgensOnly: "Yalnızca newgen'ler",
-      newgensOnlyTitle: "Oyunun kendi ürettiği oyuncular",
+      newgens: "Newgen'ler",
+      newgensTitle: "Oyunun kendi ürettiği oyuncular",
+      newgensOnly: "Yalnızca",
+      newgensExcluded: "Hariç",
       attributes: {
         heading: "Özellikler",
         attribute: "Özellik",

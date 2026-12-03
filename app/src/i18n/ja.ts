@@ -969,8 +969,10 @@ export const ja: Strings = {
       contractEndsBy: "契約満了がこの日まで",
       transferListedOnly: "移籍リスト入りのみ",
       loanListedOnly: "ローンリスト入りのみ",
-      newgensOnly: "生成された選手のみ",
-      newgensOnlyTitle: "ゲーム自身が生み出した選手",
+      newgens: "生成された選手",
+      newgensTitle: "ゲーム自身が生み出した選手",
+      newgensOnly: "これらのみ",
+      newgensExcluded: "除外",
       attributes: {
         heading: "能力値",
         attribute: "能力値",

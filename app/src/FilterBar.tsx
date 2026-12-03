@@ -277,15 +277,10 @@ export function ContractEndInput({ value, onChange }: InputProps<string>) {
   );
 }
 
-/** A yes-or-no: the box and its words, with what they mean as hover text where they need it. */
-export function CheckInput({
-  label,
-  title,
-  value,
-  onChange,
-}: InputProps<boolean> & { label: string; title?: string }) {
+/** A yes-or-no: the box and its words. */
+export function CheckInput({ label, value, onChange }: InputProps<boolean> & { label: string }) {
   return (
-    <label className="filter-field" title={title}>
+    <label className="filter-field">
       <input type="checkbox" checked={value} onChange={(e) => onChange(e.currentTarget.checked)} />
       <span>{label}</span>
     </label>

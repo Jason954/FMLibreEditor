@@ -943,8 +943,10 @@ export const ptBR: Strings = {
       contractEndsBy: "Contrato termina até",
       transferListedOnly: "Só na lista de transferências",
       loanListedOnly: "Só na lista de empréstimos",
-      newgensOnly: "Só jogadores gerados",
-      newgensOnlyTitle: "Jogadores criados pelo próprio jogo",
+      newgens: "Jogadores gerados",
+      newgensTitle: "Jogadores criados pelo próprio jogo",
+      newgensOnly: "Só eles",
+      newgensExcluded: "Excluídos",
       /** Bounds on attributes, a row each, under the other filters; the staff list has them too. */
       attributes: {
         heading: "Atributos",

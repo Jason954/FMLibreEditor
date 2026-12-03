@@ -1044,8 +1044,10 @@ export const zhCN: Strings = {
       contractEndsBy: "合同到期不晚于",
       transferListedOnly: "仅显示已列入转会名单的球员",
       loanListedOnly: "仅显示已列入外租名单的球员",
-      newgensOnly: "仅新生成球员",
-      newgensOnlyTitle: "由游戏自己生成的球员",
+      newgens: "新生成球员",
+      newgensTitle: "由游戏自己生成的球员",
+      newgensOnly: "仅显示",
+      newgensExcluded: "排除",
       /** Bounds on attributes, a row each, under the other filters; the staff list has them too. */
       attributes: {
         heading: "属性",

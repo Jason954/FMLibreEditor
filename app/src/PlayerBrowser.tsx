@@ -61,7 +61,7 @@ export function PlayerBrowser({
   const filter = toPlayerFilter({
     ...fields,
     gender: genderKnown ? fields.gender : "",
-    madeByGame: madeByGameKnown && fields.madeByGame,
+    newgens: madeByGameKnown ? fields.newgens : "",
   });
   const filterCount = countFilters(filter);
   const sorted = order ?? DEFAULT_ORDER;

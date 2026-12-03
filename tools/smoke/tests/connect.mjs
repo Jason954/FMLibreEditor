@@ -87,45 +87,48 @@ const GAME_UIDS = 2_002_000_000;
 const PROMISING = 150;
 
 /**
- * The newgens' filter (#304): through the command it takes players the game numbered itself, nearly all of those; in
- * the list's bar its box shows only them, as one filter; a mass edit that lowers the potential of the most promising
- * ones plans for each of them. Writes nothing: the mass edit is only planned.
+ * The newgens' filter (#304): through the command, Only takes players the game numbered itself, nearly all of those,
+ * and Excluded every other player; in the list's bar its select shows the rows the command gives for each, as one
+ * filter; a mass edit that lowers the potential of the most promising newgens plans for each of them. Writes nothing:
+ * the mass edit is only planned.
  */
 async function newgens(app, report, c, rows) {
-  // Counted in the page, so that the whole list does not cross the debugging connection.
-  const count = (filter) =>
+  // In the page, so that the whole list does not cross the debugging connection: how many players a filter takes and
+  // how many of them have the game's own UIDs, or the UIDs of the first `limit` of them.
+  const search = (filter, limit, then) =>
     app.js(
-      `window.__TAURI_INTERNALS__.invoke("search_players", ${JSON.stringify({ query: "", limit: c.players, filter })})` +
-        `.then((page) => ({ total: page.total, numbered: page.rows.filter((p) => p.uid >= ${GAME_UIDS}).length }))`,
+      `window.__TAURI_INTERNALS__.invoke("search_players", ${JSON.stringify({ query: "", limit, filter })}).then(${then})`,
     );
+  const count = (filter) =>
+    search(filter, c.players, `(page) => ({ total: page.total, numbered: page.rows.filter((p) => p.uid >= ${GAME_UIDS}).length })`);
   const all = await count(undefined);
   const made = await count({ madeByGame: true });
-  report.check("the newgens' filter takes players the game numbered itself, nearly all of those",
+  const database = await count({ madeByGame: false });
+  report.check("only newgens: players the game numbered itself, nearly all of those",
     made.numbered === made.total && made.total >= all.numbered * 0.99,
     `${made.total} newgens of ${all.total} players, ${made.numbered} of them and ${all.numbered} in all with the game's own UIDs`);
+  report.check("newgens excluded: every other player", database.total + made.total === all.total,
+    `${database.total} + ${made.total} of ${all.total}`);
 
-  // In the list's bar: the box, one filter, and only newgens in the rows.
+  // In the list's bar: the select, one filter, and the rows the command gives for each choice.
   const bar = `${VIS}(".filter-bar")`;
   const toggle = `${bar}.querySelector(".filter-toggle")`;
   const closed = await app.js(`${toggle}.getAttribute("aria-expanded") !== "true"`);
   if (closed) {
     await app.click(toggle, "Filters");
   }
-  const box = `[...${bar}.querySelectorAll(".filter-field")].find((f) => f.textContent === "Newgens only")?.querySelector("input")`;
-  await app.waitFor(box, "the Newgens only box");
-  await app.click(box, "Newgens only");
-  if (made.total > 0) {
-    const shown = Math.min(made.total, 200);
-    const newgen = `((tr) => Number(tr.querySelector(".col-uid")?.textContent) >= ${GAME_UIDS})`;
-    await app.waitFor(`${rows}.length === ${shown} && ${rows}.every(${newgen})`, `the ${shown} newgens' rows`, 20000);
-    report.check("the list shows only newgens once the box is ticked", true, `${shown} rows`);
-  } else {
-    await app.waitFor(`${VIS}(".empty")`, "the list's note that no player matches", 20000);
-    report.check("the list shows no player once the box is ticked: the save has no newgens", true);
+  const select = `${bar}.querySelector(".newgens-select")`;
+  await app.waitFor(select, "the Newgens select");
+  const shownUids = `${rows}.map((tr) => tr.querySelector(".col-uid")?.textContent).join(",")`;
+  for (const [choice, madeByGame] of [["only", true], ["excluded", false]]) {
+    const expected = await search({ madeByGame }, 200, `(page) => page.rows.map((p) => String(p.uid)).join(",")`);
+    await app.setInput(select, choice);
+    await app.waitFor(`${shownUids} === ${JSON.stringify(expected)}`, `the rows of newgens ${choice}`, 20000);
+    const counted = await app.js(`${bar}.querySelector(".filter-count")?.textContent`);
+    report.check(`Newgens: ${choice} shows the rows the command gives, as one filter`, counted === "1",
+      `${await app.js(`${rows}.length`)} rows, ${counted} filter`);
+    await app.shot(`connect-newgens-${choice}`);
   }
-  const counted = await app.js(`${bar}.querySelector(".filter-count")?.textContent`);
-  report.check("the filter button counts one filter", counted === "1", String(counted));
-  await app.shot("connect-newgens");
 
   // A mass edit over the list plans for each newgen it shows; here those of a high potential, whose potential it would
   // lower, as the issue asked.

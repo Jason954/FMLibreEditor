@@ -793,7 +793,10 @@ export interface PlayerFilter extends PersonFilter {
   /** Only players their club has put on the transfer list, and on the loan list. */
   transferListed?: boolean;
   loanListed?: boolean;
-  /** Only players the game made (newgens); no one where the layout does not place the game's mark. */
+  /**
+   * `true` for the players the game made (newgens) only, `false` for those of its database only; where the layout does
+   * not place the game's mark, no one either way.
+   */
   madeByGame?: boolean;
 }
 
