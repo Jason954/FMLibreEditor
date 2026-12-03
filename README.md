@@ -113,6 +113,15 @@ FMLibreEditor is not affiliated with or endorsed by Sports Interactive or SEGA. 
 leads come from GPL-3.0 project:
 [fm-editor](https://github.com/barak14/fm-editor) by barak14
 
+## Community projects
+
+Projects other people have built on FMLibreEditor. They are unofficial and I don't maintain
+them, so please report problems to their authors.
+
+- [fmlibre-mcp](https://github.com/nintenxu/fmlibre-mcp) by nintenxu, an MCP server that lets
+  an AI assistant search, read and edit a running FM27 through FMLibreEditor's core. It is
+  read-only unless you turn writes on.
+
 ## Code signing policy
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
