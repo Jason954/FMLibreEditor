@@ -1210,6 +1210,7 @@ export const ru: Strings = {
     },
 
     actionsLabel: "Действия для всего персонала",
+    massEditTitle: "Изменить значения у всего персонала, с предварительным просмотром",
     releaseAll: (count) => (count === 0 ? "Отпустить весь персонал" : `Отпустить весь персонал (${format(count)})`),
     releaseAllTitle: "Отпустить весь персонал клуба, кроме вас и правления; сначала будет запрос",
     releaseNone: "Никого из персонала этого клуба нельзя отпустить",
@@ -1220,6 +1221,7 @@ export const ru: Strings = {
     undoTitle: "Вернуть отпущенный персонал в клуб на прежних контрактах",
 
     tableLabel: "Персонал клуба",
+    openProfile: "Открыть профиль",
     staysColumn: "Остаётся",
     stays: {
       you: "Вы",
@@ -1984,6 +1986,7 @@ export const ru: Strings = {
 
     scope: (entity, total) => `Сейчас в списке (поиск и фильтры): ${entityCount(entity, total)}`,
     scopeAll: (shown) => `Это все совпадения, а не только первые ${format(shown)} строк на экране.`,
+    scopeClub: (entity, total, club) => `Клуб ${club}: ${entityCount(entity, total)}`,
     scopeNone: (entity) => `Нет ${entityNouns[entity]}, подходящих под поиск и фильтры, поэтому менять нечего.`,
     scopeTooMany: (entity, total, limit) =>
       `В списке ${entityCount(entity, total)} — больше, чем допускает одно массовое редактирование (${format(limit)}). ` +

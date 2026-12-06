@@ -1212,6 +1212,8 @@ export const en = {
     // The action on the whole staff
     /** The name of the group of buttons for assistive technology. */
     actionsLabel: "Actions on the whole staff",
+    /** Hover text of Mass edit beside Release all staff: the mass-edit dialog, for the club's whole staff. */
+    massEditTitle: "Change values of the whole staff, with a preview first",
     /** `count` is how many of the club's staff it releases. */
     releaseAll: (count: number) => (count === 0 ? "Release all staff" : `Release all staff (${format(count)})`),
     releaseAllTitle: "Release all of the club's staff but you and the board; it asks first",
@@ -1230,6 +1232,8 @@ export const en = {
     // The table
     /** The table's name for assistive technology. */
     tableLabel: "The club's staff",
+    /** Hover text of a name in the table. */
+    openProfile: "Open the profile",
     /** The last column: why a member of staff stays when the rest are released (empty for one who leaves). */
     staysColumn: "Stays",
     /** The reasons, short; the hover text has the game's answer in full. */
@@ -2264,6 +2268,8 @@ export const en = {
       `The ${entityCount[entity](total)} the list shows now (search and filters)`,
     /** After the scope, when the list shows only the first `shown` rows of its `total`. */
     scopeAll: (shown: number) => `That is every match, not only the first ${format(shown)} rows on screen.`,
+    /** The scope of Mass edit in a club's Staff tab: the whole staff of the club named `club`. */
+    scopeClub: (entity: Entity, total: number, club: string) => `The ${entityCount[entity](total)} of ${club}`,
     scopeNone: (entity: Entity) =>
       `No ${entityNouns[entity]} match the search and filters, so there is nothing to change.`,
     /** `limit` is the most one mass edit takes. */

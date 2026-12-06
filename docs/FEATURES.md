@@ -16,6 +16,7 @@ The game shows a change once you press **Continue** in FM.
   on the whole team one click away. With no club of your own, pick one to follow.
 - A club's squad has a button for each of its teams, its B teams too (Real Madrid: First team,
   U19, Castilla, Real Madrid C), and the actions on a team work on each of them.
+- A name in a club's squad or staff opens that person's profile over it, Edit and all.
 - **Ctrl+K** (**⌘K** on macOS) opens one search over players, staff, clubs and the app's
   commands. The tabs (Ctrl+1 to 7), the list's search (Ctrl+F), Edit (Ctrl+E), Apply (Ctrl+S)
   and Reload data (Ctrl+R) have shortcuts too, with ⌘ on macOS.
@@ -114,8 +115,8 @@ and a club's squad say who gained and who lost over the last year.
 
 ## Mass edit, undo and export
 
-- Mass edit many players or staff at once, with a preview. It adds years to many contracts at
-  once too.
+- Mass edit many players or staff at once, with a preview, or a club's whole staff from its
+  Staff tab. It adds years to many contracts at once too.
 - Undo any change. The **Changes** view keeps the changes of each career.
 - Export the player, staff or club list, with its search and filters, to CSV or JSON for a
   spreadsheet or your own tools: attributes, positions, personality, contracts, club finances

@@ -1193,6 +1193,7 @@ export const es: Strings = {
     },
 
     actionsLabel: "Acciones sobre todo el personal",
+    massEditTitle: "Cambiar valores de todo el personal, con una vista previa antes",
     releaseAll: (count) => (count === 0 ? "Rescindir a todo el personal" : `Rescindir a todo el personal (${format(count)})`),
     releaseAllTitle: "Rescindir a todo el personal del club, salvo a ti y a la directiva; pregunta antes",
     releaseNone: "No se puede rescindir a nadie del personal de este club",
@@ -1203,6 +1204,7 @@ export const es: Strings = {
     undoTitle: "Devolver al club a los empleados rescindidos, con sus contratos",
 
     tableLabel: "Personal del club",
+    openProfile: "Abrir el perfil",
     staysColumn: "Se queda",
     stays: {
       you: "Tú",
@@ -2004,6 +2006,8 @@ export const es: Strings = {
         ? `El ${nouns[entity].one} que muestra ahora la lista (búsqueda y filtros)`
         : `Los ${entityCount(entity, total)} que muestra ahora la lista (búsqueda y filtros)`,
     scopeAll: (shown) => `Son todas las coincidencias, no solo las ${format(shown)} primeras filas en pantalla.`,
+    scopeClub: (entity, total, club) =>
+      total === 1 ? `El ${nouns[entity].one} del club ${club}` : `Los ${entityCount(entity, total)} del club ${club}`,
     scopeNone: (entity) =>
       `Ningún ${nouns[entity].one} coincide con la búsqueda y los filtros, así que no hay nada que cambiar.`,
     scopeTooMany: (entity, total, limit) =>

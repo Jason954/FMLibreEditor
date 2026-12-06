@@ -4700,6 +4700,7 @@ function matchesStaffFilter(s: StaffSummary, f: StaffFilter): boolean {
     (f.minPotentialAbility === undefined || s.potentialAbility >= f.minPotentialAbility) &&
     contains(s.nation, f.nation) &&
     contains(s.club, f.club) &&
+    (f.clubUid === undefined || s.clubUid === f.clubUid) &&
     (!f.unemployed || s.job === null) &&
     (f.contractExpiresBy === undefined || (expires !== null && dayNumber(expires) <= dayNumber(f.contractExpiresBy))) &&
     (f.women === undefined || isWoman(s.uid) === f.women) &&

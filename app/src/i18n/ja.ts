@@ -1165,6 +1165,7 @@ export const ja: Strings = {
       staying === 0 ? `スタッフ${format(total)}人` : `スタッフ${format(total)}人・ほかを解除しても${format(staying)}人は残ります`,
 
     actionsLabel: "スタッフ全体への操作",
+    massEditTitle: "スタッフ全員の値を変更します（先にプレビューを表示）",
     releaseAll: (count: number) => (count === 0 ? "全スタッフの契約解除" : `全スタッフの契約解除（${format(count)}人）`),
     releaseAllTitle: "あなたと役員会を除く、クラブの全スタッフの契約を解除します。先に確認します",
     releaseNone: "このクラブには契約解除できるスタッフがいません",
@@ -1175,6 +1176,7 @@ export const ja: Strings = {
     undoTitle: "契約解除したスタッフを、同じ契約のままクラブに戻します",
 
     tableLabel: "クラブのスタッフ",
+    openProfile: "プロフィールを開く",
     staysColumn: "残留",
     stays: {
       you: "あなた",
@@ -1933,6 +1935,7 @@ export const ja: Strings = {
     // What it applies to
     scope: (entity: Entity, total: number) => `一覧に現在表示されている${entityCount(entity, total)}（検索とフィルター）`,
     scopeAll: (shown: number) => `画面上の先頭${format(shown)}行だけでなく、一致するものすべてが対象です。`,
+    scopeClub: (entity, total, club) => `${club}の${entityCount(entity, total)}`,
     scopeNone: (entity: Entity) => `検索とフィルターに一致する${nouns[entity]}がないため、変更するものはありません。`,
     scopeTooMany: (entity: Entity, total: number, limit: number) =>
       `一覧に表示されている${entityCount(entity, total)}は、1回の一括編集の上限（${format(limit)}）を超えています。` +

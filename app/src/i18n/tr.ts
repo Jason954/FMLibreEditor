@@ -1175,6 +1175,7 @@ export const tr: Strings = {
         : `${format(total)} personel · diğerleri serbest bırakılırsa ${format(staying)} kişi kalır`,
 
     actionsLabel: "Bütün personele yönelik işlemler",
+    massEditTitle: "Bütün personelin değerlerini, önce önizleme yaparak değiştir",
     releaseAll: (count) => (count === 0 ? "Tüm personeli serbest bırak" : `Tüm personeli serbest bırak (${format(count)})`),
     releaseAllTitle: "Siz ve yönetim dışında kulübün bütün personelini serbest bırak; önce sorar",
     releaseNone: "Bu kulübün personelinden serbest bırakılabilecek kimse yok",
@@ -1185,6 +1186,7 @@ export const tr: Strings = {
     undoTitle: "Serbest bırakılan personeli sözleşmeleriyle kulübe geri getir",
 
     tableLabel: "Kulübün personeli",
+    openProfile: "Profili aç",
     staysColumn: "Kalıyor",
     stays: {
       you: "Siz",
@@ -1965,6 +1967,7 @@ export const tr: Strings = {
     // What it applies to
     scope: (entity, total) => `Listenin şu an gösterdiği ${entityCount(entity, total)} (arama ve filtreler)`,
     scopeAll: (shown) => `Yalnızca ekrandaki ilk ${format(shown)} satır değil, eşleşen her kayıt kapsanır.`,
+    scopeClub: (entity, total, club) => `${club} kulübündeki ${entityCount(entity, total)}`,
     scopeNone: (entity) =>
       `Aramaya ve filtrelere uyan ${nouns[entity].plain} yok, bu yüzden değiştirilecek bir şey yok.`,
     scopeTooMany: (entity, total, limit) =>

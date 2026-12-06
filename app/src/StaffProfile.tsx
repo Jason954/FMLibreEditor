@@ -1,4 +1,5 @@
 import { Fragment, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AttributeActions } from "./AttributeActions";
 import { EditableValue } from "./EditControls";
 import { changeStaffJob, offeredStaffJobs } from "./editing";
@@ -88,10 +89,33 @@ interface StaffProfileProps {
   /** Changes when the game data is read again, so the profile is too. */
   version: number;
   onClose: () => void;
+  /** A dialog over the window instead of a panel beside the staff list (see `StaffDialog`). */
+  modal?: boolean;
+}
+
+/**
+ * The profile of a member of staff named in a club's Staff tab, as a dialog over the window: the tab stays as it was
+ * behind it, and closing it goes back there. It offers what the profile in the staff list does, Edit included.
+ */
+export function StaffDialog({ member, version, onClose }: Omit<StaffProfileProps, "modal">) {
+  return createPortal(
+    // A click beside the dialog does nothing, and keeps focus where it is, as for the other dialogs.
+    <div
+      className="modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <StaffProfile key={member.uid} member={member} version={version} onClose={onClose} modal />
+    </div>,
+    document.body,
+  );
 }
 
 /** The profile of one member of staff. Mount it with `key={uid}` so a new person starts at the top. */
-export function StaffProfile({ member, version, onClose }: StaffProfileProps) {
+export function StaffProfile({ member, version, onClose, modal }: StaffProfileProps) {
   const loaded = useProfileDetails<StaffDetails>("staff_details", member.uid, version);
   const editing = useProfileEditing("staff", member.uid);
   const details = loaded?.details;
@@ -122,6 +146,7 @@ export function StaffProfile({ member, version, onClose }: StaffProfileProps) {
       loaded={loaded}
       onClose={onClose}
       editing={editing}
+      modal={modal}
       actions={
         // Only while the profile is read, not edited. Someone who is not you is signed (with no club) or moved, and
         // released (with a club); anyone, you too, is renamed.

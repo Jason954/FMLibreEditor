@@ -1279,6 +1279,7 @@ export const zhCN: Strings = {
       staying === 0 ? `${format(total)} 名职员` : `${format(total)} 名职员 · 其余全部解约后仍有 ${format(staying)} 人留下`,
 
     actionsLabel: "全体职员操作",
+    massEditTitle: "先预览，再批量修改全体职员",
     releaseAll: (count: number) => (count === 0 ? "解约全部职员" : `解约全部职员（${format(count)}）`),
     releaseAllTitle: "解约俱乐部除你和董事会以外的全部职员；执行前会先确认",
     releaseNone: "这家俱乐部没有可以解约的职员",
@@ -1289,6 +1290,7 @@ export const zhCN: Strings = {
     undoTitle: "让已解约的职员以原合同回到俱乐部",
 
     tableLabel: "俱乐部职员",
+    openProfile: "打开档案",
     staysColumn: "留下",
     stays: {
       you: "你",
@@ -2151,6 +2153,7 @@ export const zhCN: Strings = {
       `当前列表中的${entityCount[entity](total)}（按搜索和筛选结果）`,
     /** After the scope, when the list shows only the first `shown` rows of its `total`. */
     scopeAll: (shown: number) => `这是全部匹配结果，不只是屏幕上显示的前 ${format(shown)} 行。`,
+    scopeClub: (entity, total, club) => `${club} 的 ${entityCount[entity](total)}`,
     scopeNone: (entity: Entity) =>
       `没有符合搜索和筛选条件的${entityNouns[entity]}，无需修改。`,
     /** `limit` is the most one mass edit takes. */

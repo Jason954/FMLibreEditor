@@ -1189,6 +1189,7 @@ export const ko: Strings = {
       staying === 0 ? `스태프 ${format(total)}명` : `스태프 ${format(total)}명 · 나머지를 방출해도 ${format(staying)}명은 남습니다`,
 
     actionsLabel: "스태프 전체에 대한 작업",
+    massEditTitle: "스태프 전체의 값을 변경합니다. 먼저 미리보기를 보여 줍니다",
     releaseAll: (count) => (count === 0 ? "스태프 전원 방출" : `스태프 전원 방출 (${format(count)}명)`),
     releaseAllTitle: "나와 이사진을 뺀 구단의 모든 스태프를 방출합니다. 먼저 확인을 받습니다",
     releaseNone: "이 구단에는 방출할 수 있는 스태프가 없습니다",
@@ -1199,6 +1200,7 @@ export const ko: Strings = {
     undoTitle: "방출한 스태프를 같은 계약으로 구단에 되돌립니다",
 
     tableLabel: "구단 스태프",
+    openProfile: "프로필 열기",
     staysColumn: "잔류",
     stays: {
       you: "나",
@@ -1962,6 +1964,7 @@ export const ko: Strings = {
     // What it applies to
     scope: (entity, total) => `지금 목록에 표시된 ${entityCount(entity, total)} (검색 및 필터 기준)`,
     scopeAll: (shown) => `화면에 보이는 처음 ${format(shown)}줄만이 아니라 조건에 맞는 전체입니다.`,
+    scopeClub: (entity, total, club) => `${club}의 ${entityCount(entity, total)}`,
     scopeNone: (entity) =>
       `검색과 필터에 맞는 ${particle(nouns[entity].noun, "이", "가")} 없어 변경할 것이 없습니다.`,
     scopeTooMany: (entity, total, limit) =>
