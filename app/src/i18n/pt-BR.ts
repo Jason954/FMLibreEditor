@@ -1025,6 +1025,11 @@ export const ptBR: Strings = {
         /** When the name is a new one and `max` filters are saved already. */
         full: (max: number) =>
           `Dá para salvar até ${max} filtros. Exclua um antes, ou use o nome de um filtro salvo para substituí-lo.`,
+        readyGroup: "Predefinidos",
+        savedGroup: "Salvos",
+      },
+      ready: {
+        wonderkids: "Joias da base",
       },
     },
   },

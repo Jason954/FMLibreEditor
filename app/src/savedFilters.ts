@@ -1,12 +1,13 @@
 // The filters the user saved under a name, in the player list and in the staff list: what is kept, how it is read back,
 // and the hook the filter bars use. Each list keeps its own. They are kept in `localStorage`, which anyone can edit and
 // which can be unavailable (a private window, blocked site data): every access is guarded, and every entry is checked
-// field by field, with a default for what is wrong.
+// field by field, with a default for what is wrong. A list may also have ready-made filters, which the app comes with.
 
 import { useState } from "react";
 import { PLAYER_ATTRIBUTES } from "./AttributeFilters";
 import { readPersonFields, textOr } from "./FilterBar";
 import { intlLocale } from "./i18n";
+import { playerListText } from "./labels";
 import { NO_PLAYER_FILTERS, POSITION_ORDER, type PlayerFilterFields } from "./PlayerFilters";
 import { isRecord } from "./restore";
 import type { ColumnOrder } from "./SortHeader";
@@ -26,12 +27,27 @@ export interface SavedFilter<Fields, Order> {
   order: Order | null;
 }
 
+/**
+ * A filter the app comes with, which the select offers before the saved ones. It is applied as they are, and is
+ * neither deleted nor replaced: what the bar holds once it is applied can be changed, and saved under a name.
+ */
+export interface ReadyFilter<Fields, Order> {
+  /** What the app knows it by, e.g. `wonderkids`; never shown. */
+  key: string;
+  /** Its name in the select. */
+  name: string;
+  fields: Fields;
+  order: Order | null;
+}
+
 /** What one list's saved filters are: where they are kept, and how what is kept there is read back. */
 export interface SavedFilterKind<Fields, Order> {
   /** Where they are kept: a JSON array of `SavedFilter`. */
   storageKey: string;
   /** The bar with no filter in it, whose fields a saved filter is compared by. */
   none: Fields;
+  /** The list's ready-made filters, in the order the select offers them. */
+  ready: readonly ReadyFilter<Fields, Order>[];
   readFields: (value: unknown) => Fields;
   readOrder: (value: unknown) => Order | null;
 }
@@ -93,9 +109,27 @@ export const readOrder = (value: unknown): PlayerOrder | null => readSort(value,
 /** The sort of the staff list, likewise. */
 export const readStaffOrder = (value: unknown): StaffOrder | null => readSort(value, STAFF_SORTS);
 
+/**
+ * The wonderkids' filter: the oldest they are (as for the recipe that makes one, in recipes.rs) and the least potential
+ * ability they have. Both are the bar's own inputs once it is applied, so they can be changed there.
+ */
+const WONDERKID_AGE = 21;
+const WONDERKID_POTENTIAL = 150;
+
+/** The ready-made filters of the player list: the young players with the highest potential first. */
+const PLAYER_READY: readonly ReadyFilter<PlayerFilterFields, PlayerOrder>[] = [
+  {
+    key: "wonderkids",
+    name: playerListText.filters.ready.wonderkids,
+    fields: { ...NO_PLAYER_FILTERS, maxAge: String(WONDERKID_AGE), minPotentialAbility: String(WONDERKID_POTENTIAL) },
+    order: { by: "potentialAbility", ascending: false },
+  },
+];
+
 export const PLAYER_FILTERS: SavedFilterKind<PlayerFilterFields, PlayerOrder> = {
   storageKey: "fmlibre.savedPlayerFilters",
   none: NO_PLAYER_FILTERS,
+  ready: PLAYER_READY,
   readFields,
   readOrder,
 };
@@ -103,6 +137,7 @@ export const PLAYER_FILTERS: SavedFilterKind<PlayerFilterFields, PlayerOrder> = 
 export const STAFF_FILTERS: SavedFilterKind<StaffFilterFields, StaffOrder> = {
   storageKey: "fmlibre.savedStaffFilters",
   none: NO_STAFF_FILTERS,
+  ready: [],
   readFields: readStaffFields,
   readOrder: readStaffOrder,
 };
@@ -144,10 +179,10 @@ export function readSaved<Fields, Order>(
   return saved;
 }
 
-/** Whether the filter bar and the sort are as `saved` has them. */
+/** Whether the filter bar and the sort are as `saved` (or a ready-made filter) has them. */
 export function isInEffect<Fields extends object, Order extends ColumnOrder<string>>(
   kind: SavedFilterKind<Fields, Order>,
-  saved: SavedFilter<Fields, Order>,
+  saved: Pick<SavedFilter<Fields, Order>, "fields" | "order">,
   fields: Fields,
   order: Order | null,
 ): boolean {

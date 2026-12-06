@@ -1105,6 +1105,11 @@ export const it: Strings = {
         full: (max) =>
           `Si possono salvare fino a ${max} filtri. Eliminane prima uno, oppure usa il nome di un filtro salvato per ` +
           "sostituirlo.",
+        readyGroup: "Predefiniti",
+        savedGroup: "Salvati",
+      },
+      ready: {
+        wonderkids: "Wonderkid",
       },
     },
   },

@@ -1064,6 +1064,11 @@ export const es: Strings = {
         full: (max) =>
           `Se pueden guardar hasta ${max} filtros. Elimina uno antes, o usa el nombre de un filtro guardado para ` +
           "reemplazarlo.",
+        readyGroup: "Predefinidos",
+        savedGroup: "Guardados",
+      },
+      ready: {
+        wonderkids: "Promesas",
       },
     },
   },

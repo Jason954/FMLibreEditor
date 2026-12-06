@@ -1045,6 +1045,14 @@ export const en = {
         /** When the name is a new one and `max` filters are saved already. */
         full: (max: number) =>
           `Up to ${max} filters can be saved. Delete one first, or use the name of a saved filter to replace it.`,
+        /** The groups of the select in a list that has ready-made filters (see `ready`): those, and the saved ones. */
+        readyGroup: "Ready-made",
+        savedGroup: "Saved",
+      },
+      /** The ready-made filters of the player list, which the select of the saved filters offers first. */
+      ready: {
+        /** Young players with a great future: 21 or younger, with a potential ability of 150 or more. */
+        wonderkids: "Wonderkids",
       },
     },
   },
