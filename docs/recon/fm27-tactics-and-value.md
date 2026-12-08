@@ -24,6 +24,24 @@ know the player fully: the range starts at the stored value.
 300,000,000 marks a player who is not for sale (Messi; Saka and Mbappé read it too). Colpani's and Mota's single
 values sit below the conversion (0.80 of it): how the game rounds a fully known value is not worked out.
 
+Read again for #316 on the Game Pass save of June 2032 (0.9.2562.0, the save's rate 1.1641 euros a pound), against the
+Transfer Value of the human manager's scout reports and one of his own players' profile, the range does not always
+start at the stored value: it holds it, but where depends on what the scouts know.
+
+| Player | Stored, in euros | Game |
+| --- | --- | --- |
+| Alessandro Renzi | €1.84M | €1.8M – €3.7M |
+| Aleksandar Aćimović | €0.66M | €650K – €1.4M |
+| Stiven Shpendi (the human manager's own) | €3.13M | €1.7M – €3.6M |
+| Claudio Valli | €0.34M | €95K – €950K |
+| Stephen Shehu | €3.17M | €240K – €6M |
+| Alex Matos | €2.66M | €275K – €2.7M |
+| Antoine Hainaut | €1.60M | €2.8M |
+
+So the pages show the scouts' estimate, a range that holds the stored value for six of the seven, and one figure that
+can be off (Hainaut, no asking price set). The stored value is the game's own; the player list's Value column (#316)
+shows it.
+
 `-1` is a player the game has never valued (#117): in two of RootTourist's saves only players with no club and no
 contract hold it, all of 15 to 18 (453 of 32,794 players, and 38 of 125,533), and the game shows such a player's value
 as £0 (Lora Ngoma, 15, a free agent). Other free agents mostly hold 0. heval99's save has 4,257 of them among 169,023
