@@ -34,6 +34,15 @@ their screens test for it among other types at `+0x1ca82b`, `+0x1ccd42` and `+0x
 running game's memory, as in `fm27-transfer-windows.md`). Its own functions at `+0x37e4520` and `+0x37e4760` build
 what its screen shows (a text by key 0x9F8F2 and two values); the write it makes was not found in them.
 
+Looked at again on 8 June 2032: the action's virtual functions are its destructor, its type (0x576D5235), `+0x37e4520`,
+which only makes the confirmation text (key 0x9F8F2, with the two objects it names each written by their virtual
+function at `+0xB0`), `+0x37e4760`, which returns an empty list kept in a static, and stubs that return 0 or -1. The
+factory at `+0x1d2048` makes the action's `..._UI_HANDLER_SERVER` (vtable `+0x488d7e8`), whose functions are the
+generic ones every action's handler shares. So the action does not write the flag itself: something generic runs it,
+by its type, against the club or the national team's container. The rule `PLAYER_REQUIRES_SQUAD_REGISTRATION` (its
+test at `+0x3a247a0`) reaches the competition through dynamic casts and virtual functions, not a field of the club, so
+it does not show the flag's place either.
+
 ## How the flag could be found
 
 - With a game in which the action can be used (it seems to need the game's own editing switched on for the manager): use
