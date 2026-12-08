@@ -899,6 +899,7 @@ export const fr: Strings = {
     noRetirement: "Le jeu n'a pas prévu son départ à la retraite",
     keepPlaying: "Empêcher la retraite",
     keepingPlaying: "En cours…",
+    keepWorkingTitle: "Annule sa retraite prévue. Le jeu peut en prévoir une autre plus tard.",
     keepPlayingTitle:
       "Annuler sa retraite prévue et lui donner la caractéristique «\u00a0Jouera au football le plus longtemps possible\u00a0»",
 

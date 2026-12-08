@@ -837,6 +837,7 @@ export const zhCN: Strings = {
     noRetirement: "游戏尚未安排其退役",
     keepPlaying: "阻止退役",
     keepingPlaying: "正在阻止…",
+    keepWorkingTitle: "取消其退休计划。游戏之后可能会再次安排。",
     keepPlayingTitle: "取消此球员的退役计划，并将其习惯改为“尽可能延长职业生涯”",
 
     // Medical (the group's heading is `medical`, below; the names of its values are in `fields`)

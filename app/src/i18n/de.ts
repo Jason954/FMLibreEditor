@@ -873,6 +873,7 @@ export const de: Strings = {
     noRetirement: "Das Spiel hat sein Karriereende nicht geplant",
     keepPlaying: "Karriereende verhindern",
     keepingPlaying: "Wird verhindert…",
+    keepWorkingTitle: "Hebt seinen geplanten Ruhestand auf. Das Spiel kann später einen neuen planen.",
     keepPlayingTitle:
       "Streicht sein geplantes Karriereende und gibt ihm die Spielereigenschaft „Spielt so lange wie möglich“",
 

@@ -746,6 +746,8 @@ export const en = {
     noRetirement: "The game has not planned his retirement",
     keepPlaying: "Prevent retirement",
     keepingPlaying: "Preventing…",
+    /** The same for a member of staff, who has no such trait. */
+    keepWorkingTitle: "Cancel his planned retirement. The game may plan a new one later.",
     keepPlayingTitle: "Cancel his planned retirement and give him the trait “Will play football as long as possible”",
 
     // Medical (the group's heading is `medical`, below; the names of its values are in `fields`)

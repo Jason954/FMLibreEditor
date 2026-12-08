@@ -812,6 +812,7 @@ export const es: Strings = {
     noRetirement: "El juego no ha previsto su retirada",
     keepPlaying: "Evitar la retirada",
     keepingPlaying: "Evitando…",
+    keepWorkingTitle: "Cancela su retirada prevista. El juego puede programar otra más adelante.",
     keepPlayingTitle:
       "Cancela su retirada prevista y le da la característica «Jugará al fútbol tanto tiempo como pueda»",
 

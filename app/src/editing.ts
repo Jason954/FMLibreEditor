@@ -523,6 +523,13 @@ export const liftBans = (uid: number) => call<LoggedChange>("lift_bans", { uid }
  */
 export const keepPlaying = (uid: number) => call<LoggedChange>("keep_playing", { uid });
 
+/**
+ * Keeps the member of staff from retiring: the retirement the game has planned for him is taken out of its plans (the
+ * game may plan one again later). Logged as one change of his field `retirement` to 0, and undone as one; fails with
+ * "retirement.none" when there is nothing to change.
+ */
+export const keepWorking = (uid: number) => call<LoggedChange>("keep_working", { uid });
+
 /** The teams of a club, the senior team first, with their players and the live values a squad screen shows. */
 export const clubSquads = (uid: number) => call<ClubTeam[]>("club_squads", { uid });
 
