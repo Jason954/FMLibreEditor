@@ -370,6 +370,13 @@ fn club_columns(game_date: Option<FmDate>, decimal_mark: char) -> Columns<ClubDe
     columns.add("stadium_seating", |d| text(d.stadium.as_ref().map(|s| s.seating)));
     columns.add("stadium_capacity_used", |d| text(d.stadium.as_ref().map(|s| s.used)));
     columns.add("stadium_expansion", |d| text(d.stadium.as_ref().map(|s| s.expansion)));
+    columns.add("attendance", |d| text(d.attendance.map(|a| a.average)));
+    columns.add("min_attendance", |d| text(d.attendance.map(|a| a.minimum)));
+    columns.add("max_attendance", |d| text(d.attendance.map(|a| a.maximum)));
+    columns.add("rivals", |d| {
+        let named = d.rivals.iter().map(|r| format!("{} ({})", r.name.as_deref().unwrap_or("?"), r.strength));
+        named.collect::<Vec<_>>().join("; ")
+    });
     columns.add("balance_gbp", |d| text(d.finances.map(|f| f.balance)));
     columns.add("transfer_budget_gbp", |d| text(d.finances.map(|f| f.transfer_budget)));
     columns.add("wage_spend_per_week_gbp", |d| text(d.finances.map(|f| f.wage_budget)));
@@ -378,6 +385,19 @@ fn club_columns(game_date: Option<FmDate>, decimal_mark: char) -> Columns<ClubDe
         let price = d.finances.map(|f| format!("{:.2}", f.ticket_price));
         price.map_or_else(String::new, |price| price.replace('.', &decimal_mark.to_string()))
     });
+    for (period, name) in [
+        ("thisMonth", "this_month"),
+        ("lastMonth", "last_month"),
+        ("thisSeason", "this_season"),
+        ("lastSeason", "last_season"),
+    ] {
+        let total = move |d: &ClubDetails, income: bool| {
+            let found = d.finance_periods.iter().find(|p| p.period == period);
+            text(found.map(|p| if income { &p.income } else { &p.expenditure }.iter().map(|i| i.amount).sum::<i64>()))
+        };
+        columns.add(format!("income_{name}_gbp"), move |d| total(d, true));
+        columns.add(format!("expenditure_{name}_gbp"), move |d| total(d, false));
+    }
     columns
 }
 
@@ -740,6 +760,12 @@ struct JsonClub<'a> {
     stadium: Option<JsonStadium<'a>>,
     /// None for a club without the full finance record: FM keeps finances only for clubs in the leagues being played.
     finances: Option<JsonFinances>,
+    /// How many come to its matches, and the least and most the game lets come.
+    attendance: Option<crate::Attendance>,
+    /// Its rivals, the strongest rivalry first, with the strength of each (1 to 100).
+    rivals: &'a [crate::Rival],
+    /// What it took in and paid out, item by item in pounds, for this month, last month, this season and last season.
+    finance_periods: &'a [crate::FinancePeriod],
 }
 
 #[derive(Serialize)]
@@ -807,6 +833,9 @@ impl<'a> From<&'a ClubDetails> for JsonClub<'a> {
                 wage_budget_per_week: f.total_wage_budget,
                 ticket_price: pence(f.ticket_price),
             }),
+            attendance: d.attendance,
+            rivals: &d.rivals,
+            finance_periods: &d.finance_periods,
         }
     }
 }
@@ -1113,6 +1142,9 @@ mod tests {
                 used: 0,
                 expansion: 60_000,
             }),
+            attendance: Some(crate::Attendance { average: 54_000, minimum: 30_000, maximum: 55_865 }),
+            rivals: vec![crate::Rival { uid: 1012, name: Some("Feyenoord".to_owned()), strength: 100 }],
+            finance_periods: Vec::new(),
         }
     }
 
@@ -1436,7 +1468,8 @@ mod tests {
         let mut out = Vec::new();
         write_club_csv(&mut out, &header(), std::iter::once(ajax()), b',').unwrap();
         let text = String::from_utf8(out).unwrap();
-        assert!(text.trim_end().ends_with(",31.46"));
+        // The totals of the four periods come after it, empty for a club without them.
+        assert!(text.contains(",31.46,"));
     }
 
     #[test]

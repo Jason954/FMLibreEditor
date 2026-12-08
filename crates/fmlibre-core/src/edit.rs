@@ -170,6 +170,9 @@ enum Place {
     NationalTeamOfKind(u8),
     /// The record a national team's container points at, which holds the nation's attendance.
     NationalContainerRecord,
+    /// The record a club points at as a team container, which holds its attendance (see
+    /// [`crate::clubs::attendance_record`]).
+    ClubContainerRecord,
     /// The nation a national team's container points at, which points back at it.
     NationalNation,
     /// The stadium the club's senior team plays at, written only when it is of the stadium class.
@@ -638,6 +641,25 @@ fn club_fields(layout: &Layout) -> Vec<Field> {
             seats("stadium.used", s.used),
             seats("stadium.expansion", s.expansion),
         ]);
+    }
+    // How many come to its matches, and the least and most the game lets come: the in-game editor takes 0 to 1,000,000.
+    let c = &layout.club;
+    if c.attendance_record.is_some() {
+        let crowd = |key: &str, offset: Option<u64>| {
+            offset.map(|offset| {
+                // As a national team's: a value past 10,000,000 is not one the game keeps, and nothing is written over it.
+                field(key, offset, Kind::U32, 0..=1_000_000, Place::ClubContainerRecord).plausible(0..=10_000_000)
+            })
+        };
+        fields.extend(
+            [
+                crowd("attendance", c.attendance),
+                crowd("min_attendance", c.min_attendance),
+                crowd("max_attendance", c.max_attendance),
+            ]
+            .into_iter()
+            .flatten(),
+        );
     }
     fields
 }
@@ -1362,6 +1384,9 @@ impl Session {
                 let list = crate::transfer::PointerList::read_or_empty(&self.process, record).ok().flatten();
                 list.is_some().then_some(record)
             }
+            (Place::ClubContainerRecord, Entity::Club) => {
+                crate::clubs::attendance_record(&self.process, &self.layout, target.address)
+            }
             (Place::NationalNation, Entity::NationalTeam) => {
                 let Some(national) = &self.layout.national else {
                     return Ok(None);
@@ -1761,9 +1786,14 @@ mod tests {
             assert_eq!(field.encode(0, &[0x83]), [0x81]);
         }
         let clubs = fields(&layout, Entity::Club);
-        // Reputation, the 5 facilities and the 4 amounts of money; and the 4 capacities of the stadium where the layout
-        // knows it (Windows so far).
-        assert_eq!(clubs.len(), 10 + if layout.stadium.is_some() { 4 } else { 0 });
+        // Reputation, the 5 facilities and the 4 amounts of money; the 4 capacities of the stadium where the layout
+        // knows it (Windows so far), and the attendance, least and most attendance where it places their record.
+        let attendance = if layout.club.attendance_record.is_some() { 3 } else { 0 };
+        assert_eq!(clubs.len(), 10 + if layout.stadium.is_some() { 4 } else { 0 } + attendance);
+        if attendance > 0 {
+            assert_eq!(key(&clubs, "max_attendance").place, Place::ClubContainerRecord);
+            assert_eq!(key(&clubs, "max_attendance").kind, Kind::U32);
+        }
         if layout.stadium.is_some() {
             assert_eq!(key(&clubs, "stadium.capacity").place, Place::Stadium);
             // A count of seats, not money, which the app shows with a pound sign.

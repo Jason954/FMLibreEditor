@@ -7735,6 +7735,39 @@ fn club(session: &Session, uid: u32) -> Result<()> {
         ),
         None => println!("  stadium        not found"),
     }
+    match &d.attendance {
+        Some(a) => println!("  attendance     {} (least {}, most {})", a.average, a.minimum, a.maximum),
+        None => println!("  attendance     -"),
+    }
+    if d.rivals.is_empty() {
+        println!("  rivals         none");
+    } else {
+        let rivals: Vec<String> = d
+            .rivals
+            .iter()
+            .map(|r| format!("{} ({}) {}", r.name.as_deref().unwrap_or("?"), r.uid, r.strength))
+            .collect();
+        println!("  rivals         {}", rivals.join(", "));
+    }
+    for period in &d.finance_periods {
+        let total = |items: &[fmlibre_core::FinanceItem]| items.iter().map(|item| item.amount).sum::<i64>();
+        let shown = |items: &[fmlibre_core::FinanceItem]| {
+            items
+                .iter()
+                .filter(|item| item.amount != 0)
+                .map(|item| format!("{} {}", item.key, item.amount))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        println!(
+            "  {:<14} income £{} ({}); expenditure £{} ({})",
+            period.period,
+            total(&period.income),
+            shown(&period.income),
+            total(&period.expenditure),
+            shown(&period.expenditure)
+        );
+    }
     Ok(())
 }
 

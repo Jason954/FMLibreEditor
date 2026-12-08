@@ -1,4 +1,5 @@
-// The clubs' finances, their sponsorship deals and the club list's filters. The clubs of the leagues being played keep
+// The clubs' finances, their attendance, rivals and income and expenditure by item, their sponsorship deals and the club
+// list's filters. The clubs of the leagues being played keep
 // their finances, which look real and read as the probe reads them (a finance record laid out otherwise leaves every
 // club's finances unread, and no check before a write fails for it). Their sponsorship deals (#114) read as the probe
 // reads them, and the club's Overview lists them. The filters: the nation a club is from, the league its first team
@@ -52,6 +53,64 @@ async function finances({ app, report, probe }) {
   const shown = [club.finances.balance, club.finances.transferBudget, club.finances.wageBudget, club.facilities.corporate];
   report.check(`the probe reads ${club.name}'s finances as the app does`,
     fields.every((field, at) => seen[field] === shown[at]), JSON.stringify(seen));
+}
+
+/**
+ * A club's attendance, rivals and income and expenditure by item (#294, #295, #297), for the user's clubs and the best
+ * known men's clubs: read for most of them, each as the probe reads it, and shown in the club's profile.
+ */
+async function clubDetails({ app, report, probe }) {
+  const human = await humanClubs(app);
+  const best = (await app.must("search_clubs", { query: "", limit: 40, filter: { women: false } })).rows;
+  const uids = [...new Set([...human, ...best.map((club) => club.uid)])];
+  const details = [];
+  for (const uid of uids) details.push(await app.must("club_details", { uid }));
+  const crowds = details.filter((club) => club.attendance !== null);
+  report.check("most clubs have an attendance", crowds.length >= details.length * 0.9, `${crowds.length} of ${details.length}`);
+  const real = crowds.filter(({ attendance: a }) =>
+    [a.average, a.minimum, a.maximum].every((n) => Number.isInteger(n) && n >= 0 && n <= 1_000_000));
+  report.check("each attendance is 0 to 1,000,000", real.length === crowds.length, `${real.length} of ${crowds.length}`);
+  const rivals = details.filter((club) => club.rivals.length > 0);
+  report.check("most of them have rivals", rivals.length >= details.length * 0.8, `${rivals.length} of ${details.length}`);
+  const ordered = rivals.filter((club) => club.rivals.every((r, n, all) =>
+    r.strength >= 1 && r.strength <= 100 && r.uid > 0 && (n === 0 || all[n - 1].strength >= r.strength)));
+  report.check("their rivals are clubs, the strongest rivalry first", ordered.length === rivals.length,
+    rivals.slice(0, 2).map((club) => `${club.name}: ${club.rivals.slice(0, 3).map((r) => `${r.name} ${r.strength}`).join(", ")}`).join("; "));
+  const withMoney = details.filter((club) => club.finances !== null);
+  const periods = withMoney.filter((club) => club.financePeriods.length === 4);
+  report.check("clubs with finances have four periods of income and expenditure", periods.length === withMoney.length,
+    `${periods.length} of ${withMoney.length}`);
+
+  // One club against the probe: the attendance by its fields, the rivals and each period's totals by its club command.
+  const club = details.find((c) => c.attendance !== null && c.rivals.length > 0 && c.financePeriods.length === 4);
+  if (!club) return;
+  const seen = probe.get("club", club.uid, ["attendance", "min_attendance", "max_attendance"]);
+  const a = club.attendance;
+  report.check(`the probe reads ${club.name}'s attendance as the app does`,
+    seen.attendance === a.average && seen.min_attendance === a.minimum && seen.max_attendance === a.maximum, JSON.stringify(seen));
+  const printed = probe.run(["club", club.uid]);
+  const rivalsLine = printed.split(/\r?\n/).find((line) => line.trim().startsWith("rivals")) ?? "";
+  const probeRivals = [...rivalsLine.matchAll(/\((\d+)\) (\d+)/g)].map(([, uid, strength]) => `${uid}:${strength}`);
+  report.check("and its rivals", probeRivals.join(",") === club.rivals.map((r) => `${r.uid}:${r.strength}`).join(","),
+    `${probeRivals.length} rivals`);
+  const total = (items) => items.reduce((sum, item) => sum + item.amount, 0);
+  const totals = club.financePeriods.map((p) => `${p.period} ${total(p.income)} ${total(p.expenditure)}`);
+  const probeTotals = printed.split(/\r?\n/).map((line) => line.match(/^\s+(\w+)\s+income £(-?\d+) .*; expenditure £(-?\d+)/))
+    .filter(Boolean).map(([, period, income, spent]) => `${period} ${income} ${spent}`);
+  report.check("and the totals of its four periods", probeTotals.join("|") === totals.join("|"), totals.join(", "));
+
+  // The profile: the rivals beside the club's information, the income and expenditure under its finances.
+  await app.openClub(club.name, club.uid);
+  const tab = `[...document.querySelectorAll(".profile-tabs [role=tab]")].filter(${SHOWN}).find((t) => t.textContent.trim() === "Overview")`;
+  await app.click(tab, "the Overview tab");
+  const profile = `${VIS}(".profile:not(.popup)")`;
+  const heading = (text) => `[...(${profile}?.querySelectorAll("section.profile-group h3") ?? [])].find((h) => h.textContent.trim() === ${JSON.stringify(text)})`;
+  await app.waitFor(`${heading("Rivalries")}`, `${club.name}'s rivals`, 20000);
+  const names = await app.js(`[...${heading("Rivalries")}.closest("section").querySelectorAll("dt")].map((dt) => dt.textContent.trim())`);
+  report.check("the Overview lists its rivals", names.length === club.rivals.length && names[0] === club.rivals[0].name,
+    names.slice(0, 4).join(", "));
+  const money = await app.js(`!!${heading("Income and expenditure")}`);
+  report.check("and its income and expenditure", money, money ? "shown" : "missing");
 }
 
 /** A deal as a key to compare by: kind, amounts, percentage and dates (yyyymmdd, "-" for none). */
@@ -199,6 +258,7 @@ async function linkedTeams({ app, report, probe }) {
 
 export async function run({ app, report, probe }) {
   await finances({ app, report, probe });
+  await clubDetails({ app, report, probe });
   await sponsorships({ app, report, probe });
   await linkedTeams({ app, report, probe });
 

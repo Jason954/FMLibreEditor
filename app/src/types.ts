@@ -587,6 +587,55 @@ export interface ClubDetails extends ClubSummary {
   finances: Finances | null;
   /** The stadium the senior team plays at; null when it could not be read. */
   stadium: Stadium | null;
+  /** How many come to its matches, and the least and most the game lets come; null where the editor does not read them. */
+  attendance: Attendance | null;
+  /** Its rivals, the strongest rivalry first; empty where it has none or the editor does not read them. */
+  rivals: Rival[];
+  /**
+   * What it took in and paid out, item by item, for this month, last month, this season and last season; empty for a
+   * club without the full finance record, or where the editor does not read them.
+   */
+  financePeriods: FinancePeriod[];
+}
+
+/** How many come to a club's matches, and the least and most the game lets come (fields attendance, min_attendance, max_attendance). */
+export interface Attendance {
+  average: number;
+  minimum: number;
+  maximum: number;
+}
+
+/**
+ * One of a club's rivals and the strength of the rivalry, 1 to 100. The game's Club Info page shows those of
+ * `SHOWN_RIVALRY` and up: from `FIERCE_RIVALRY` up under Rivalries ("Fierce"), the rest under Other Rivals.
+ */
+export interface Rival {
+  uid: number;
+  name: string | null;
+  strength: number;
+}
+
+/** The least strength the game shows a rivalry for, and the least it calls fierce. */
+export const SHOWN_RIVALRY = 50;
+export const FIERCE_RIVALRY = 85;
+
+/** The periods of a club's income and expenditure, in their order. */
+export type FinancePeriodKey = "thisMonth" | "lastMonth" | "thisSeason" | "lastSeason";
+
+/**
+ * What a club took in and paid out over one period, in pounds: the items the game names, in the order of its Income and
+ * Expenditure pages, and `unnamed` for what it keeps where no row is known yet; together they make the page's total.
+ */
+export interface FinancePeriod {
+  period: FinancePeriodKey;
+  income: FinanceItem[];
+  expenditure: FinanceItem[];
+}
+
+/** One item of a period: its key (`gate_receipts`, `player_wages`, ... or `unnamed`) and the pounds. */
+export interface FinanceItem {
+  key: string;
+  amount: number;
 }
 
 /** A stadium's name and capacities, as stored. */

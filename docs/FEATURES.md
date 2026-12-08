@@ -105,6 +105,13 @@ it connects again and puts it back. A value you write yourself during the boost 
 - See and change the prize money a club's league pays this season, by final position and per
   win, draw and loss, in the club's finances. The change is for every club in that league,
   until the game sets the next season up with its own amounts.
+- See what a club took in and paid out, item by item as the game's Income and Expenditure
+  pages list it (gate receipts, TV revenue, wages, tax...), for this month, last month, this
+  season and last season, for any club with full finances, not only yours.
+- See a club's rivals and how strong each rivalry is; the game lists those of 50 and up, from
+  85 as fierce.
+- Change a club's attendance and the least and most the game lets come, beside the stadium's
+  capacities: a bigger stadium alone does not bring more fans in.
 - See a club's sponsorship deals in its finances, read only: each deal by the name the game
   gives its kind, what it pays per season and in all, its term, and what a relegation changes.
 - See and change a competition's squad rules in the Competitions tab: how many foreign

@@ -8418,3 +8418,38 @@ kbd {
 .tactics-presets {
   margin-top: 10px;
 }
+
+/* The club's income and expenditure: the two sides stand side by side while there is room, one under the other below
+   that; the period switch above them is the scouting tab's segmented choice. */
+.finance-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 6px 22px;
+  margin-top: 8px;
+}
+
+.finance-period {
+  font-size: 13px;
+}
+
+.finance-side dt {
+  overflow-wrap: anywhere;
+}
+
+.finance-side dd {
+  white-space: nowrap;
+}
+
+.finance-side h4 {
+  margin: 0 0 2px;
+}
+
+/* A rivalry the game does not list: shown, but muted. */
+.rival-unlisted {
+  opacity: 0.55;
+}
+
+.tag.rival-fierce {
+  border-color: var(--accent);
+  color: var(--accent);
+}

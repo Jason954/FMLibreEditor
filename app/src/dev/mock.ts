@@ -1326,6 +1326,7 @@ function fieldTable(entity: EditEntity): EditField[] {
       field("finance.wage_budget", "i32", 0, 100_000_000),
       field("finance.total_wage_budget", "i32", 0, 100_000_000),
       ...["capacity", "seating", "used", "expansion"].map((key) => field(`stadium.${key}`, "u32", 0, 250_000)),
+      ...["attendance", "min_attendance", "max_attendance"].map((key) => field(key, "u32", 0, 1_000_000)),
     ];
   }
   if (entity === "player") {
@@ -1662,6 +1663,9 @@ function withWritten<D extends PlayerDetails | StaffDetails>(entity: Entity, d: 
 }
 
 /** A generated club profile with the values written through the editor on top. */
+/** A club's attendance fields and where its profile shows them. */
+const ATTENDANCE = { attendance: "average", min_attendance: "minimum", max_attendance: "maximum" } as const;
+
 function withWrittenClub(d: ClubDetails): ClubDetails {
   for (const [key, value] of Object.entries(written.get(`club:${d.uid}`) ?? {})) {
     const [group, name = ""] = key.split(".");
@@ -1671,6 +1675,8 @@ function withWrittenClub(d: ClubDetails): ClubDetails {
       d.finances[FINANCE[name as keyof typeof FINANCE]] = value;
     } else if (group === "stadium" && d.stadium) {
       d.stadium[name as "capacity" | "seating" | "used" | "expansion"] = value;
+    } else if (d.attendance && key in ATTENDANCE) {
+      d.attendance[ATTENDANCE[key as keyof typeof ATTENDANCE]] = value;
     }
   }
   return d;
@@ -1754,6 +1760,10 @@ function currentValues(entity: EditEntity, uid: number): FieldValues {
         return (person as PlayerDetails).jadedness;
       case "morale":
         return person.morale;
+      case "attendance":
+      case "min_attendance":
+      case "max_attendance":
+        return club.attendance?.[ATTENDANCE[group as keyof typeof ATTENDANCE]];
       case "unsackable":
         // Like the real command: no record, and no value, for anyone but the human manager.
         return (person as StaffDetails).unsackable === null ? undefined : Number((person as StaffDetails).unsackable);
@@ -4642,6 +4652,43 @@ function clubDetails(club: ClubSummary): ClubDetails {
           ticketPrice: Math.round(20 + next() * 60),
         },
     stadium: stadiumOf(club, next),
+    attendance: club.women ? null : attendanceOf(next),
+    rivals: rivalsOf(club),
+    financePeriods: club.women ? [] : financePeriodsOf(next),
+  });
+}
+
+/** A made-up attendance, with the least and most the game lets come. */
+function attendanceOf(next: () => number): ClubDetails["attendance"] {
+  const average = Math.round(5000 + next() * 50000);
+  return { average, minimum: Math.round(average * 0.6), maximum: Math.round(average * 1.5) };
+}
+
+/** Made-up rivals for `club`: the fixture clubs of its nation and gender, one in each band the game shows. */
+function rivalsOf(club: ClubSummary): ClubDetails["rivals"] {
+  const strengths = [100, 85, 60, 45, 15];
+  return clubs
+    .filter((other) => other.uid !== club.uid && other.women === club.women && other.nation === club.nation)
+    .slice(0, strengths.length)
+    .map((other, n) => ({ uid: other.uid, name: other.name, strength: strengths[n] }));
+}
+
+/** The items of the mock finance periods, as the real command names them. */
+const MOCK_INCOME = ["gate_receipts", "season_tickets", "tv_revenue", "merchandising", "players_sold", "prize_money", "interest", "sponsorship", "match_day_income", "corporate_facilities", "grants", "solidarity_payments", "loan_income", "other_income"];
+const MOCK_EXPENDITURE = ["player_wages", "staff_wages", "bonuses", "loyalty_bonuses", "transfer_expenditure", "tax", "ground_maintenance", "match_day_expenses", "director_emoluments", "non_football_costs", "agent_fees", "youth_setup", "scouting_costs", "travel_costs", "insurance", "loan_fees", "other_expenditure"];
+
+/** Made-up income and expenditure for the four periods: a season about ten months, some items left at 0. */
+function financePeriodsOf(next: () => number): ClubDetails["financePeriods"] {
+  const periods = [
+    ["thisMonth", 0.3],
+    ["lastMonth", 1],
+    ["thisSeason", 2],
+    ["lastSeason", 10],
+  ] as const;
+  return periods.map(([period, months]) => {
+    const items = (keys: string[]) =>
+      keys.map((key) => ({ key, amount: next() < 0.25 ? 0 : Math.round(next() * 4_000_000 * months) }));
+    return { period, income: items(MOCK_INCOME), expenditure: items(MOCK_EXPENDITURE) };
   });
 }
 

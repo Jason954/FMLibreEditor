@@ -675,6 +675,7 @@ impl Session {
             && !self.finances_read(club)
         {
             details.finances = None;
+            details.finance_periods.clear();
             details.facilities.remove("corporate");
         }
         Ok(details)
