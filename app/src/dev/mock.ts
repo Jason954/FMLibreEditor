@@ -1706,6 +1706,10 @@ function currentValues(entity: EditEntity, uid: number): FieldValues {
         return (person as PlayerDetails).jadedness;
       case "morale":
         return person.morale;
+      case "attendance":
+      case "min_attendance":
+      case "max_attendance":
+        return club.attendance?.[ATTENDANCE[group as keyof typeof ATTENDANCE]];
       case "unsackable":
         // Like the real command: no record, and no value, for anyone but the human manager.
         return (person as StaffDetails).unsackable === null ? undefined : Number((person as StaffDetails).unsackable);
