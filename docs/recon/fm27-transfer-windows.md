@@ -114,8 +114,8 @@ team flag: writing it stopped the game) and the game-wide rule the window code a
 read "Restricted, -100 days left", no window of the club's own). What would unblock it: the window's days in the lists
 the nation's rules as played hold from `+0x78` (decoding `+0x165bc30`), or pages of a save compared just before and
 after a nation's window opens. Meanwhile the editor's Transfer dialog moves a player on any day, now or for the next
-day, which the game makes out of a window too (moves to Real Madrid and Bayern in June 2032, before Spain's and
-Germany's windows opened).
+day, which the game makes out of a window too: moves to Real Madrid and Bayern between 15 and 28 June 2032, before
+Spain's and Germany's summer windows opened on 1 July (their `trwi`, and LaLiga's own `Win1` dates, read on the save).
 
 ## Not known yet
 
