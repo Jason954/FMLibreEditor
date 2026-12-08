@@ -13,6 +13,7 @@ import {
   type StaffAttributeKey,
 } from "./labels";
 import { MoveButton } from "./MoveDialog";
+import { RetirementPlan } from "./PlayerProfile";
 import { RenameButton } from "./NamesDialog";
 import { ClubLogo, NationFlag, PersonFace, PICTURE_SIZE, WithPicture } from "./Picture";
 import { ReleaseButton } from "./ReleaseDialog";
@@ -29,7 +30,7 @@ import {
   WageFact,
   type RatingRow,
 } from "./ProfileParts";
-import type { StaffContract, StaffDetails, StaffSummary, StaffTeam } from "./types";
+import type { FmDate, StaffContract, StaffDetails, StaffSummary, StaffTeam } from "./types";
 import { EditorContext, useProfileEditing } from "./useProfileEditing";
 
 // Attributes in the order FM lists them, by group.
@@ -212,6 +213,7 @@ function StaffBody({ details, canChangeJob }: { details: StaffDetails; canChange
                 clubTeams={details.clubTeams}
                 canChangeJob={canChangeJob}
                 unsackable={details.unsackable}
+                retires={details.retirementKnown ? details.retires : undefined}
               />
             )}
             <section className="profile-group">
@@ -241,9 +243,11 @@ interface ContractGroupProps {
   canChangeJob: boolean;
   /** Your manager's No Sacking, which the board never sacks him with; null for anyone else. */
   unsackable: boolean | null;
+  /** The day the game plans him to retire on, null for none; left out where the editor cannot read the plans. */
+  retires?: FmDate | null;
 }
 
-function ContractGroup({ uid, contract, clubTeams, canChangeJob, unsackable }: ContractGroupProps) {
+function ContractGroup({ uid, contract, clubTeams, canChangeJob, unsackable, retires }: ContractGroupProps) {
   return (
     <section className="profile-group">
       <h3>{profileText.contract}</h3>
@@ -265,6 +269,7 @@ function ContractGroup({ uid, contract, clubTeams, canChangeJob, unsackable }: C
       )}
       <WageFact wage={contract.wage} />
       <ContractDates entity="staff" uid={uid} contract={contract} />
+      {retires !== undefined && <RetirementPlan entity="staff" uid={uid} retires={retires} />}
     </section>
   );
 }

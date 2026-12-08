@@ -783,6 +783,7 @@ export const id: Strings = {
     noRetirement: "Game belum merencanakan pensiunnya",
     keepPlaying: "Cegah pensiun",
     keepingPlaying: "Mencegah…",
+    keepWorkingTitle: "Batalkan rencana pensiunnya. Game bisa merencanakannya lagi nanti.",
     keepPlayingTitle: "Batalkan rencana pensiunnya dan beri dia sifat “Bermain sepak bola selama mungkin”",
 
     morale: (value: number) => `${value} / 20`,

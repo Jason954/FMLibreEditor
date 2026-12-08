@@ -1173,6 +1173,8 @@ mod tests {
                 job: 16,
             }),
             unsackable: None,
+            retirement_known: false,
+            retires: None,
         }
     }
 

@@ -856,6 +856,7 @@ export const it: Strings = {
     noRetirement: "Il gioco non ha previsto il suo ritiro",
     keepPlaying: "Evita il ritiro",
     keepingPlaying: "In corso…",
+    keepWorkingTitle: "Annulla il suo ritiro previsto. Il gioco può prevederne un altro più avanti.",
     keepPlayingTitle: "Annulla il suo ritiro previsto e gli dà la caratteristica «Giocherà a calcio finché possibile»",
 
     // Area medica

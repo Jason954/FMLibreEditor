@@ -806,6 +806,7 @@ export const ja: Strings = {
     noRetirement: "ゲームはこの選手の引退を予定していません",
     keepPlaying: "引退を阻止",
     keepingPlaying: "阻止中…",
+    keepWorkingTitle: "引退予定を取り消します。後でゲームが再び予定することがあります。",
     keepPlayingTitle: "引退予定を取り消し、特性「できる限り長く現役を続ける」を与えます",
 
     // Medical

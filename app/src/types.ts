@@ -697,6 +697,10 @@ export interface StaffDetails extends StaffSummary {
    * human manager, on a build whose layout places it; null for anyone else.
    */
   unsackable: boolean | null;
+  /** Whether the editor can read the retirements the game has planned in this version of the game. */
+  retirementKnown: boolean;
+  /** The date the game plans him to retire on; null when it has planned none (or `retirementKnown` is false). */
+  retires: FmDate | null;
 }
 
 export interface FmDate {

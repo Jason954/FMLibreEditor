@@ -836,6 +836,7 @@ export const ko: Strings = {
     noRetirement: "게임이 이 선수의 은퇴를 예정하지 않았습니다",
     keepPlaying: "은퇴 막기",
     keepingPlaying: "막는 중…",
+    keepWorkingTitle: "예정된 은퇴를 취소합니다. 게임이 나중에 다시 예정할 수 있습니다.",
     keepPlayingTitle: "예정된 은퇴를 취소하고 특성 “가능하다면 최대한 길게 축구를 함”을 줍니다",
 
     // Medical

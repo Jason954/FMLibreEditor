@@ -306,6 +306,10 @@ pub struct StaffDetails {
     /// Whether the game's No Sacking keeps the board from ever sacking him (see [`NO_SACKING_BIT`]): only for the
     /// human manager, and only where the layout places it; `None` otherwise.
     pub unsackable: Option<bool>,
+    /// Whether the editor can read the retirements the game has planned in this build, and the day the game plans him
+    /// to retire on: none when it plans none (see `Session::planned_staff_retirement`).
+    pub retirement_known: bool,
+    pub retires: Option<FmDate>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize)]
@@ -384,6 +388,8 @@ pub fn read_staff_details(
         contract,
         club_teams,
         unsackable,
+        retirement_known: false,
+        retires: None,
     }))
 }
 

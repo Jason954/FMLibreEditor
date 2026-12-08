@@ -809,6 +809,7 @@ export const tr: Strings = {
     noRetirement: "Oyun emekliliğini planlamamış",
     keepPlaying: "Emekli olmasını engelle",
     keepingPlaying: "Engelleniyor…",
+    keepWorkingTitle: "Planlanan emekliliğini iptal eder. Oyun ileride yeniden planlayabilir.",
     keepPlayingTitle: "Planlanan emekliliğini iptal eder ve “Olabildiğince uzun futbol oynar” özelliğini verir",
 
     // Medical

@@ -1,4 +1,4 @@
-// Moving a member of staff to a club whose department is full, as most are once a save is loaded: the app grows the
+// A member of staff kept from retiring, and undone. Moving a member of staff to a club whose department is full, as most are once a save is loaded: the app grows the
 // department's list, the probe reads him at the new club, and the undo puts him back. A new job in another department
 // of his club, the same way. Then the jobs the editor gives since issue #120: a doctor (whose contract the game keeps
 // as a basic one, with no dates) moved, a coach moved as a head performance analyst, a director of football moved to a
@@ -37,7 +37,36 @@ async function witness(app, jobs, human, limit = 400) {
   return staff.find((m) => !m.isHuman && m.clubUid != null && !human.includes(m.clubUid) && jobs.includes(m.job));
 }
 
+/**
+ * Keeping a member of staff from retiring (#320): the game plans staff retirements in the lists it plans players' in.
+ * The first member of staff the probe lists as planned to retire, whose profile says the same day, is kept working
+ * through the app's command; the probe then reads no plan for him, and the undo puts his plan back.
+ */
+async function retirement(app, report, probe) {
+  const planned = probe.run(["retirements"]).split(/\r?\n/)
+    .map((line) => line.match(/^\s+(\d{4}-\d{2}-\d{2})\s+\S+\s+.*\(staff (\d+), (?!no club)/))
+    .filter(Boolean)
+    .map(([, day, id]) => ({ day, id: Number(id) }));
+  if (planned.length === 0) {
+    report.skip("keeps a member of staff from retiring", "the game plans no retirement of a member of staff with a club");
+    return;
+  }
+  const { day, id } = planned[0];
+  const details = await app.must("staff_details", { uid: id });
+  const shown = details.retires && `${details.retires.year}-${String(details.retires.month).padStart(2, "0")}-${String(details.retires.day).padStart(2, "0")}`;
+  report.check(`${details.name}'s profile shows the day the game plans him to retire on`, details.retirementKnown && shown === day,
+    `${shown} (probe ${day})`);
+  const kept = await app.must("keep_working", { uid: id });
+  const after = probe.run(["staff-retirement", id]);
+  report.check("Prevent retirement takes his plan out", /retires not planned/.test(after), after.trim());
+  report.check("and is logged as a change of his retirement", kept.entity === "staff" && kept.field === "retirement", JSON.stringify(kept));
+  await app.must("undo_change", { id: kept.id });
+  const undone = probe.run(["staff-retirement", id]);
+  report.check("Undo puts his plan back", undone.includes(`retires ${day}`), undone.trim());
+}
+
 export async function run({ app, report, probe }) {
+  await retirement(app, report, probe);
   const human = await humanClubs(app);
   const clubs = await topClubs(app, 10);
   await youthManager(app, report, probe, human);

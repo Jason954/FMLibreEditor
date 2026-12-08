@@ -619,6 +619,21 @@ enum Command {
         #[arg(long, default_value_t = 0)]
         hold: u64,
     },
+    /// Show the retirement the game plans for a member of staff; with --keep, take it out of the game's plans in the
+    /// running game, as the app's Prevent retirement does for staff.
+    StaffRetirement {
+        /// The staff id.
+        id: u32,
+        /// Keep him from retiring.
+        #[arg(long)]
+        keep: bool,
+        /// With --keep, put it back afterwards and check it.
+        #[arg(long)]
+        restore: bool,
+        /// With --restore, how many seconds to wait before putting it back, to look at the game.
+        #[arg(long, default_value_t = 0)]
+        hold: u64,
+    },
     /// Show a player's ties: his secondary nationalities, and the nations and clubs he was trained in.
     Ties {
         /// The player's UID.
@@ -1389,6 +1404,7 @@ fn run(cli: Cli) -> Result<()> {
                 | Command::Heal { heal: true, .. }
                 | Command::Bans { lift: true, .. }
                 | Command::Retirements { keep: true, .. }
+                | Command::StaffRetirement { keep: true, .. }
                 | Command::ClauseSet { .. }
                 | Command::ClauseRemove { .. }
                 | Command::ClauseAdd { .. }
@@ -1468,6 +1484,10 @@ fn run(cli: Cli) -> Result<()> {
             let session = connect(process, ArraySource::ProfileFirst)?;
             let export = export.as_deref().map(|path| (path, export_format(path, semicolon)));
             clubs(&session, text.as_deref(), limit, export)
+        }
+        Command::StaffRetirement { id, keep, restore, hold } => {
+            let session = connect(process, ArraySource::ProfileFirst)?;
+            staff_retirement(&session, id, keep, restore.then_some(hold))
         }
         Command::Club { uid } => club(&connect(process, ArraySource::ProfileFirst)?, uid),
         Command::Players { text, limit, filter, export, semicolon, stored } => {
@@ -6548,6 +6568,35 @@ fn retirements(session: &Session, uid: Option<u32>, keep: bool, restore_after: O
         }
         session.undo_retirement(&done)?;
         ensure!(show("restored")? == before, "his plan or traits are not as they were");
+        println!("  restored");
+    }
+    Ok(())
+}
+
+/// Shows the retirement the game plans for the member of staff `id`; with `keep`, takes it out of its plans and checks
+/// that none is left, and with `restore_after` puts it back after that many seconds.
+fn staff_retirement(session: &Session, id: u32, keep: bool, restore_after: Option<u64>) -> Result<()> {
+    let staff = StaffIndex::new(session.staff()?);
+    let member = staff.get(id).with_context(|| format!("no member of staff with id {id}"))?;
+    let show = |label: &str| -> Result<Option<FmDate>> {
+        let date = session.planned_staff_retirement(member)?;
+        let when = date.map_or_else(|| "not planned".to_owned(), |date| iso_date(Some(date)));
+        println!("{} (staff {id}) {label}: retires {when}", member.name);
+        Ok(date)
+    };
+    let before = show("now")?;
+    if !keep {
+        return Ok(());
+    }
+    let done = session.apply_retirement(&session.plan_keep_working(member)?)?;
+    ensure!(show("kept")?.is_none(), "he still retires");
+    if let Some(hold) = restore_after {
+        if hold > 0 {
+            println!("  putting it back in {hold} s");
+            std::thread::sleep(std::time::Duration::from_secs(hold));
+        }
+        session.undo_retirement(&done)?;
+        ensure!(show("restored")? == before, "his plan is not as it was");
         println!("  restored");
     }
     Ok(())
