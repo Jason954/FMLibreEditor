@@ -1020,6 +1020,11 @@ export const id: Strings = {
         replace: "Ganti",
         full: (max: number) =>
           `Paling banyak ${max} filter bisa disimpan. Hapus satu dulu, atau pakai nama filter tersimpan untuk menggantinya.`,
+        readyGroup: "Siap pakai",
+        savedGroup: "Tersimpan",
+      },
+      ready: {
+        wonderkids: "Wonderkid",
       },
     },
   },

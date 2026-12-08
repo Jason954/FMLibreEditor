@@ -1040,6 +1040,11 @@ export const ja: Strings = {
         replace: "置き換える",
         full: (max: number) =>
           `保存できるフィルターは${max}件までです。先に1つ削除するか、保存済みのフィルター名を使って置き換えてください。`,
+        readyGroup: "プリセット",
+        savedGroup: "保存済み",
+      },
+      ready: {
+        wonderkids: "ワンダーキッド",
       },
     },
   },

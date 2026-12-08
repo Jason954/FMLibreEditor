@@ -57,6 +57,7 @@ export async function run({ app, report, connection: c }) {
   } else {
     report.skip("the newgens' filter", "the build's layout does not place the game's mark of the players it made");
   }
+  await wonderkids(app, report, rows);
 
   // Staff and clubs.
   await app.openTab("Staff");
@@ -152,4 +153,47 @@ async function newgens(app, report, c, rows) {
   if (closed) {
     await app.click(toggle, "Filters");
   }
+}
+
+/** The ready-made Wonderkids filter (#315): the oldest age and the least potential ability the app gives it. */
+const WONDERKIDS = { maxAge: 21, minPotentialAbility: 150 };
+
+/**
+ * The ready-made Wonderkids filter (#315): picked in the select of the saved filters, it sets two of the bar's filters,
+ * and the list shows the rows the command gives for them, the highest potential first. Writes nothing.
+ */
+async function wonderkids(app, report, rows) {
+  const bar = `${VIS}(".filter-bar")`;
+  const select = `${bar}.querySelector(".saved-select")`;
+  const option = `${select}?.querySelector('option[value="ready:wonderkids"]')`;
+  await app.waitFor(option, "Wonderkids in the select of the saved filters");
+  const { maxAge, minPotentialAbility } = WONDERKIDS;
+  const args = { query: "", limit: 200, filter: WONDERKIDS, order: { by: "potentialAbility", ascending: false } };
+  const expected = await app.js(
+    `window.__TAURI_INTERNALS__.invoke("search_players", ${JSON.stringify(args)}).then((page) => ({
+      total: page.total,
+      uids: page.rows.map((p) => String(p.uid)).join(","),
+      fit: page.rows.every((p) => p.age != null && p.age <= ${maxAge} && p.potentialAbility >= ${minPotentialAbility}),
+      best: page.rows.every((p, i, all) => i === 0 || all[i - 1].potentialAbility >= p.potentialAbility),
+    }))`,
+  );
+  report.check(`the command's wonderkids: ${maxAge} or younger, ${minPotentialAbility} PA or more, best first`,
+    expected.total > 0 && expected.fit && expected.best, `${expected.total} players`);
+
+  await app.setInput(select, "ready:wonderkids");
+  const shownUids = `${rows}.map((tr) => tr.querySelector(".col-uid")?.textContent).join(",")`;
+  await app.waitFor(`${shownUids} === ${JSON.stringify(expected.uids)}`, "the wonderkids' rows", 20000);
+  const counted = await app.js(`${bar}.querySelector(".filter-count")?.textContent`);
+  const shown = await app.js(`${select}.value`);
+  const seen = `${await app.js(`${rows}.length`)} rows, ${counted} filters, ${shown} picked`;
+  report.check("Wonderkids shows the rows the command gives, as two filters, and stays picked",
+    counted === "2" && shown === "ready:wonderkids", seen);
+  await app.shot("connect-wonderkids");
+
+  // Clear takes the filters away, not the sort: the best current ability first again, as the list starts.
+  await app.click(`${bar}.querySelector(".filter-clear")`, "Clear");
+  await app.waitFor(`!${bar}.querySelector(".filter-count")`, "no filter");
+  const ability = `${VIS}("table.grid thead th.col-ca")`;
+  await app.click(`${ability}.querySelector("button.sort")`, "the CA header");
+  await app.waitFor(`${ability}.getAttribute("aria-sort") === "descending"`, "the best current ability first");
 }

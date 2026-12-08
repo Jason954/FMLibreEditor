@@ -1126,6 +1126,11 @@ export const zhCN: Strings = {
         /** When the name is a new one and `max` filters are saved already. */
         full: (max: number) =>
           `最多可保存 ${max} 个筛选条件。请先删除一个，或使用已有名称进行替换。`,
+        readyGroup: "预设",
+        savedGroup: "已保存",
+      },
+      ready: {
+        wonderkids: "妖人",
       },
     },
   },

@@ -1125,6 +1125,11 @@ export const de: Strings = {
         full: (max) =>
           `Es lassen sich bis zu ${max} Filter speichern. Löschen Sie zuerst einen, oder verwenden Sie den Namen eines ` +
           "gespeicherten Filters, um ihn zu ersetzen.",
+        readyGroup: "Vordefiniert",
+        savedGroup: "Gespeichert",
+      },
+      ready: {
+        wonderkids: "Wunderkinder",
       },
     },
   },

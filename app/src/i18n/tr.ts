@@ -1048,6 +1048,11 @@ export const tr: Strings = {
         full: (max) =>
           `En fazla ${max} filtre kaydedilebilir. Önce birini silin ya da ` +
           "değiştirmek için kayıtlı bir filtrenin adını kullanın.",
+        readyGroup: "Hazır",
+        savedGroup: "Kayıtlı",
+      },
+      ready: {
+        wonderkids: "Geleceğin yıldızları",
       },
     },
   },

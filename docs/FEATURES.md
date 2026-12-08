@@ -11,6 +11,9 @@ The game shows a change once you press **Continue** in FM.
 - Browse, search and filter every player, member of staff and club; clubs by nation, league
   and reputation. The player list's **Newgens** filter keeps to the players the game made
   itself, e.g. to mass edit their potential, or leaves them out.
+- Save the filters and the sort under a name of your own. The player list also has a ready-made
+  **Wonderkids** filter: 21 or younger with a potential ability of 150 or more, the highest
+  potential first. Change its age or potential in the filters, and save that as your own.
 - The app opens on **My club**: the club you manage, its money, who needs a look (the
   injured, the banned, low morale, the tired, unrest, contracts about to end) and the actions
   on the whole team one click away. With no club of your own, pick one to follow.

@@ -1150,6 +1150,11 @@ export const fr: Strings = {
         full: (max) =>
           `Vous pouvez enregistrer jusqu'à ${max} filtres. Supprimez-en d'abord un, ou utilisez le nom d'un filtre ` +
           "enregistré pour le remplacer.",
+        readyGroup: "Prédéfinis",
+        savedGroup: "Enregistrés",
+      },
+      ready: {
+        wonderkids: "Jeunes pépites",
       },
     },
   },

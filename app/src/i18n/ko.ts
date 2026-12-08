@@ -1067,6 +1067,11 @@ export const ko: Strings = {
         replace: "바꾸기",
         full: (max) =>
           `필터는 ${max}개까지 저장할 수 있습니다. 먼저 하나를 삭제하거나, 저장된 필터의 이름을 써서 그 필터를 바꾸세요.`,
+        readyGroup: "기본 제공",
+        savedGroup: "저장됨",
+      },
+      ready: {
+        wonderkids: "유망주",
       },
     },
   },

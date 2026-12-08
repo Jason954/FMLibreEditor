@@ -1025,6 +1025,11 @@ export const ptPT: Strings = {
         /** When the name is a new one and `max` filters are saved already. */
         full: (max: number) =>
           `É possível guardar até ${max} filtros. Apague um antes, ou use o nome de um filtro guardado para substituí-lo.`,
+        readyGroup: "Predefinidos",
+        savedGroup: "Guardados",
+      },
+      ready: {
+        wonderkids: "Prodígios",
       },
     },
   },
