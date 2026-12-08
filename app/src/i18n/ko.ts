@@ -1427,6 +1427,8 @@ export const ko: Strings = {
       nation: "국가",
       founded: "협회 창립",
       continent: "대륙",
+      ranking: "세계 순위",
+      rankingValue: (rank: number, points: string) => `${rank}위 · ${points}점`,
       staff: (count) => `협회 스태프 (${format(count)})`,
       noStaff: "협회 스태프가 없습니다.",
       job: "국가대표팀 직무",

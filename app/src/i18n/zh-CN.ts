@@ -1523,6 +1523,8 @@ export const zhCN: Strings = {
       nation: "国家",
       founded: "足协成立于",
       continent: "大洲",
+      ranking: "世界排名",
+      rankingValue: (rank: number, points: string) => `第 ${rank} 名 · ${points} 分`,
       staff: (count) => `足协职员 (${format(count)})`,
       noStaff: "未找到足协职员。",
       job: "国家队职务",

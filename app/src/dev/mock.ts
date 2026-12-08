@@ -4175,6 +4175,8 @@ function mockNationDetails(team: NationalTeamSummary): NationDetails {
   return {
     founded: team.nationUid % 2 === 1 ? null : 1880 + (team.nationUid % 90),
     continent: "Europe",
+    ranking:
+      team.nationUid % 2 === 1 ? null : { rank: 1 + (team.nationUid % 40), points: 2025 - (team.nationUid % 40) * 9.5 },
     staff: jobs.flatMap(([job, teamKind], at) => {
       const member = free[offset + at];
       return member ? [{ member, job, teamKind }] : [];
@@ -4242,8 +4244,8 @@ function nationalProfile(uid: number, kind: number | null): NationalProfile {
       index: shown.index,
       kind: shown.kind,
       ageLimit,
-      captain: null,
-      viceCaptain: null,
+      captain: shown.kind === 0 ? (squad[0]?.uid ?? null) : null,
+      viceCaptain: shown.kind === 0 ? (squad[1]?.uid ?? null) : null,
       humanClub: false,
       players: squad,
     },

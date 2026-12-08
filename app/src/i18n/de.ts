@@ -1504,6 +1504,8 @@ export const de: Strings = {
       nation: "Nation",
       founded: "Verband gegründet",
       continent: "Kontinent",
+      ranking: "Weltrangliste",
+      rankingValue: (rank: number, points: string) => `Platz ${rank} · ${points} Pkt.`,
       staff: (count) => `Personal des Verbands (${format(count)})`,
       noStaff: "Kein Personal des Verbands gefunden.",
       job: "Aufgabe in der Nationalmannschaft",

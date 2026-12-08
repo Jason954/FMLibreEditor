@@ -1512,6 +1512,9 @@ export const en = {
       nation: "Nation",
       founded: "Federation founded",
       continent: "Continent",
+      /** The world ranking's label, the game's own; its value: the place and the points, "8 · 1,834.00 pts". */
+      ranking: "World ranking",
+      rankingValue: (rank: number, points: string) => `${rank} · ${points} pts`,
       staff: (count: number) => `Federation staff (${format(count)})`,
       noStaff: "No staff of the federation found.",
       job: "Job in the national team",

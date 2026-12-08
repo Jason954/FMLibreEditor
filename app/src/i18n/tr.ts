@@ -1416,6 +1416,8 @@ export const tr: Strings = {
       nation: "Ülke",
       founded: "Federasyonun kuruluşu",
       continent: "Kıta",
+      ranking: "Dünya sıralaması",
+      rankingValue: (rank: number, points: string) => `${rank}. · ${points} puan`,
       staff: (count) => `Federasyon personeli (${format(count)})`,
       noStaff: "Federasyon personeli bulunamadı.",
       job: "Milli takımdaki görevi",

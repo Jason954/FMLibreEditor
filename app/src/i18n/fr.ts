@@ -1525,6 +1525,8 @@ export const fr: Strings = {
       nation: "Nation",
       founded: "Fédération fondée en",
       continent: "Continent",
+      ranking: "Classement mondial",
+      rankingValue: (rank: number, points: string) => `${rank === 1 ? "1er" : `${rank}e`} · ${points} pts`,
       staff: (count) => `Staff de la fédération (${format(count)})`,
       noStaff: "Aucun membre du staff de la fédération trouvé.",
       job: "Poste en sélection",

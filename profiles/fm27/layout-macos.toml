@@ -650,6 +650,12 @@ continent_name = 0x18         # an FM string there: "Europa", in the game's lang
 # +0x10 and his job there at its +0x26: Walter Martinelli, with no club, a physio (12) of Italia's senior team.
 staff_contracts = 0x178
 national_contract = 0x10
+# The container's world ranking (see layout.toml), 8 bytes later than on Windows, as the founding year. Read on Steam
+# build 26797085 (Apple silicon, the Arsenal save of 18 July 2027), after 12 monthly rankings: Argentina's men 1 with
+# 1974.00 points, Spain 2, France 3, England 4, Italy 18; the men's 211 ranked teams hold places 1 to 211, the women's
+# 211 places 1 to 206.
+ranking_points = 0x27C        # f32
+rankings = 0x280              # u16 count, then u16 places
 
 # The game's transfers, and a move agreed for a later day, laid out as on Windows (see layout.toml and
 # crates/fmlibre-core/src/arranged.rs) but for the player's records, which sit in the person, 0x40 earlier as his other

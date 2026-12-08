@@ -214,6 +214,8 @@ function NationalProfileView({ team, version, onClose }: NationalProfileViewProp
               <NationalSquad
                 team={shown}
                 players={squad?.players ?? []}
+                captain={squad?.captain ?? null}
+                viceCaptain={squad?.viceCaptain ?? null}
                 version={version}
                 actions={
                   shown.kind === 0 && squad ? (
@@ -227,6 +229,19 @@ function NationalProfileView({ team, version, onClose }: NationalProfileViewProp
       )}
     </ProfileFrame>
   );
+}
+
+/**
+ * The world ranking of the nation's team, as the game's nation page shows it: its place and its points, with two
+ * decimals as the game writes them. Nothing where the game has none for it (a nation of the past) or the build's
+ * layout does not place it.
+ */
+function RankingFact({ ranking }: { ranking: NationDetails["ranking"] }) {
+  if (ranking === null) {
+    return null;
+  }
+  const points = formatNumber(ranking.points, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return <Fact label={text.details.ranking}>{text.details.rankingValue(ranking.rank, points)}</Fact>;
 }
 
 /**
@@ -245,6 +260,7 @@ function NationDetailsBlock({ nation, facts }: { nation: NationDetails; facts: b
           <dl className="stats">
             <Fact label={text.details.founded}>{nation.founded ?? none}</Fact>
             <Fact label={text.details.continent}>{nation.continent ?? none}</Fact>
+            <RankingFact ranking={nation.ranking} />
           </dl>
         </section>
       )}
@@ -341,6 +357,7 @@ function NationSettingsBlock({
             <>
               <Fact label={text.details.founded}>{nation.founded ?? none}</Fact>
               <Fact label={text.details.continent}>{nation.continent ?? none}</Fact>
+              <RankingFact ranking={nation.ranking} />
             </>
           )}
         </dl>
@@ -535,6 +552,9 @@ interface NationalSquadProps {
   /** The team whose players these are. */
   team: NationalSide;
   players: readonly SquadPlayer[];
+  /** UIDs of the players the game holds as the team's captain and vice-captain, null for none. */
+  captain: number | null;
+  viceCaptain: number | null;
   version: number;
   /** Between the count of players and the table: the actions on them, for the senior team. */
   actions?: ReactNode;
@@ -544,7 +564,7 @@ interface NationalSquadProps {
  * The players the game lists for one of the nation's teams, in the order it lists them. A name opens the player's
  * profile over the squad, as in a club's.
  */
-function NationalSquad({ team, players, version, actions }: NationalSquadProps) {
+function NationalSquad({ team, players, captain, viceCaptain, version, actions }: NationalSquadProps) {
   const [shown, setShown] = useState<SquadPlayer | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const columns = playerListText.columns;
@@ -597,6 +617,14 @@ function NationalSquad({ team, players, version, actions }: NationalSquadProps) 
                       >
                         {player.name}
                       </button>
+                      {(player.uid === captain || player.uid === viceCaptain) && (
+                        <abbr
+                          className={`role-badge ${player.uid === captain ? "captain" : "viceCaptain"}`}
+                          title={fieldLabel("club", player.uid === captain ? "captain" : "vice_captain")}
+                        >
+                          {player.uid === captain ? squadText.captainShort : squadText.viceCaptainShort}
+                        </abbr>
+                      )}
                       {player.injuries > 0 && (
                         <span className="tag injured" title={squadText.injuredTitle(player.injuries)}>
                           {squadText.injured}

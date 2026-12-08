@@ -1404,6 +1404,8 @@ export const ja: Strings = {
       nation: "国",
       founded: "協会の設立",
       continent: "大陸",
+      ranking: "世界ランキング",
+      rankingValue: (rank: number, points: string) => `${rank}位 · ${points}ポイント`,
       staff: (count) => `協会のスタッフ (${format(count)})`,
       noStaff: "協会のスタッフは見つかりません。",
       job: "代表チームでの職務",
