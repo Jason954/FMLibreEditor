@@ -72,6 +72,27 @@ witness, which read "Closed" throughout, and each change written back afterwards
    `+0x4C8`/`+0x4CC` changed (counters or amounts), one competition's `+0xB8` got a date, the container grew a list.
    Italy's `+0xE0` written from 1 to 4 did not open its page either, so it is not the state, or not alone.
 
+## How the game asks
+
+The code was read from the running game's memory (game_plugin.dll, Game Pass 0.9.2562.0) and disassembled with
+`dumpbin /disasm`, the bytes wrapped in a small COFF object. The rule `CLUB_IS_IN_TRANSFER_WINDOW` (vtable
+`+0x4a7c428`, its test at `+0x3a0b500`) takes the club's first team (the club's `teams` list, `+0x18`):
+
+- a team whose byte `+0x2F` is not 0 counts as in a window, at once;
+- otherwise the team's club (`+0x30`) and its league (`+0x50`, a `db::COMP`; one whose `+0xB0` is null, not played,
+  counts as in a window too) go to `+0x10a4f90`, which takes the league's nation (`db::COMP +0x60`), that nation's
+  container (`+0x108`, or `+0x110` for a women's league by the competition's byte `+0xF9`), and through a manager
+  of the game's (a static at `+0x5400690`) the object the container's `+0x170` leads to: `+0x120`, then a pointer by
+  the container's byte `+0xB9` at `+0x38`, then `+0x1E0` (the nation's rules as played, as for squad rules) and its
+  `+0x78`. `+0x1664db0` works the window out from that, the club, the league and the day (`+0x165bc30` finds the
+  window and its days), and writes a byte that says whether the club is out of a window.
+
+So the state is worked out each time it is asked, from the nation's rules as played (their `+0x78`, not looked into
+yet), and not kept. That is why changing the calendar or the rule files' records changed nothing: the rules as played
+are made from the records when a save is loaded. A test that wrote 1 into a team's `+0x2F` (Empoli's senior team)
+**stopped the game** ("Application Error") at the next page it built: that byte is more than a switch and must not be
+written.
+
 ## Not known yet
 
 - Where the game keeps whether a nation's window is open today, or how it works it out (classes such as

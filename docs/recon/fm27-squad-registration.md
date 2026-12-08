@@ -29,6 +29,11 @@ Registration screen), `PLAYER_IS_REGISTERED_TO_PLAY`, `PLAYER_REQUIRES_SQUAD_REG
 register squads by, and how many players by each, are in their set of fixture rules (`fm27-league-rules.md`,
 "Competitions of no nation").
 
+The action's type is 0x576D5235 (its vtable's second function returns it); the game's factories of actions and of
+their screens test for it among other types at `+0x1ca82b`, `+0x1ccd42` and `+0x1d08e2` (read with `dumpbin` from the
+running game's memory, as in `fm27-transfer-windows.md`). Its own functions at `+0x37e4520` and `+0x37e4760` build
+what its screen shows (a text by key 0x9F8F2 and two values); the write it makes was not found in them.
+
 ## How the flag could be found
 
 - With a game in which the action can be used (it seems to need the game's own editing switched on for the manager): use
