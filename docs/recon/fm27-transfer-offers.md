@@ -167,6 +167,26 @@ running contract, its start rewritten from the day of the offer to the day of th
 offer stays in memory in state 20; a bid from Brighton that was turned down keeps state 2. His transfer value
 (`player +0x234`) was set on acceptance to 66,906,004: the fee and the instalments (66,905,972), within 32.
 
+## Sell-on clauses
+
+#310 asks for a sell-on percentage (and a percentage of the profit) in the Transfer dialog. A player's contract can hold
+both as clauses (kinds 8 and 9, `fm27-contracts.md`): 2,655 contracts had a kind 8 on the Game Pass save of June 2032
+(0.9.2562.0), Erling Haaland's at Barcelona among them, 15 % (condition 15). The club that sold him last, which such a
+clause would pay, is not in the clause: the player keeps his last club at `+0x390` (Haaland's: Hull City, left on 1
+July 2029).
+
+Tried on that save: Haaland's move from Barcelona to Bayern München for £40,000,000, arranged by the editor (`arrange
+29179241 915 --fee 40000000`), made by the game on 18 June 2032. Barcelona's Players Sold for the month rose by the whole
+£40,000,000 and Bayern's Transfer Expenditure by as much; Hull City was paid nothing. So the clause in the contract does
+not by itself make the game pay a share: a sale the editor arranges pays none (as a move the editor makes at once pays
+no fee at all), and a clause written into a contract would not either.
+
+Where the game keeps what it owes on a later sale is not known yet. Candidates: the payment record of an offer (`+0xA8`,
+above), the class `db::EXTRA_TRANSFER_PAYMENT_INFO` (1,073 objects of 0x20 bytes on that save: a vtable and a list
+`(begin, end, capacity)` of pointers), and `IS_SELL_ON_CLAUSE_PRESENT_IN_TRANSFER_OFFER`, which the game asks of an
+offer. A deal with a sell-on clause negotiated in the game, its offer and those objects compared before and after the
+day it is completed, would show it.
+
 ## Not known yet
 
 - What holds the run of entries. They were found from the one pointer to a contract known to be an offer, then
