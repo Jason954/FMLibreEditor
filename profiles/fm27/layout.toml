@@ -38,6 +38,12 @@ made_by_game = 0x2A0
 # Pointer to the city he was born in (db::CITY, see [city]): Istanbul for Osman Sütlü. 1,948 of the save's 10,837
 # players have none, all of them from the game's database; every player the game made has one.
 city_of_birth = 0x308
+# The club he left when he last moved and the day he left it, which the game sets when it makes a transfer or a loan
+# (docs/recon/fm27-transfers.md); read on Game Pass 0.9.2562.0: Erling Haaland's Hull City, left on 1 July 2029, and
+# Bayern's after the game made his move from Barcelona on 18 June 2032. The day's year is 2021 to 2032 for nearly every
+# player of that save of June 2032.
+last_club = 0x390          # club pointer
+left_last_club = 0x3A4     # u16 day of year (low 9 bits) + u16 year
 
 height = 0x22E            # u16, centimetres
 # Live values, 0..10000 (100.00%). Checked against the game's own words on the test save:

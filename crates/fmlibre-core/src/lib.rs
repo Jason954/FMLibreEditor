@@ -101,7 +101,7 @@ pub use game_pictures::GamePictures;
 pub use graphics::{GraphicsCounts, GraphicsIndex, Picture};
 pub use health::{Check, CheckResult, DateEvidence, DateFit, Health, Lock, STRUCTURE};
 pub use index::{Listed, SearchIndex};
-pub use loans::{LoanDetails, LoanEnd, LoanTerms};
+pub use loans::{LastClub, LoanDetails, LoanEnd, LoanTerms, SEASON_DAYS};
 pub use locate::{
     DatePlace, Found, Manager, NEAR_GUESS, Place, date_candidates, date_guesses, game_ui_guesses, holds_game_ui,
     holds_manager, holds_retirement_manager, manager_guesses, retirement_guesses, search_game_ui, search_manager,

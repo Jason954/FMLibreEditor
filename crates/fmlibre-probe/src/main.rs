@@ -4185,6 +4185,10 @@ fn player(session: &Session, uid: u32) -> Result<()> {
     }
     println!("  nation         {}", d.summary.nation.as_deref().unwrap_or("-"));
     println!("  club           {}", d.summary.club.as_deref().unwrap_or("-"));
+    if let Some(last) = &d.last_club {
+        let name = last.name.as_deref().unwrap_or("?");
+        println!("  last club      {name} ({}), left {}", last.uid, date(last.left));
+    }
     println!("  CA / PA        {} / {}", d.summary.current_ability, d.summary.potential_ability);
     println!("  height         {} cm", d.height_cm);
     println!(

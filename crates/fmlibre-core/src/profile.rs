@@ -830,6 +830,12 @@ pub struct PlayerLayout {
     /// Pointer to the city he was born in (see [`CityLayout`]); unset where the layout has not placed it.
     #[serde(default)]
     pub city_of_birth: Option<u64>,
+    /// Pointer to the club he left when he last moved, and the day he left it, as the game sets them when it makes a
+    /// transfer or a loan; unset where the layout has not placed them.
+    #[serde(default)]
+    pub last_club: Option<u64>,
+    #[serde(default)]
+    pub left_last_club: Option<u64>,
     pub height: u64,
     /// `i32` pounds: his transfer value, which the game shows in the player's currency as a range starting at it
     /// while his club's scouts do not know him well; 300,000,000 when he is not for sale. Unset where the layout has

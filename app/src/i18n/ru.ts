@@ -2139,6 +2139,8 @@ export const ru: Strings = {
     loanWage: (money: string, share: number) => `Клуб платит ${money} в неделю (${format(share)}% зарплаты)`,
     loanMonthlyFee: (money: string) => `Ежемесячный платёж ${money}`,
     loanOption: (money: string) => `Опция выкупа за ${money}`,
+    loanThirdClub: (club: string, date: string) =>
+      `Он ушёл из «${club}» ${date}. В трансферное окно игра отменяет аренду в третий клуб за сезон; аренда обратно в «${club}» проходит.`,
     loanDoes: [
       "Договорено сразу: игра оформит аренду, когда дойдёт до своего следующего дня",
       "В истории игрока будет аренда; на следующий день после последнего он вернётся в свой клуб",

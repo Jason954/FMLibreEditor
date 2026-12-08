@@ -2243,6 +2243,8 @@ export const de: Strings = {
     loanWage: (money: string, share: number) => `Der Verein zahlt ${money} pro Woche (${format(share)} % seines Gehalts)`,
     loanMonthlyFee: (money: string) => `Monatliche Gebühr ${money}`,
     loanOption: (money: string) => `Kaufoption über ${money}`,
+    loanThirdClub: (club: string, date: string) =>
+      `Er hat ${club} am ${date} verlassen. In einem Transferfenster sagt das Spiel eine Leihe zu einem dritten Verein derselben Saison ab; eine zurück zu ${club} klappt.`,
     loanDoes: [
       "Jetzt vereinbart: Das Spiel führt die Leihe aus, wenn es seinen nächsten Tag erreicht",
       "Seine Historie führt die Leihe auf; am Tag nach dem letzten Tag kehrt er zu seinem Verein zurück",

@@ -1072,6 +1072,7 @@ mod tests {
             ties_grow: false,
             retirement_known: false,
             retires: None,
+            last_club: None,
             clause_room: 0,
             loan: None,
         }

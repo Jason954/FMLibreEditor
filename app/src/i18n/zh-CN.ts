@@ -2356,6 +2356,8 @@ export const zhCN: Strings = {
     loanWage: (money: string, share: number) => `俱乐部每周支付 ${money}（其周薪的 ${format(share)}%）`,
     loanMonthlyFee: (money: string) => `月租借费 ${money}`,
     loanOption: (money: string) => `买断选项 ${money}`,
+    loanThirdClub: (club: string, date: string) =>
+      `他于${date}离开${club}。转会窗口期间，游戏会取消同一赛季去第三家俱乐部的租借；租回${club}则可以完成。`,
     loanDoes: [
       "现已约定：游戏到下一天时办理租借",
       "球员履历会记录这次租借，最后一天的次日回到原俱乐部",

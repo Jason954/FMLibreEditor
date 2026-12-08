@@ -455,6 +455,7 @@ function details(player: PlayerSummary): PlayerDetails {
     madeByGame: player.uid % 3 === 0,
     retires: retiresOf(player.uid),
     loan: loanOf(player),
+    lastClub: null,
     // Drawn last, so that the values above come out as before.
     morale: Math.round(7 + next() * 10),
   });
@@ -2761,6 +2762,13 @@ function planLoan(uid: number, clubUid: number, loan: LoanRequest): LoanPreview 
     monthlyFee: loan.monthlyFee,
     ...(loan.optionFee !== null && { optionFee: loan.optionFee }),
     squadStatus: own["contract.squad_status"] ?? 4,
+    // One fixture player in five moved this season, from the first club of the list that is not the one he joins.
+    ...(uid % 5 === 1 && {
+      movedFrom: (() => {
+        const from = clubs.find((c) => c.uid !== clubUid && !c.women)!;
+        return { uid: from.uid, name: from.name, left: GAME_DATE.year * 10000 + 101 };
+      })(),
+    }),
   };
 }
 

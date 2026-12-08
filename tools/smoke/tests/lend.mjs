@@ -5,6 +5,7 @@
 // an option of nothing are refused; arranging it logs a change of his club with that day and the loan's end, while he
 // stays at his club until then (the probe reads him there, not on loan); a second deal for him is refused while the
 // first stands; the undo takes it back. The game itself is not moved on: what it does on the day is checked in the game.
+// Before that, the plan of a loan of a player who moved in the last year names the club he left (#279).
 import { clubPlayers, topClubs } from "../lib/witness.mjs";
 
 export const name = "lend";
@@ -27,12 +28,73 @@ function dayAfter(number) {
   return nextDay({ year: Math.floor(number / 10000), month: Math.floor(number / 100) % 100, day: number % 100 });
 }
 
+/** The number a date ({year, month, day}) is written as, like 20261019. */
+const numberOf = (date) => date.year * 10000 + date.month * 100 + date.day;
+
+/**
+ * A player who moved in the last year (#279): the plan of a loan of his to another club names the club he left, as in a
+ * transfer window the game calls off a loan to a third club in one season; the plan of a loan back there names none.
+ * Plans only: nothing is written.
+ */
+async function thirdClub(app, report, probe, connection) {
+  const label = "the plan of a loan to a third club in a season names the club he left";
+  const tomorrow = nextDay(connection.gameDate);
+  const yearBefore = tomorrow - 10000;
+  let found = null;
+  for (const club of await topClubs(app, 12)) {
+    for (const player of await clubPlayers(app, club, 30)) {
+      const details = await app.must("player_details", { uid: player.uid });
+      const left = details.lastClub?.left;
+      if (!left || numberOf(left) <= yearBefore || details.lastClub.uid === club.uid) continue;
+      found = { player, club, last: details.lastClub };
+      break;
+    }
+    if (found) break;
+  }
+  if (!found) {
+    report.skip(label, "no player of the best known clubs moved in the last year");
+    return;
+  }
+  const { player, last } = found;
+  const printed = probe.run(["player", player.uid]).match(/^\s+last club\s+(.*)$/m)?.[1]?.trim() ?? "?";
+  report.check(`${player.name}'s last club is read as the probe reads it`, printed.includes(`(${last.uid})`), printed);
+  const others = (await topClubs(app, 12)).filter((club) => club.uid !== last.uid && club.uid !== player.clubUid);
+  const until = await app.must("season_loan_end", { uid: player.uid });
+  if (until === null) {
+    report.skip(label, `no loan end for ${player.name}`);
+    return;
+  }
+  const loan = { until, wageShare: 100, monthlyFee: 0, optionFee: null };
+  let elsewhere = null;
+  for (const club of others) {
+    const plan = await app.invoke("plan_arranged_loan", { uid: player.uid, club: club.uid, loan });
+    if (plan.ok) {
+      elsewhere = { club, plan: plan.value };
+      break;
+    }
+  }
+  if (!elsewhere) {
+    report.skip(label, `no club agreed to for ${player.name}`);
+    return;
+  }
+  report.check(label, elsewhere.plan.movedFrom?.uid === last.uid,
+    `${player.name} to ${elsewhere.club.name}: ${JSON.stringify(elsewhere.plan.movedFrom ?? null)}`);
+  const back = await app.invoke("plan_arranged_loan", { uid: player.uid, club: last.uid, loan });
+  if (back.ok) {
+    report.check("and the plan of a loan back there names none", back.value.movedFrom === undefined,
+      JSON.stringify(back.value.movedFrom ?? null));
+  } else {
+    report.skip("and the plan of a loan back there names none", back.error.code);
+  }
+}
+
 export async function run({ app, report, probe }) {
   const connection = await app.must("current_connection");
   if (!connection.arrangesLoans) {
     report.skip("arranges a loan for the game to make", "this build or system does not arrange loans");
     return;
   }
+  await thirdClub(app, report, probe, connection);
   const [from, to] = await topClubs(app, 2);
   const tomorrow = nextDay(connection.gameDate);
   // The first of the club's players the app agrees to arrange a loan for, past its best three.

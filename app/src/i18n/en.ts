@@ -2492,6 +2492,9 @@ export const en = {
     loanWage: (money: string, share: number) => `The club pays ${money} a week (${format(share)}% of his wage)`,
     loanMonthlyFee: (money: string) => `Monthly fee ${money}`,
     loanOption: (money: string) => `Option to buy for ${money}`,
+    /** The club he left this season, when the loan would make a third: in a window the game calls it off. */
+    loanThirdClub: (club: string, date: string) =>
+      `He left ${club} on ${date}. In a transfer window the game calls off a loan to a third club in one season; one back to ${club} goes.`,
     /** What arranging the loan does, one line each, in the place of `does`. */
     loanDoes: [
       "Agreed now: the game makes the loan when it reaches its next day",

@@ -2094,6 +2094,8 @@ export const ja: Strings = {
     loanWage: (money: string, share: number) => `クラブは週${money}を支払います（給与の${format(share)}%）`,
     loanMonthlyFee: (money: string) => `月額レンタル料 ${money}`,
     loanOption: (money: string) => `買い取りオプション ${money}`,
+    loanThirdClub: (club: string, date: string) =>
+      `${date}に${club}を離れています。移籍期間中は、同じシーズンの3クラブ目へのレンタルはゲームが取り消します。${club}へ戻すレンタルは成立します。`,
     loanDoes: [
       "今すぐ合意：ゲームは次の日になるとレンタルを行います",
       "履歴にレンタルが載り、最終日の翌日に元のクラブへ戻ります",

@@ -2144,6 +2144,8 @@ export const tr: Strings = {
     loanWage: (money: string, share: number) => `Kulüp haftalık ${money} öder (maaş payı %${format(share)})`,
     loanMonthlyFee: (money: string) => `Aylık bedel ${money}`,
     loanOption: (money: string) => `Satın alma opsiyonu: ${money}`,
+    loanThirdClub: (club: string, date: string) =>
+      `${date} tarihinde ${club} kulübünden ayrıldı. Transfer döneminde oyun, aynı sezonda üçüncü kulübe kiralamayı iptal eder; ${club} kulübüne kiralama geçer.`,
     loanDoes: [
       "Şimdi anlaşıldı: oyun, ertesi güne ulaşınca kiralığı yapar",
       "Oyuncunun geçmişinde kiralık görünür; son günün ertesinde kendi kulübüne döner",
