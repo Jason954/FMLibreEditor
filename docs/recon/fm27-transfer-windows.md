@@ -97,8 +97,11 @@ and must never be written.
 `+0x165bc30` returns "in a window" at once in one more case: when a game-wide rule is off, a byte among the game
 plugin's statics (`+0x53f67d4`, 1 on the save, read by the virtual function at `+0xD0` of the game's rules object that
 the static at `+0x5400690` points at). Written to 0 (through the editor's guarded write of statics) on 14 June 2032,
-the Recruitment overview's **Transfer Window** tile still read "Closed" for Empoli after the page was built again, and
-the byte was put back: the tile does not take that path, or not for the human manager's club. The object the rules as
+the Recruitment overview's **Transfer Window** tile still read "Closed" for Empoli after the page was built again (the
+game keeps what it built for a page during the day). Written to 0 again on 24 June and the game moved on a day, the tile
+read "Restricted, -100 days left", with no deal: the window is worked out as open, but with the defaults it starts from
+(1 January 1900) as its days. The byte was put back. So it is a switch the game asks, not one that opens a window as a
+club's own window opens. The object the rules as
 played point at from `+0x78` holds only lists of pointers (at its `+0x78`, `+0x90`, `+0xA8`, `+0xC0` and `+0xF0`), and
 `+0x165bc30` is several kilobytes long: where a window's days sit in it was not read.
 
