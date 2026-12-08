@@ -13,20 +13,23 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use fmlibre_core::{
     Arranged, ArrangedPlan, ArraySource, Buyer, COHESION_RANGE, CaptainRole, CaptainSet, Change, ChangeRow, Check,
     Clause, ClauseSet, ClubDetails, ClubFilter, ClubIndex, ClubMove, ClubSummary, Coded, CohesionSet,
-    CompetitionPrizes, CompetitionRules, CompetitionSubstitutes, DIRECTOR_OF_FOOTBALL, Earlier, EditError, Entity,
-    EntityArrays, ExportFormat, ExportHeader, Exported, FeePlan, Field, FixtureError, Fixtures, FmDate, GAME_EXE,
-    GAME_PLUGIN, GameInfo, GamePictures, GraphicsCounts, GraphicsIndex, HOMEGROWN_RULES, Healed, Health, Kind,
-    LOAN_EXPIRES, LOAN_OPTION_FEE, Lifted, Listed, Loan, LoanDeal, Lock, MANAGER, MoveError, MovePlan, MoveTerms,
-    NameChange, NameKind, Nation, NationalIndex, NationalSide, NationalTeamSummary, NationalUnavailable, NewContract,
-    NewStaffContract, Operation, Paid, People, PersonNames, Picture, Planned, PlayerDetails, PlayerFilter, PlayerIndex,
-    PlayerOrder, PlayerSummary, PrizeAmount, PrizeChange, PrizeError, PrizeMoney, PrizeReadError, PrizeUnavailable,
-    Progress, RECIPES, ROLES, Recipe, RecipeError, RecipePlan, RelationSet, RetirementSet, Role, RuleChange, RuleError,
-    RuleReadError, RuleUnavailable, SCOUT_POSITIONS, SENIOR_KIND, SUBSTITUTION_RULES, ScoutError, ScoutPosition,
-    ScoutRequest, Scouted, SearchIndex, Season, Session, SessionError, Skipped, Sponsorship, SponsorshipReadError,
-    SponsorshipUnavailable, SquadMember, SquadReport, SquadRule, StadiumName, StadiumRename, StaffChange, StaffDetails,
-    StaffFilter, StaffIndex, StaffOrder, StaffPlan, StaffSummary, Subject, SubstitutionChange, SubstitutionError,
-    SubstitutionRule, TacticsSet, Target, Tie, TieTarget, Timeline, competition_prizes, diagnostics_report, find_game,
-    nations, offered, sort_players, sort_staff, substitution_rule, timeline_values,
+    CompetitionPrizes, CompetitionRules, DIRECTOR_OF_FOOTBALL, Earlier, EditError, Entity, EntityArrays, ExportFormat,
+    ExportHeader, Exported, FeePlan, Field, FixtureError, Fixtures, FmDate, GAME_EXE, GAME_PLUGIN, GameInfo,
+    GamePictures, GraphicsCounts, GraphicsIndex, HOMEGROWN_RULES, Healed, Health, Kind, LOAN_EXPIRES, LOAN_OPTION_FEE,
+    Lifted, Listed, Loan, LoanDeal, Lock, MANAGER, MoveError, MovePlan, MoveTerms, NameChange, NameKind, Nation,
+    NationalIndex, NationalSide, NationalTeamSummary, NationalUnavailable, NewContract, NewStaffContract, Operation,
+    Paid, People, PersonNames, Picture, Planned, PlayerDetails, PlayerFilter, PlayerIndex, PlayerOrder, PlayerSummary,
+    PrizeAmount, PrizeChange, PrizeError, PrizeMoney, PrizeReadError, PrizeUnavailable, Progress, RECIPES, ROLES,
+    Recipe, RecipeError, RecipePlan, RelationSet, RetirementSet, Role, RuleChange, RuleError, RuleReadError,
+    RuleUnavailable, SCOUT_POSITIONS, SENIOR_KIND, ScoutError, ScoutPosition, ScoutRequest, Scouted, SearchIndex,
+    Season, Session, SessionError, Skipped, Sponsorship, SponsorshipReadError, SponsorshipUnavailable, SquadMember,
+    SquadReport, SquadRule, StadiumName, StadiumRename, StaffChange, StaffDetails, StaffFilter, StaffIndex, StaffOrder,
+    StaffPlan, StaffSummary, Subject, TacticsSet, Target, Tie, TieTarget, Timeline, competition_prizes,
+    diagnostics_report, find_game, nations, sort_players, sort_staff, timeline_values,
+};
+use fmlibre_core::{
+    CompetitionSubstitutes, SUBSTITUTION_RULES, SubstitutionChange, SubstitutionError, SubstitutionRule, offered,
+    substitution_rule,
 };
 use fmlibre_mem::{Process, find_processes, is_current_process_elevated, list_modules};
 use serde::{Deserialize, Serialize};
