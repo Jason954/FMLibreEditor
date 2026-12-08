@@ -291,17 +291,94 @@ goalkeepers among them, and no kind counts them all. A stage of a competition na
 instead, `subr` in its own record: 58 for the Premier League's league stage, 59 for the Süper Lig's (in its league
 stage and in a helper, both). Read on Game Pass 0.9.2562.0, on a save of June 2032.
 
-The rules themselves are records the game keeps in typed lists, each of two entries: `sqsr` (a record) and `SBmx`
-(`max_subs`, an `int`) or `SBal` (`subs_allowed`). One holds `SBmx` 9, the Premier League's nine substitutes.
-They were found by their keys in memory; the game registers the names `SBal` subs_allowed, `SBmx` max_subs, `srdl`
-subs_rule_for_division_level, `lsal` subs_allowed_lowered_if_not_met, `pmus` previous_matches_unused_subs_count,
-`arpg` allow_replacement_player_for_goalkeeper_injury and `RMsu` substitutions.
+The game keeps how many substitutes a match takes as a rule by number, one of 92 written into its code (0 to 91):
+`subr` in a stage's record is that number, and the game's text for a fixture is made from it ("5 subs can be used in
+3 stoppages, from a maximum of 9 named"). Read on Game Pass 0.9.2562.0 by disassembling what makes that text
+(`game_plugin+0xdacc10`): it takes the number of substitutes named from `+0x1b66d30`, those that may come on from
+`+0xf3f80`, the stoppages from a table at `+0x4b22222` and the extra substitutions of extra time or half time from
+`+0x6047b70` (a table at `+0x4b2227f`), each by the rule's number. Two of them depend on a second argument: 22 is 5 or
+7 named, 28 is 10 or 12 named and used; 91, past the end of the tables, takes their default of 5 and 5.
 
-Not known yet: the list `subr` counts in (which record is rule 58), whether `SBmx` is the number named on the bench or
-the number that may come on (`SBal`), whether several competitions share a rule (a change would then be theirs too), and
-whether a save keeps it. A team's prepared selection holds 26 places (`[selection]` in `layout.toml`), so a bench past
-that would likely break a match. A change can only be told in the game on a match day, with the team's squad picked and
-the match played.
+| Rules | Substitutes |
+|---|---|
+| 0, 4, 44, 52 | 7 named, 3 used |
+| 1, 3, 11, 12, 13, 14 | 5 named, 3 used |
+| 2 | 3 named, 3 used |
+| 5, 6 | 4 named, 3 used |
+| 7, 15, 27 | 6 named, 3 used |
+| 8, 45 | 12 named, 3 used |
+| 9 | 7 named, 7 used |
+| 10, 34, 43 | 9 named, 3 used |
+| 16 | 8 named, 5 used |
+| 17, 49 | 9 named, 5 used |
+| 18 | 15 named, 15 used |
+| 19 | 0 named, 0 used |
+| 20, 32, 51 | 7 named, 5 used |
+| 21, 80 | 7 named, 4 used |
+| 22 | 5/7 named, 3 used |
+| 23, 31, 42, 53, 91 | 5 named, 5 used |
+| 24 | 9 named, 6 used |
+| 25 | 11 named, 3 used |
+| 26 | 9 named, 4 used |
+| 28 | 10/12 named, 10/12 used |
+| 29 | 4 named, 4 used |
+| 30 | 7 named, 6 used |
+| 33 | 12 named, 6 used |
+| 35 | 12 named, 7 used |
+| 36 | 12 named, 8 used |
+| 37 | 12 named, 9 used |
+| 38 | 12 named, 10 used |
+| 39 | 12 named, 11 used |
+| 40 | 12 named, 12 used |
+| 41 | 10 named, 3 used |
+| 46 | 11 named, 6 used |
+| 47 | 9 named, 7 used |
+| 48, 57 | 12 named, 5 used |
+| 50 | 12 named, 4 used |
+| 54 | 12 named, 4 used, in 3 windows |
+| 55 | 9 named, 6 used, 3 more in extra time |
+| 56, 62 | 7 named, 5 used, in 3 windows |
+| 58, 63 | 9 named, 5 used, in 3 windows |
+| 59, 60 | 10 named, 5 used, in 3 windows |
+| 61, 67 | 12 named, 5 used, in 3 windows |
+| 64, 70 | 11 named, 5 used |
+| 65 | 11 named, 10 used |
+| 66, 68 | 10 named, 5 used |
+| 69, 79 | 11 named, 5 used, in 3 windows |
+| 71 | 6 named, 5 used, in 3 windows |
+| 72 | 6 named, 5 used |
+| 73, 75 | 15 named, 5 used, in 3 windows |
+| 74 | 15 named, 5 used |
+| 76, 77 | 7 named, 3 used, in 3 windows |
+| 78 | 5 named, 5 used, in 3 windows |
+| 81 | 12 named, 7 used, in 3 windows |
+| 82 | 15 named, 6 used, in 3 windows |
+| 83 | 12 named, 6 used, in 3 windows |
+| 84 | 15 named, 6 used |
+| 85, 87 | 9 named, 7 used, in 3 windows |
+| 86 | 10 named, 10 used |
+| 88 | 7 named, 7 used, in 3 windows |
+| 89 | 9 named, 9 used |
+| 90 | 9 named, 9 used, in 3 windows |
+
+The Premier League's stage is rule 58 (9 named, 5 used, 3 windows), Serie A's 73 (15 named, 5 used, 3 windows), the
+Süper Lig's 59 (10 named); an international friendly of June 2032 read "8 subs can be used from a maximum of 12 named"
+in the game, rule 36. No rule names more than 15, so a team's prepared selection of 26 places always holds the eleven
+and the bench.
+
+A league being played keeps its rule in its settings (`sicomps::LEAGUE_SETTINGS`, which a `LEAGUE_STAGE` points at
+from `+0xF0`): a `u8` at `+0x146`, right before the prize money per match (`[prize_money] win`). Across the 578 league
+stages of the save, the settings of this season's stage of 147 competitions hold the rule their records' `subr` names
+(58 for the Premier League, 73 for Serie A); some hold rule 1 besides, which looks like the settings of earlier seasons.
+
+The records with `SBmx` (`max_subs`) and `SBal` (`subs_allowed`) are something else: a few nations' fixture rules
+(Korea's `KOR_FIXTURE_RULES_LEAGUE` and others) list, under `MRch`, tiers of a condition (`sqsr`) and a number: 9, 8 or
+7 named, 5, 5, 4, 4 or 3 used, by how many under-22 players a team starts with, as the game's texts for them say
+("Substitutions allowed: 5 (4 if ...)").
+
+Not known yet: whether a match takes the rule from these settings when it is played (a changed rule should show in the
+fixture's text first), and whether the game sets the next season's stage up from the record again, as it does the prize
+money.
 
 ## The probe's `rules`
 
