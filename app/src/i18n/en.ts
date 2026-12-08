@@ -2466,11 +2466,15 @@ export const en = {
     arrangeChecking: "Checking the transfer… the first time, finding the game's transfers takes a few seconds.",
     /** The day the game makes the move, in the plan. */
     movesOn: (date: string) => `The game makes the move on ${date}`,
-    /** The fee in the plan: the game pays it on the day. */
+    /**
+     * A share of his next sale for the club he leaves (the game's own words), its hover note, the line the plan shows
+     * for it, and the note under a percentage out of range.
+     */
     sellOn: "Percentage Of Next Sale",
     sellOnTip: "The selling club gets this share of the fee when the player is sold again.",
     sellOnSummary: (percent: number) => `${percent}% of the next sale`,
     sellOnInvalid: "Enter a percentage from 1 to 50.",
+    /** The fee in the plan: the game pays it on the day. */
     arrangeFee: (amount: string) => `Fee ${amount}, paid by the game on the day`,
     /** The contract in the plan: the wage per week and the end date, written out. */
     arrangeContract: (wage: string, expires: string) => `Contract: ${wage} a week, until ${expires}`,
