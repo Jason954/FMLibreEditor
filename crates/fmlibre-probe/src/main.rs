@@ -310,6 +310,9 @@ enum Command {
         /// The fee in pounds.
         #[arg(long, default_value_t = 0)]
         fee: i64,
+        /// The selling club's share of the next sale, from 1 to 50 percent.
+        #[arg(long, value_name = "PERCENT")]
+        sell_on: Option<u8>,
         /// A new wage in pounds per week; his contract's otherwise.
         #[arg(long)]
         wage: Option<i64>,
@@ -1488,10 +1491,10 @@ fn run(cli: Cli) -> Result<()> {
             let session = connect(process, ArraySource::ProfileFirst)?;
             move_player(&session, uid, club, terms, fee, release, restore.then_some(hold))
         }
-        Command::Arrange { uid, club, fee, wage, expires, restore, hold } => {
+        Command::Arrange { uid, club, fee, sell_on, wage, expires, restore, hold } => {
             let expires = expires.as_deref().map(parse_iso_date).transpose()?.map(FmDate::to_number);
             let session = connect(process, ArraySource::ProfileFirst)?;
-            arrange_transfer(&session, uid, club, MoveTerms { wage, expires }, fee, restore.then_some(hold))
+            arrange_transfer(&session, uid, club, MoveTerms { wage, expires }, fee, sell_on, restore.then_some(hold))
         }
         Command::ArrangeLoan { uid, club, until, share, monthly_fee, option_fee, plan, restore, hold } => {
             let until = until.as_deref().map(parse_iso_date).transpose()?.map(FmDate::to_number);
@@ -5346,6 +5349,7 @@ fn arrange_transfer(
     club: u32,
     terms: MoveTerms,
     fee: i64,
+    sell_on: Option<u8>,
     restore_after: Option<u64>,
 ) -> Result<()> {
     let players = PlayerIndex::new(session.players()?);
@@ -5354,7 +5358,7 @@ fn arrange_transfer(
     let to = clubs.get(club).with_context(|| format!("no club with UID {club}"))?;
     let human: Vec<u32> = session.staff()?.iter().filter(|s| s.is_human).filter_map(|s| s.club_uid).collect();
     let started = std::time::Instant::now();
-    let plan = session.plan_arranged_transfer(player, to, terms, fee, &human)?;
+    let plan = session.plan_arranged_transfer(player, to, terms, fee, sell_on, &human)?;
     let from = clubs.get(plan.from_club).map_or("?", |club| club.name.as_str());
     println!(
         "{} (UID {uid}): {from} -> {}, fee £{}, offer {}, moves on {} (planned in {:.1} s)",
@@ -5372,6 +5376,9 @@ fn arrange_transfer(
         done.contract,
         done.move_day.to_number()
     );
+    if let Some(percent) = done.sell_on {
+        println!("  percentage of next sale: {percent}%");
+    }
     if let Some(hold) = restore_after {
         if hold > 0 {
             println!("  taking it back in {hold} s");

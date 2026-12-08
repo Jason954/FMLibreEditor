@@ -11,6 +11,7 @@ import {
   competitionsText,
   editText,
   leaguePrizesText,
+  moveText,
   fieldLabel,
   jobLabel,
   profileText,
@@ -76,6 +77,9 @@ function notesOf(change: LoggedChange): string[] {
   }
   if (moved?.fee !== undefined) {
     notes.push(text.fee(formatMoney(moved.fee)));
+  }
+  if (moved?.sellOn !== undefined) {
+    notes.push(moveText.sellOnSummary(moved.sellOn));
   }
   if (moved?.arranged !== undefined) {
     const day = formatDate(dateFromNumber(moved.arranged));

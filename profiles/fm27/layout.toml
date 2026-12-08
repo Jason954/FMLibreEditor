@@ -737,6 +737,9 @@ offer_later = 0x80        # date, unset
 offer_state = 0x8D        # u8: 19 agreed and waiting for its day, 20 made
 offer_kind = 0x86         # u8: 2 a transfer with a fee, 8 a free move at the end of a contract, 1 most loans (read on the Mac)
 offer_payment = 0xA8      # pointer to how the fee is paid; null pays it at once
+# Read and tested on Game Pass 0.9.2562.0, in a save of June 2032: the game pays the selling club this share on the next sale.
+payment_size = 0xD0
+payment_next_sale = 0xC4  # u8 percentage of the next sale
 entry_size = 0x48
 entry_one = 0x00          # u32 1
 entry_contract = 0x10     # pointer to the contract

@@ -151,7 +151,7 @@ impl LoanDeal {
 /// What the game is to make: a transfer for a fee, on a contract with these terms, or a loan.
 #[derive(Debug, Clone, Copy)]
 enum Deal {
-    Transfer { terms: MoveTerms, fee: i64 },
+    Transfer { terms: MoveTerms, fee: i64, sell_on: Option<u8> },
     Loan(LoanDeal),
 }
 
@@ -177,6 +177,8 @@ pub struct ArrangedPlan {
     pub to_club: u32,
     /// Pounds; none for a loan.
     pub fee: i64,
+    /// Percentage of the next sale due to the selling club.
+    pub sell_on: Option<u8>,
     /// The day the game makes the move.
     pub move_day: FmDate,
     pub offer_number: u32,
@@ -202,6 +204,8 @@ pub struct Arranged {
     /// Where the offer and the contract went.
     pub offer: u64,
     pub contract: u64,
+    /// The share read back from the offer after it was written.
+    pub sell_on: Option<u8>,
     patches: Vec<Patch>,
     /// The blocks of the game's heap the editor took, given back by an undo.
     blocks: Vec<u64>,
@@ -252,8 +256,25 @@ fn agreed_offer(t: &TransfersLayout, template: &[u8], agreed: Agreed, fee: u32, 
 fn offer_bytes(t: &TransfersLayout, template: &[u8], agreed: Agreed, fee: u32) -> Vec<u8> {
     let mut offer = agreed_offer(t, template, agreed, fee, TRANSFER_OFFER);
     offer[t.offer_flags as usize..t.offer_flags as usize + 8].copy_from_slice(&u64::from(TRANSFER_FLAGS).to_le_bytes());
-    offer[t.offer_payment as usize..t.offer_payment as usize + 8].copy_from_slice(&0u64.to_le_bytes());
+    set_offer_payment(t, &mut offer, 0);
     offer
+}
+
+fn set_offer_payment(t: &TransfersLayout, offer: &mut [u8], payment: u64) {
+    offer[t.offer_payment as usize..t.offer_payment as usize + 8].copy_from_slice(&payment.to_le_bytes());
+}
+
+fn sell_on_patch(payment: u64, offset: u64, percent: u8) -> Patch {
+    Patch { address: payment + offset, before: vec![0], after: vec![percent] }
+}
+
+fn payment_layout(t: &TransfersLayout) -> Result<(usize, u64), MoveError> {
+    match (t.payment_size, t.payment_next_sale) {
+        (Some(size), Some(offset)) if size >= 2 && offset < size => {
+            Ok((usize::try_from(size).map_err(|_| MoveError::SellOnLayout)?, offset))
+        }
+        _ => Err(MoveError::SellOnLayout),
+    }
 }
 
 /// An agreed loan offer's bytes, made from `template`, one of the game's own loan offers: the monthly fee where a
@@ -463,6 +484,23 @@ impl Session {
         self.transfers_layout().is_ok()
     }
 
+    /// Whether an arranged transfer can give the seller a share of the next sale.
+    pub fn arranges_sell_on(&self) -> bool {
+        self.transfers_layout().and_then(payment_layout).is_ok()
+    }
+
+    /// The offer's share of the next sale, if any.
+    pub fn offer_sell_on(&self, offer: u64) -> Result<Option<u8>, MoveError> {
+        let t = self.layout.transfers.as_ref().ok_or(MoveError::SellOnLayout)?;
+        let payment = self.process.read_u64(offer + t.offer_payment)?;
+        if payment == 0 {
+            return Ok(None);
+        }
+        let (_, offset) = payment_layout(t)?;
+        let percent = self.process.read_bytes(payment + offset, 1)?[0];
+        Ok((percent != 0).then_some(percent))
+    }
+
     /// Whether this version of the game, on this system, lets the editor arrange a loan for the next day.
     pub fn arranges_loans(&self) -> bool {
         self.loans_layout().is_ok()
@@ -489,9 +527,10 @@ impl Session {
         club: &ClubSummary,
         terms: MoveTerms,
         fee: i64,
+        sell_on: Option<u8>,
         human_clubs: &[u32],
     ) -> Result<ArrangedPlan, MoveError> {
-        self.plan_arranged(player, club, Deal::Transfer { terms, fee }, human_clubs)
+        self.plan_arranged(player, club, Deal::Transfer { terms, fee, sell_on }, human_clubs)
     }
 
     /// Works out arranging the loan of `player` to the senior team of `club` from the next day, on the terms `loan` (see
@@ -542,7 +581,13 @@ impl Session {
         let today = self.game_date().ok_or(MoveError::NoDate)?;
         let move_day = today.plus_days(1);
         match deal {
-            Deal::Transfer { terms, fee } => {
+            Deal::Transfer { terms, fee, sell_on } => {
+                if let Some(percent) = sell_on {
+                    if !(1..=50).contains(&percent) {
+                        return Err(MoveError::SellOn { percent });
+                    }
+                    payment_layout(t)?;
+                }
                 if !(0..=MAX_FEE).contains(&fee) {
                     return Err(MoveError::OutOfRange { field: "fee", value: fee, min: 0, max: MAX_FEE });
                 }
@@ -617,7 +662,7 @@ impl Session {
         };
 
         let (offer, offer_at, contract, contract_at, made) = match (deal, loan_layouts) {
-            (Deal::Transfer { terms, fee }, _) => {
+            (Deal::Transfer { terms, fee, .. }, _) => {
                 let &(_, model_offer) = models.first().ok_or(MoveError::NoTransfers)?;
                 let template = process.read_bytes(model_offer, t.offer_size as usize)?;
                 let fee = u32::try_from(fee).map_err(|_| MoveError::OutOfRange {
@@ -679,6 +724,10 @@ impl Session {
                 Deal::Transfer { fee, .. } => fee,
                 Deal::Loan(_) => 0,
             },
+            sell_on: match deal {
+                Deal::Transfer { sell_on, .. } => sell_on,
+                Deal::Loan(_) => None,
+            },
             move_day,
             offer_number: agreed.number,
             terms: made,
@@ -709,14 +758,29 @@ impl Session {
             .arranged_patches(t, plan, &mut blocks, &mut placed)
             .and_then(|all| self.apply_patches(&all).map(|()| all));
         match result {
-            Ok(patches) => Ok(Arranged {
-                player: plan.player,
-                move_day: plan.move_day,
-                offer: placed.0,
-                contract: placed.1,
-                patches,
-                blocks,
-            }),
+            Ok(patches) => {
+                let mut done = Arranged {
+                    player: plan.player,
+                    move_day: plan.move_day,
+                    offer: placed.0,
+                    contract: placed.1,
+                    sell_on: None,
+                    patches,
+                    blocks,
+                };
+                if plan.sell_on.is_some() {
+                    match self.offer_sell_on(done.offer) {
+                        Ok(actual) if actual == plan.sell_on => done.sell_on = actual,
+                        result => {
+                            self.undo_arranged_transfer(&done)?;
+                            return Err(result
+                                .err()
+                                .unwrap_or(MoveError::NotApplied { address: done.offer + t.offer_payment }));
+                        }
+                    }
+                }
+                Ok(done)
+            }
             Err(err) => {
                 self.give_back(&blocks);
                 Err(err)
@@ -743,7 +807,18 @@ impl Session {
     ) -> Result<Vec<Patch>, MoveError> {
         let p = &self.layout.player;
         let mut links = Patches::default();
-        let offer = self.place(&plan.offer.1, &plan.offer.0, &mut links, blocks)?;
+        let offer_bytes = if let Some(percent) = plan.sell_on {
+            let (size, offset) = payment_layout(t)?;
+            let payment = self.heap_block(size)?;
+            blocks.push(payment);
+            links.0.push(sell_on_patch(payment, offset, percent));
+            let mut bytes = plan.offer.0.clone();
+            set_offer_payment(t, &mut bytes, payment);
+            Some(bytes)
+        } else {
+            None
+        };
+        let offer = self.place(&plan.offer.1, offer_bytes.as_deref().unwrap_or(&plan.offer.0), &mut links, blocks)?;
         let contract = self.place(&plan.contract.1, &plan.contract.0, &mut links, blocks)?;
         *placed = (offer, contract);
         let entry = self.heap_block(t.entry_size as usize)?;
@@ -950,6 +1025,28 @@ mod tests {
         assert_eq!(day(t.offer_lapses), Some(20261115));
         // What the layout does not name is the model's.
         assert_eq!(offer[t.offer_size as usize - 1], 0xAA);
+    }
+
+    #[test]
+    fn a_sell_on_offer_points_to_its_payment_record() {
+        let t = layout();
+        let today = FmDate::from_number(20320601).unwrap();
+        let template = vec![0xAA; t.offer_size as usize];
+        let mut offer = offer_bytes(&t, &template, agreed(today), 30_000_000);
+        let payment = 0x1234_5678u64;
+        set_offer_payment(&t, &mut offer, payment);
+        let offset = t.offer_payment as usize;
+        assert_eq!(&offer[offset..offset + 8], &payment.to_le_bytes());
+        let offset = t.offer_fee as usize;
+        assert_eq!(&offer[offset..offset + 4], &30_000_000u32.to_le_bytes());
+        let (size, offset) = payment_layout(&t).expect("the Windows payment layout");
+        let patch = sell_on_patch(payment, offset, 25);
+        let mut record = vec![0; size];
+        let byte = (patch.address - payment) as usize;
+        assert_eq!(&record[byte..byte + 1], &patch.before);
+        record[byte..byte + 1].copy_from_slice(&patch.after);
+        assert_eq!(&record[0xC4..0xC6], &[25, 0]);
+        assert_eq!(record.iter().filter(|&&byte| byte != 0).count(), 1);
     }
 
     #[test]

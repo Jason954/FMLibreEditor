@@ -66,6 +66,7 @@ import {
   PLAN_DELAY,
   termNote,
   termsOf,
+  type Verdict,
 } from "./moveTerms";
 import { ReputationMeter } from "./ProfileParts";
 import type {
@@ -240,9 +241,9 @@ const makerLabel = (row: RoomMaker) =>
     .filter(Boolean)
     .join(" · ");
 
-/** The same for an arranged transfer: the club, the terms and the fee, under a prefix that no move plan has. */
-const arrangeKey = (club: number, terms: MoveTerms, fee: number | undefined) =>
-  `arrange:${planKey(club, terms, fee, undefined)}`;
+/** The club and all the terms of an arranged transfer, under a prefix that no move plan has. */
+const arrangeKey = (club: number, terms: MoveTerms, fee: number | undefined, sellOn: number | undefined) =>
+  `arrange:${planKey(club, terms, fee, undefined)}:${sellOn ?? ""}`;
 
 /** The same for an arranged loan: the club and the loan's terms, under a prefix of its own. */
 const loanKey = (club: number, loan: LoanRequest) =>
@@ -515,7 +516,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
   const staff = kind === "staff";
   const signing = player.club === null;
   // Only a player who has a club can be transferred by the game, and only where the editor can arrange it.
-  const { arrangesTransfers, arrangesLoans } = useContext(EditorContext);
+  const { arrangesTransfers, arrangesLoans, arrangesSellOn } = useContext(EditorContext);
   const canArrange = !staff && !signing && arrangesTransfers;
   const canLoan = !staff && !signing && arrangesLoans;
   // The job a member of staff has now, if any.
@@ -553,6 +554,8 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
   const [wageText, setWageText] = useState(wasWageShown === null ? "" : String(wasWageShown));
   const [expiresText, setExpiresText] = useState(wasExpires === null ? "" : isoFromNumber(wasExpires));
   const [feeText, setFeeText] = useState("");
+  const [sellOnText, setSellOnText] = useState("");
+  const [badSellOnInput, setBadSellOnInput] = useState(false);
   // A loan's inputs: the last day (from the game's own loans once the mode is shown), the share of the wage the club
   // pays in percent, the monthly fee and the option to buy, both in the chosen currency.
   const [untilText, setUntilText] = useState("");
@@ -597,9 +600,16 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
   const wageVerdict = judgeWage(wageText, wasWageShown);
   const expiresVerdict = judgeExpires(expiresText, wasExpires);
   const feeVerdict = judgeFee(feeText);
+  const showSellOn = mode === "arrange" && canArrange && arrangesSellOn;
+  const sellOn = showSellOn && sellOnText !== "" ? Number(sellOnText) : undefined;
+  const invalidSellOn =
+    showSellOn && (badSellOnInput || (sellOn !== undefined && (!Number.isInteger(sellOn) || sellOn < 1 || sellOn > 50)));
   const valid =
     !hasTerms ||
-    (wageVerdict.status !== "invalid" && expiresVerdict.status !== "invalid" && feeVerdict.status !== "invalid");
+    (wageVerdict.status !== "invalid" &&
+      expiresVerdict.status !== "invalid" &&
+      feeVerdict.status !== "invalid" &&
+      !invalidSellOn);
   const wage = hasTerms && wageVerdict.status === "changed" ? toPounds(wageVerdict.value) : undefined;
   const expires = hasTerms && expiresVerdict.status === "changed" ? expiresVerdict.value : undefined;
   const fee = !staff && !signing && feeVerdict.status === "changed" ? toPounds(feeVerdict.value) : undefined;
@@ -676,7 +686,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
         : null
       : arrange
         ? club !== null && valid
-          ? arrangeKey(club.uid, terms, fee)
+          ? arrangeKey(club.uid, terms, fee, sellOn)
           : null
         : club !== null && valid && !needsJob && (fullClub === null || release !== undefined)
           ? planKey(club.uid, terms, fee, release, askedJob)
@@ -695,7 +705,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
         loanMode
           ? arrangeLoan(player.uid, club.uid, loanRequest as LoanRequest)
           : arrange
-            ? arrangeTransfer(player.uid, club.uid, terms, fee)
+            ? arrangeTransfer(player.uid, club.uid, terms, fee, sellOn)
             : staff
               ? moveStaff(player.uid, club.uid, askedJob, staffTerms)
               : movePlayer(player.uid, club.uid, terms, fee, release));
@@ -798,11 +808,11 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
     const asked = termsOf(wage, expires);
     const answer = (result: Planned["outcome"]) => {
       if (!cancelled) {
-        setPlanned({ key: arrangeKey(club.uid, asked, fee), outcome: result });
+        setPlanned({ key: arrangeKey(club.uid, asked, fee, sellOn), outcome: result });
       }
     };
     const timer = setTimeout(() => {
-      planArrangedTransfer(player.uid, club.uid, asked, fee).then(
+      planArrangedTransfer(player.uid, club.uid, asked, fee, sellOn).then(
         (made) => answer({ arranged: made }),
         (e) => answer({ error: describeError(e) }),
       );
@@ -811,7 +821,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [arrange, player.uid, club, valid, wage, expires, fee, replans]);
+  }, [arrange, player.uid, club, valid, wage, expires, fee, sellOn, replans]);
 
   // The same for a loan arranged for the game: asked again only for a change of the club or the loan's terms.
   useEffect(() => {
@@ -999,6 +1009,11 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
     contract?.expires ? formatDate(contract.expires) : null,
   );
 
+  const sellOnVerdict: Verdict = invalidSellOn
+    ? { status: "invalid" }
+    : sellOn === undefined
+      ? { status: "same" }
+      : { status: "changed", value: sellOn };
   const feeNote =
     feeVerdict.status === "invalid" ? { message: text.feeInvalid(formatAmount(MAX_FEE_SHOWN)), invalid: true } : null;
 
@@ -1007,6 +1022,9 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
     const lines = [text.route(made.from.name, made.to.name), text.movesOn(formatDate(dateFromNumber(made.moveDay)))];
     if (made.fee > 0) {
       lines.push(text.arrangeFee(formatMoney(made.fee)));
+    }
+    if (made.sellOn !== undefined) {
+      lines.push(text.sellOnSummary(made.sellOn));
     }
     const { wage: pounds, expires: end } = made.contract;
     lines.push(text.arrangeContract(formatMoney(pounds), formatDate(dateFromNumber(end))));
@@ -1319,6 +1337,34 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
                     {feeNote ? feeNote.message : text.feeHint}
                   </p>
                 </div>
+                {showSellOn && (
+                  <div className="move-term" data-tip={text.sellOnTip}>
+                    <label htmlFor={id("sell-on")}>{text.sellOn}</label>
+                    <span className="move-money">
+                      <input
+                        id={id("sell-on")}
+                        className={`${inputClass(sellOnVerdict)} move-sell-on`}
+                        type="number"
+                        min={1}
+                        max={50}
+                        step={1}
+                        value={sellOnText}
+                        readOnly={moving}
+                        aria-invalid={invalidSellOn || undefined}
+                        aria-describedby={invalidSellOn ? id("sell-on-note") : undefined}
+                        onChange={(e) => {
+                          setSellOnText(e.currentTarget.value);
+                          setBadSellOnInput(e.currentTarget.validity.badInput);
+                        }}
+                        onWheel={(e) => e.currentTarget.blur()}
+                      />
+                      <span className="move-unit" aria-hidden="true">
+                        %
+                      </span>
+                    </span>
+                    {invalidSellOn && <p id={id("sell-on-note")} className="move-note invalid">{text.sellOnInvalid}</p>}
+                  </div>
+                )}
               </div>
             </section>
           )}

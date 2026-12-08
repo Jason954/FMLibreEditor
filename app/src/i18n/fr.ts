@@ -360,6 +360,8 @@ const errors: ErrorTexts = {
   "sign.noDate": () => "L'éditeur ne parvient pas à lire la date du jeu, à laquelle commence le nouveau contrat.",
   "loan.end": (p) => `Le prêt doit se terminer après son arrivée et au plus tard avec son contrat\u00a0: entre le ${dayText(p.earliest)} et le ${dayText(p.latest)}.`,
   "loan.noModel": () => "Le jeu n'a pas de prêt à lui en cours sur lequel modeler celui-ci. Réessayez après un jour de jeu.",
+  "move.sellOn": () => "Saisissez un pourcentage de 1 à 50.",
+  "move.sellOnLayout": () => "Cette version du jeu ne gère pas la clause de revente.",
   "move.outOfRange": (p) =>
     `${p.value} n'est pas une valeur valide pour ${quoted(p.field)}\u00a0: ce champ accepte de ${p.min} à ${p.max}.`,
   "move.changed": () => `Le jeu a modifié cette mémoire entre-temps\u00a0; ${reload}.`,
@@ -2249,6 +2251,10 @@ export const fr: Strings = {
       "effectuera\u00a0: Déplacer maintenant le déplace aussitôt.",
     arrangeChecking: "Vérification du transfert… la première fois, retrouver les transferts du jeu prend quelques secondes.",
     movesOn: (date) => `Le jeu effectue le déplacement le ${date}`,
+    sellOn: "Pourcentage sur prochaine vente",
+    sellOnTip: "Le club vendeur reçoit cette part de l’indemnité à la prochaine vente.",
+    sellOnSummary: (percent: number) => `${percent} % de la prochaine vente`,
+    sellOnInvalid: "Saisissez un pourcentage de 1 à 50.",
     arrangeFee: (amount) => `Montant\u00a0: ${amount}, payé par le jeu ce jour-là`,
     arrangeContract: (wage, expires) => `Contrat\u00a0: ${wage} par semaine jusqu'au ${expires}`,
     arrangeDoes: [

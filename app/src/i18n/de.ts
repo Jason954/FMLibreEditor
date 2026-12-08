@@ -337,6 +337,8 @@ const errors: ErrorTexts = {
   "sign.noDate": () => "Der Editor kann das Spieldatum nicht lesen, mit dem ein neuer Vertrag beginnt.",
   "loan.end": (p) => `Die Leihe muss nach seinem Wechsel enden, spätestens mit seinem Vertrag: zwischen ${dayText(p.earliest)} und ${dayText(p.latest)}.`,
   "loan.noModel": () => "Das Spiel hat keine eigene laufende Leihe als Vorlage für diese. Versuchen Sie es nach einem Tag erneut.",
+  "move.sellOn": () => "Gib einen Prozentsatz von 1 bis 50 ein.",
+  "move.sellOnLayout": () => "Diese Spielversion unterstützt keine Weiterverkaufsbeteiligung.",
   "move.outOfRange": (p) =>
     `${p.value} ist kein gültiger Wert für ${field(p.field)}: Erlaubt sind ${p.min} bis ${p.max}.`,
   "move.changed": () => `Das Spiel hat diesen Speicher inzwischen geändert; ${reload}.`,
@@ -2224,6 +2226,10 @@ export const de: Strings = {
       "Jetzt verschieben verschiebt den Spieler sofort.",
     arrangeChecking: "Transfer wird geprüft… beim ersten Mal dauert es einige Sekunden, die Transfers des Spiels zu finden.",
     movesOn: (date) => `Das Spiel führt den Wechsel am ${date} aus`,
+    sellOn: "Beteiligung am Weiterverkauf",
+    sellOnTip: "Der abgebende Verein erhält diesen Anteil an der nächsten Ablöse.",
+    sellOnSummary: (percent: number) => `${percent} % der nächsten Ablöse`,
+    sellOnInvalid: "Gib einen Prozentsatz von 1 bis 50 ein.",
     arrangeFee: (amount) => `Ablöse ${amount}, am Tag vom Spiel bezahlt`,
     arrangeContract: (wage, expires) => `Vertrag: ${wage} pro Woche bis ${expires}`,
     arrangeDoes: [

@@ -4172,6 +4172,10 @@ button.destroy[aria-disabled="true"]:hover {
   appearance: textfield;
 }
 
+.move-input.move-sell-on[type="number"] {
+  width: 4rem;
+}
+
 .move-input[type="number"]::-webkit-inner-spin-button,
 .move-input[type="number"]::-webkit-outer-spin-button {
   margin: 0;

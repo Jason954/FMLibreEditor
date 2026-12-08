@@ -2627,7 +2627,10 @@ function movePlayer(uid: number, clubUid: number, terms: MoveTerms, fee?: number
  * `plan_arranged_transfer`: the checks of a move that the fixtures can have (the terms, the clubs' kinds), and what the
  * game would make on its next day: the contract is the terms given, or the player's own.
  */
-function planArranged(uid: number, clubUid: number, terms: MoveTerms, fee?: number): ArrangedPreview {
+function planArranged(uid: number, clubUid: number, terms: MoveTerms, fee?: number, sellOn?: number): ArrangedPreview {
+  if (sellOn !== undefined && (!Number.isInteger(sellOn) || sellOn < 1 || sellOn > 50)) {
+    throw failure("move.sellOn", "Enter a percentage from 1 to 50.");
+  }
   const player = players.find((p) => p.uid === uid);
   if (!player) {
     throw notFound("player", uid);
@@ -2643,6 +2646,7 @@ function planArranged(uid: number, clubUid: number, terms: MoveTerms, fee?: numb
     from: moved.from!,
     to: moved.to,
     fee: fee ?? 0,
+    sellOn,
     moveDay: numberFromDate(addDays(GAME_DATE, 1)),
     contract: {
       wage: terms.wage ?? own["contract.wage"] ?? 0,
@@ -2656,8 +2660,8 @@ function planArranged(uid: number, clubUid: number, terms: MoveTerms, fee?: numb
  * `arrange_transfer`: logs the transfer as a change of the player's `club`, as a move is logged, but leaves him where
  * he is: the game moves him on its next day.
  */
-function arrangePlayer(uid: number, clubUid: number, terms: MoveTerms, fee?: number): LoggedChange {
-  const preview = planArranged(uid, clubUid, terms, fee);
+function arrangePlayer(uid: number, clubUid: number, terms: MoveTerms, fee?: number, sellOn?: number): LoggedChange {
+  const preview = planArranged(uid, clubUid, terms, fee, sellOn);
   const player = players.find((p) => p.uid === uid)!;
   const id = changes.length + 1;
   moveUndo.set(id, {
@@ -2683,6 +2687,7 @@ function arrangePlayer(uid: number, clubUid: number, terms: MoveTerms, fee?: num
       to: preview.to.name,
       ...(preview.fee > 0 && { fee: preview.fee }),
       arranged: preview.moveDay,
+      sellOn: preview.sellOn,
     },
   };
   changes.push(logged);
@@ -4968,6 +4973,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         madeByGameKnown: true,
         arrangesTransfers: true,
         arrangesLoans: true,
+        arrangesSellOn: true,
         health: mockHealth(),
       };
       mockConnection = info;
@@ -5316,11 +5322,11 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     }
     case "plan_arranged_transfer": {
       const terms = (args?.terms ?? {}) as MoveTerms;
-      return planArranged(Number(args?.uid), Number(args?.club), terms, args?.fee as number) as T;
+      return planArranged(Number(args?.uid), Number(args?.club), terms, args?.fee as number, args?.sellOn as number) as T;
     }
     case "arrange_transfer": {
       const terms = (args?.terms ?? {}) as MoveTerms;
-      return arrangePlayer(Number(args?.uid), Number(args?.club), terms, args?.fee as number) as T;
+      return arrangePlayer(Number(args?.uid), Number(args?.club), terms, args?.fee as number, args?.sellOn as number) as T;
     }
     case "season_loan_end":
       return seasonLoanEnd(Number(args?.uid)) as T;

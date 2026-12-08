@@ -256,6 +256,23 @@ half as large again, as the game grows its own.
 with a fee, 8 for a free move at the end of a contract and 1 for most loans, as its entry's kind (`+0x41`) is 2, 7 or 1.
 So the model is a transfer with a fee, agreed or made, before an agreed free move, and the editor writes 2 there.
 
+### A share of the next sale
+
+On Windows Game Pass FM 27.1.1 (0.9.2562.0), in a save from June 2032,
+the `FULL_TRANSFER_OFFER` pointer at `+0xA8` leads to a 0xD0-byte payment record on the game’s heap.
+The game rule `IS_SELL_ON_CLAUSE_PRESENT_IN_TRANSFER_OFFER` reads two u8 fields.
+The byte at +0xC4 gives the percentage of the next sale. The byte at +0xC5 gives the percentage of the profit on that sale.
+One free transfer’s payment record contained only zeros apart from 30 at +0xC4.
+Of 3,236 offers in the save, 140 had a share, ranging from 5% to 30%.
+
+In a live test, the editor arranged Elliot Anderson’s £30M transfer from Manchester City to Real Madrid
+with 25 at +0xC4 in an otherwise zeroed payment record. The game made the move the next day and kept
+the payment record on the made offer. When the editor then arranged his £40M move to Bayern with no
+payment record, Manchester City’s players sold rose by £10,000,000, Real Madrid’s transfer expenditure
+rose by £12M (£10M for the share and £2M for solidarity), and Bayern paid £40M. The obligation stayed
+on the made offer and Anderson’s contract gained no clause. The profit byte was untested, so the editor
+offers only the share of the next sale.
+
 ### On the Mac
 
 Read on Steam build 26620374, Apple silicon, on the Arsenal save of 16 July 2027, which the game had just loaded:

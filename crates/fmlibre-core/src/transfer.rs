@@ -371,6 +371,12 @@ pub enum MoveError {
     NoDate,
     /// The editor cannot find the game's transfer manager, or its lists do not check out, in this version of the game.
     NoTransfers,
+    /// A share of the next sale must be between 1% and 50%.
+    SellOn {
+        percent: u8,
+    },
+    /// This build does not place the payment record for a share of the next sale.
+    SellOnLayout,
     /// The player has a move agreed, or an offer the selling club or he has yet to answer.
     DealUnderWay,
     /// A loan must end after the day he joins, and no later than his contract: between these days, as numbers like
@@ -539,6 +545,8 @@ impl fmt::Display for MoveError {
             MoveError::NoTransfers => {
                 f.write_str("the editor cannot find where the game keeps its transfers in this version of the game")
             }
+            MoveError::SellOn { percent } => write!(f, "the share of the next sale must be between 1% and 50%, got {percent}%"),
+            MoveError::SellOnLayout => f.write_str("this game build does not support a share of the next sale"),
             MoveError::DealUnderWay => f.write_str("the player already has a move agreed, or an offer not yet answered"),
             MoveError::LoanEnd { earliest, latest } => write!(
                 f,
@@ -620,6 +628,8 @@ impl Coded for MoveError {
             MoveError::NoStaffModel { .. } => "staff.noModel",
             MoveError::NoDate => "sign.noDate",
             MoveError::NoTransfers => "arrange.unknown",
+            MoveError::SellOn { .. } => "move.sellOn",
+            MoveError::SellOnLayout => "move.sellOnLayout",
             MoveError::DealUnderWay => "arrange.underWay",
             MoveError::LoanEnd { .. } => "loan.end",
             MoveError::NoLoanModel => "loan.noModel",

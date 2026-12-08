@@ -89,4 +89,21 @@ export async function run({ app, report, probe }) {
   const after = await app.invoke("plan_arranged_transfer", { uid: player.uid, club: to.uid, terms: {}, fee });
   report.check("the undo takes it back: he can be planned again", after.ok, after.ok ? "" : after.error.code);
   report.check("and he is still at his club", probedClub(probe, player.uid).startsWith(from.name.slice(0, 20)));
+
+  if (!connection.arrangesSellOn) {
+    report.skip("arranges a transfer with a share of the next sale", "this build does not place the payment record");
+    return;
+  }
+  const sellOn = 20;
+  const request = { uid: player.uid, club: to.uid, terms: {}, fee, sellOn };
+  const withShare = await app.must("plan_arranged_transfer", request);
+  report.check("the plan shows the share of the next sale", withShare.sellOn === sellOn, String(withShare.sellOn));
+  const agreed = await app.must("arrange_transfer", request);
+  try {
+    report.check("the share read back from the offer is logged", agreed.moved?.sellOn === sellOn, JSON.stringify(agreed.moved));
+  } finally {
+    await app.must("undo_change", { id: agreed.id });
+  }
+  const replanned = await app.invoke("plan_arranged_transfer", request);
+  report.check("the transfer with a share can be planned again after undo", replanned.ok, replanned.ok ? "" : replanned.error.code);
 }

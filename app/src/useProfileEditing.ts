@@ -32,6 +32,7 @@ export interface EditorState {
   arrangesTransfers: boolean;
   /** Whether it can arrange a loan the same way (see `arrangeLoan`). */
   arrangesLoans: boolean;
+  arrangesSellOn: boolean;
   /** Called after changes were written or undone: the lists, the open profile and the change log read again. */
   onEdited: () => void;
 }
@@ -41,6 +42,7 @@ export const EditorContext = createContext<EditorState>({
   readOnlyNote: "",
   arrangesTransfers: false,
   arrangesLoans: false,
+  arrangesSellOn: false,
   onEdited: () => {},
 });
 
