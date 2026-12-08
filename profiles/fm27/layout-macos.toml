@@ -43,6 +43,11 @@ made_by_game = 0x3A0
 # Pointer to the city he was born in (see [city]): Regensburg, Germany, for Yıldız. On the Arsenal save every player
 # but two has one, 8,007 cities in all.
 city_of_birth = 0x2C8
+# The club he left when he last moved and the day he left it (see layout.toml), in the person, 0x40 earlier than on
+# Windows. Read on Steam build 26797085 (Apple silicon, the Arsenal save of 18 July 2027): Gonzalo Tapia's São Paulo
+# (SPO in the game), left on 17 July 2027, the day the game made his move to Parma. 27,215 of 40,316 players have one.
+last_club = 0x350          # club pointer
+left_last_club = 0x364     # u16 day of year (low 9 bits) + u16 year
 
 height = 0x226            # u16, centimetres
 match_sharpness = 0x250   # u16, 0..10000
