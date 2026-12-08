@@ -18,14 +18,14 @@ use fmlibre_core::{
     GamePictures, GraphicsCounts, GraphicsIndex, HOMEGROWN_RULES, Healed, Health, Kind, LOAN_EXPIRES, LOAN_OPTION_FEE,
     Lifted, Listed, Loan, LoanDeal, Lock, MANAGER, MoveError, MovePlan, MoveTerms, NameChange, NameKind, Nation,
     NationalIndex, NationalSide, NationalTeamSummary, NationalUnavailable, NewContract, NewStaffContract, Operation,
-    Paid, People, PersonNames, Picture, Planned, PlayerDetails, PlayerFilter, PlayerIndex, PlayerOrder, PlayerSummary,
-    PrizeAmount, PrizeChange, PrizeError, PrizeMoney, PrizeReadError, PrizeUnavailable, Progress, RECIPES, ROLES,
-    Recipe, RecipeError, RecipePlan, RelationSet, RetirementSet, Role, RuleChange, RuleError, RuleReadError,
-    RuleUnavailable, SCOUT_POSITIONS, SENIOR_KIND, ScoutError, ScoutPosition, ScoutRequest, Scouted, SearchIndex,
-    Season, Session, SessionError, Skipped, Sponsorship, SponsorshipReadError, SponsorshipUnavailable, SquadMember,
-    SquadReport, SquadRule, StadiumName, StadiumRename, StaffChange, StaffDetails, StaffFilter, StaffIndex, StaffOrder,
-    StaffPlan, StaffSummary, Subject, TacticsSet, Target, Tie, TieTarget, Timeline, competition_prizes,
-    diagnostics_report, find_game, nations, sort_players, sort_staff, timeline_values,
+    Paid, People, PersonNames, Picture, Planned, PlayerDetails, PlayerIndex, PlayerListFilter, PlayerOrder,
+    PlayerSummary, PrizeAmount, PrizeChange, PrizeError, PrizeMoney, PrizeReadError, PrizeUnavailable, Progress,
+    RECIPES, ROLES, Recipe, RecipeError, RecipePlan, RelationSet, RetirementSet, Role, RuleChange, RuleError,
+    RuleReadError, RuleUnavailable, SCOUT_POSITIONS, SENIOR_KIND, ScoutError, ScoutPosition, ScoutRequest, Scouted,
+    SearchIndex, Season, Session, SessionError, Skipped, Sponsorship, SponsorshipReadError, SponsorshipUnavailable,
+    SquadMember, SquadReport, SquadRule, StadiumName, StadiumRename, StaffChange, StaffDetails, StaffFilter,
+    StaffIndex, StaffOrder, StaffPlan, StaffSummary, Subject, TacticsSet, Target, Tie, TieTarget, Timeline,
+    competition_prizes, diagnostics_report, find_game, nations, sort_players, sort_staff, timeline_values,
 };
 use fmlibre_mem::{Process, find_processes, is_current_process_elevated, list_modules};
 use serde::{Deserialize, Serialize};
@@ -3516,7 +3516,7 @@ impl From<LoanRequest> for LoanDeal {
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "camelCase", default)]
 struct Filters {
-    player_filter: Option<PlayerFilter>,
+    player_filter: Option<PlayerListFilter>,
     staff_filter: Option<StaffFilter>,
     club_filter: Option<ClubFilter>,
 }
@@ -4052,7 +4052,7 @@ fn search_players(
     state: State<'_, AppState>,
     query: String,
     limit: usize,
-    filter: Option<PlayerFilter>,
+    filter: Option<PlayerListFilter>,
     order: Option<PlayerOrder>,
 ) -> Result<Page<fmlibre_core::PlayerSummary>, Failure> {
     let guard = state.0.lock()?;
@@ -4348,7 +4348,7 @@ struct CompetitionRulesSet {
 async fn export_players(
     app: tauri::AppHandle,
     query: String,
-    filter: Option<PlayerFilter>,
+    filter: Option<PlayerListFilter>,
     order: Option<PlayerOrder>,
     format: ExportFormat,
 ) -> Result<ExportReport, Failure> {

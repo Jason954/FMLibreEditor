@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use fmlibre_mem::{Module, Process, is_user_pointer};
-use serde::Serialize;
+use serde::{Serialize, Serializer};
 
 use crate::calibrate::ArrayRef;
 use crate::date::FmDate;
@@ -9,6 +9,7 @@ use crate::details::{ATTRIBUTE_GROUPS, Attribute, POSITIONS};
 use crate::filter::attribute_keys;
 use crate::index::{Listed, SearchIndex};
 use crate::profile::{Layout, PlayerLayout};
+use crate::scouting::{NOT_FOR_SALE, known_value};
 use crate::text::{Memo, display_name, is_name_like, read_fm_string, read_name_entry};
 use crate::youth_intake::MADE_BY_GAME;
 
@@ -51,7 +52,7 @@ pub struct PlayerSummary {
     #[serde(skip)]
     pub loan_listed: bool,
     /// His transfer value in pounds, where the layout places it (see [`PlayerLayout::transfer_value`]).
-    #[serde(skip)]
+    #[serde(flatten, serialize_with = "serialize_transfer_value")]
     pub transfer_value: Option<i32>,
     /// Whether this is a woman, for the list's filter; unknown where the layout does not place the gender flags.
     #[serde(skip)]
@@ -66,6 +67,17 @@ pub struct PlayerSummary {
     /// How far this object's person block is shifted (see [`PlayerLayout::person_block_shifts`]).
     #[serde(skip)]
     pub shift: u64,
+}
+
+fn serialize_transfer_value<S: Serializer>(raw: &Option<i32>, serializer: S) -> Result<S::Ok, S::Error> {
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct TransferValue {
+        value: Option<i32>,
+        not_for_sale: bool,
+    }
+
+    TransferValue { value: known_value(*raw), not_for_sale: *raw == Some(NOT_FOR_SALE) }.serialize(serializer)
 }
 
 impl Listed for PlayerSummary {
@@ -357,6 +369,26 @@ mod tests {
         other.take_values(&summary(7, 0x2000, 140, 15));
         other.take_values(&summary(8, 0x1000, 140, 15));
         assert_eq!((other.current_ability, other.attributes[0]), (120, 10));
+    }
+
+    #[test]
+    fn a_list_row_serializes_the_value_and_keeps_internal_fields_private() {
+        let mut row = summary(7, 0x1000, 120, 10);
+        for (raw, value, not_for_sale) in [
+            (Some(1_000), Some(1_000), false),
+            (Some(0), Some(0), false),
+            (Some(NOT_FOR_SALE), None, true),
+            (Some(-1), None, false),
+            (None, None, false),
+        ] {
+            row.transfer_value = raw;
+            let json = serde_json::to_value(&row).unwrap();
+            assert_eq!(json.get("value"), Some(&serde_json::json!(value)));
+            assert_eq!(json["notForSale"], not_for_sale);
+            for key in ["address", "nationAddress", "shift", "transferValue"] {
+                assert!(json.get(key).is_none(), "unexpected {key}");
+            }
+        }
     }
 
     #[test]

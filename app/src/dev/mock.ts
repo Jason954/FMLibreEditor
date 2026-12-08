@@ -251,6 +251,7 @@ const { players, ratings, women } = (() => {
     const nation = pick(NATIONS);
     const club = next() < 0.9 ? pick(CLUBS) : null;
     const potentialAbility = Math.min(200, ca + Math.round(next() * 40));
+    const notForSale = club !== null && i % 40 === 0;
     // Positions and contract are drawn from a generator of their own, so the other fields of each player come out as before.
     const own = random(uid ^ 0x5a5a5a);
     ratings[uid] = positionRatings(own, isKeeper(uid));
@@ -265,6 +266,8 @@ const { players, ratings, women } = (() => {
       contractExpires: club === null ? null : contractEnd(own),
       currentAbility: ca,
       potentialAbility,
+      value: notForSale ? null : club === null ? 0 : ca ** 3 * 9,
+      notForSale,
     };
   });
   // The women are drawn from a generator of their own, so the men come out as before.
@@ -292,6 +295,8 @@ const { players, ratings, women } = (() => {
       contractExpires: club === null ? null : contractEnd(own),
       currentAbility: ca,
       potentialAbility: Math.min(200, ca + Math.round(nextWoman() * 40)),
+      value: club === null ? 0 : ca ** 3,
+      notForSale: false,
     };
   });
   const women = new Set(womenPlayers.map((p) => p.uid));
@@ -320,6 +325,8 @@ const { players, ratings, women } = (() => {
       contractExpires: { year: 2029, month: 6, day: 30 },
       currentAbility: ca,
       potentialAbility: Math.min(200, ca + 25 + Math.round(nextYouth() * 85)),
+      value: null,
+      notForSale: false,
     };
   });
   return { players: [...players, ...womenPlayers, ...academy], ratings, women };
@@ -4605,6 +4612,8 @@ function matchesPlayerFilter(p: PlayerSummary, f: PlayerFilter): boolean {
     (f.maxAge === undefined || (p.age !== null && p.age <= f.maxAge)) &&
     (f.minCurrentAbility === undefined || p.currentAbility >= f.minCurrentAbility) &&
     (f.minPotentialAbility === undefined || p.potentialAbility >= f.minPotentialAbility) &&
+    (f.minValue === undefined || (p.value !== null && p.value >= f.minValue)) &&
+    (f.maxValue === undefined || (p.value !== null && p.value <= f.maxValue)) &&
     contains(p.nation, f.nation) &&
     contains(p.club, f.club) &&
     (f.clubUid === undefined || p.clubUid === f.clubUid) &&
@@ -4647,6 +4656,8 @@ function playerComparator({ by, ascending }: PlayerOrder): (a: PlayerSummary, b:
         return p.club && fold(p.club);
       case "contractExpires":
         return p.contractExpires && dayNumber(p.contractExpires);
+      case "value":
+        return p.value;
     }
   };
   return (a, b) => {

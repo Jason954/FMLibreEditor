@@ -960,6 +960,7 @@ export const en = {
       born: "Born",
       currentAbility: "CA",
       potentialAbility: "PA",
+      value: "Value",
       uid: "UID",
     } satisfies Record<PlayerSort | "positions" | "born" | "uid", string>,
     /** Hover text of a column header that sorts the list; `by` is a name from `sortNames`. */
@@ -973,7 +974,9 @@ export const en = {
       nation: "nation",
       club: "club",
       contractExpires: "contract end",
+      value: "value",
     } satisfies Record<PlayerSort, string>,
+    notForSale: "Not for sale",
     /** The filters; the staff list has those that are not about players too (see FilterBar.tsx). */
     filters: {
       /** The button that shows or hides the filters. */
@@ -998,6 +1001,8 @@ export const en = {
       minCurrentAbilityTitle: "Minimum current ability",
       minPotentialAbility: "Min PA",
       minPotentialAbilityTitle: "Minimum potential ability",
+      minValue: "Min value",
+      maxValue: "Max value",
       /** The hint in an empty ability input: what it accepts. */
       abilityPlaceholder: "1–200",
       nation: "Nation",

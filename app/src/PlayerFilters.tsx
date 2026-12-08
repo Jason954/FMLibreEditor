@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AttributeFilters, PLAYER_ATTRIBUTES } from "./AttributeFilters";
+import { toPounds } from "./currency";
 import {
   AbilityInput,
   AgeInputs,
@@ -11,8 +12,10 @@ import {
   NO_PERSON_FILTERS,
   TextInput,
   toPersonFilter,
+  whole,
   type PersonFilterFields,
 } from "./FilterBar";
+import { currencySymbol } from "./format";
 import { playerListText, POSITION_LABELS, type PositionKey } from "./labels";
 import type { PlayerFilter } from "./types";
 
@@ -30,6 +33,8 @@ export type Newgens = "" | "only" | "excluded";
 export interface PlayerFilterFields extends PersonFilterFields {
   /** A position key. */
   position: string;
+  minValue: string;
+  maxValue: string;
   freeAgents: boolean;
   transferListed: boolean;
   loanListed: boolean;
@@ -39,17 +44,26 @@ export interface PlayerFilterFields extends PersonFilterFields {
 export const NO_PLAYER_FILTERS: PlayerFilterFields = {
   ...NO_PERSON_FILTERS,
   position: "",
+  minValue: "",
+  maxValue: "",
   freeAgents: false,
   transferListed: false,
   loanListed: false,
   newgens: "",
 };
 
+function valueBound(typed: string): number | undefined {
+  const amount = whole(typed, { min: 0, max: Number.MAX_SAFE_INTEGER });
+  return amount === undefined ? undefined : toPounds(amount);
+}
+
 /** The filter the inputs ask for, or `undefined` while none is in effect. */
 export function toPlayerFilter(fields: PlayerFilterFields): PlayerFilter | undefined {
   const filter: PlayerFilter = {
     ...toPersonFilter(fields),
     position: fields.position || undefined,
+    minValue: valueBound(fields.minValue),
+    maxValue: valueBound(fields.maxValue),
     freeAgents: fields.freeAgents || undefined,
     transferListed: fields.transferListed || undefined,
     loanListed: fields.loanListed || undefined,
@@ -65,6 +79,8 @@ export function countFilters(filter: PlayerFilter | undefined): number {
   }
   const single = [
     filter.position,
+    filter.minValue,
+    filter.maxValue,
     filter.freeAgents,
     filter.transferListed,
     filter.loanListed,
@@ -127,6 +143,8 @@ export function PlayerFilterBar({
         title={text.minPotentialAbilityTitle}
         {...input("minPotentialAbility")}
       />
+      <ValueInput label={text.minValue} {...input("minValue")} />
+      <ValueInput label={text.maxValue} {...input("maxValue")} />
       <TextInput label={text.nation} {...input("nation")} />
       <TextInput label={text.club} {...input("club")} />
       <CheckInput label={text.freeAgentsOnly} {...input("freeAgents")} />
@@ -153,5 +171,14 @@ export function PlayerFilterBar({
         onChange={(rows) => set("attributes", rows)}
       />
     </FilterBar>
+  );
+}
+
+function ValueInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <label className="filter-field">
+      <span>{label} ({currencySymbol})</span>
+      <input type="number" min={0} step="any" value={value} onChange={(e) => onChange(e.currentTarget.value)} />
+    </label>
   );
 }

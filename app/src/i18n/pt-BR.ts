@@ -941,6 +941,7 @@ export const ptBR: Strings = {
       born: "Nascimento",
       currentAbility: "HA",
       potentialAbility: "POT",
+      value: "Valor",
       uid: "UID",
     } satisfies Record<PlayerSort | "positions" | "born" | "uid", string>,
     /** Hover text of a column header that sorts the list; `by` is a name from `sortNames`. */
@@ -954,7 +955,9 @@ export const ptBR: Strings = {
       nation: "país",
       club: "clube",
       contractExpires: "fim do contrato",
+      value: "valor",
     } satisfies Record<PlayerSort, string>,
+    notForSale: "Não está à venda",
     /** The filters; the staff list has those that are not about players too (see FilterBar.tsx). */
     filters: {
       /** The button that shows or hides the filters. */
@@ -979,6 +982,8 @@ export const ptBR: Strings = {
       minCurrentAbilityTitle: "Habilidade atual mínima",
       minPotentialAbility: "POT mín.",
       minPotentialAbilityTitle: "Habilidade potencial mínima",
+      minValue: "Valor mínimo",
+      maxValue: "Valor máximo",
       /** The hint in an empty ability input: what it accepts. */
       abilityPlaceholder: "1–200",
       nation: "País",

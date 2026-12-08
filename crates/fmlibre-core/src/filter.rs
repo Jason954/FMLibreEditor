@@ -7,6 +7,7 @@ use crate::clubs::ClubSummary;
 use crate::date::FmDate;
 use crate::details::{ATTRIBUTE_GROUPS, POSITIONS};
 use crate::players::{PLAYABLE_RATING, PlayerSummary};
+use crate::scouting::known_value;
 use crate::staff::{STAFF_ATTRIBUTE_GROUPS, StaffSummary};
 use crate::text::fold;
 
@@ -114,6 +115,27 @@ impl PlayerFilter {
     }
 }
 
+/// The app's player list filter, also used to select the players for a mass edit or export.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PlayerListFilter {
+    #[serde(flatten)]
+    pub player: PlayerFilter,
+    /// Inclusive bounds on known transfer values, in pounds.
+    pub min_value: Option<i64>,
+    pub max_value: Option<i64>,
+}
+
+impl PlayerListFilter {
+    pub fn matches(&self, player: &PlayerSummary) -> bool {
+        (self.min_value.is_none() && self.max_value.is_none()
+            || known_value(player.transfer_value).map(i64::from).is_some_and(|value| {
+                self.min_value.is_none_or(|min| value >= min) && self.max_value.is_none_or(|max| value <= max)
+            }))
+            && self.player.matches(player)
+    }
+}
+
 /// Whether `text` contains `needle`, ignoring accents and case; an empty needle matches anything.
 fn contains(text: Option<&str>, needle: Option<&str>) -> bool {
     match needle.map(str::trim).filter(|n| !n.is_empty()) {
@@ -134,6 +156,7 @@ pub enum PlayerSort {
     Nation,
     Club,
     ContractExpires,
+    Value,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
@@ -155,6 +178,7 @@ pub fn sort_players(players: &mut [&PlayerSummary], order: PlayerOrder) {
         PlayerSort::Nation => p.nation.as_deref().map(SortKey::Text),
         PlayerSort::Club => p.club.as_deref().map(SortKey::Text),
         PlayerSort::ContractExpires => p.contract_expires.map(|end| SortKey::Number(end.to_number())),
+        PlayerSort::Value => known_value(p.transfer_value).map(|value| SortKey::Number(value.into())),
     });
 }
 
@@ -508,6 +532,64 @@ mod tests {
         let no_age = player("Unknown", None, 100, None, 1);
         assert!(!PlayerFilter { max_age: Some(30), ..PlayerFilter::default() }.matches(&no_age));
         assert!(PlayerFilter { free_agents: true, ..PlayerFilter::default() }.matches(&no_age));
+    }
+
+    #[test]
+    fn value_bounds_match_only_known_values_in_range() {
+        let mut player = player("A", None, 100, None, 1);
+        let filters = [
+            PlayerListFilter::default(),
+            PlayerListFilter { min_value: Some(1_000), ..PlayerListFilter::default() },
+            PlayerListFilter { max_value: Some(2_000), ..PlayerListFilter::default() },
+            PlayerListFilter { min_value: Some(1_000), max_value: Some(2_000), ..PlayerListFilter::default() },
+        ];
+        for (value, expected) in [
+            (Some(0), [true, false, true, false]),
+            (Some(1_000), [true, true, true, true]),
+            (Some(2_000), [true, true, true, true]),
+            (Some(2_001), [true, true, false, false]),
+            (Some(crate::scouting::NOT_FOR_SALE), [true, false, false, false]),
+            (Some(-1), [true, false, false, false]),
+            (None, [true, false, false, false]),
+        ] {
+            player.transfer_value = value;
+            for (filter, matches) in filters.iter().zip(expected) {
+                assert_eq!(filter.matches(&player), matches, "{value:?} with {filter:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn list_filter_reads_value_bounds_alongside_existing_fields() {
+        let filter: PlayerListFilter =
+            serde_json::from_str(r#"{"position":"st","minValue":0,"maxValue":2000}"#).unwrap();
+        let mut striker = player("A", None, 100, None, 18);
+        striker.transfer_value = Some(0);
+        assert_eq!((filter.min_value, filter.max_value), (Some(0), Some(2_000)));
+        assert!(filter.matches(&striker));
+        striker.position_ratings[POSITIONS.iter().position(|&key| key == "st").unwrap()] = 1;
+        assert!(!filter.matches(&striker));
+    }
+
+    #[test]
+    fn sorting_by_value_puts_not_for_sale_and_never_valued_players_last() {
+        let with_value = |name, value| {
+            let mut row = player(name, None, 100, None, 1);
+            row.transfer_value = Some(value);
+            row
+        };
+        let cheap = with_value("Cheap", 0);
+        let expensive = with_value("Expensive", 2_000);
+        let not_for_sale = with_value("Not for sale", crate::scouting::NOT_FOR_SALE);
+        let never_valued = with_value("Never valued", -1);
+        for (ascending, expected) in [
+            (false, ["Expensive", "Cheap", "Not for sale", "Never valued"]),
+            (true, ["Cheap", "Expensive", "Not for sale", "Never valued"]),
+        ] {
+            let mut list = [&not_for_sale, &cheap, &never_valued, &expensive];
+            sort_players(&mut list, PlayerOrder { by: PlayerSort::Value, ascending });
+            assert_eq!(list.map(|p| p.name.as_str()), expected);
+        }
     }
 
     #[test]

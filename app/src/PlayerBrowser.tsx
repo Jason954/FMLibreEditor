@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Ability } from "./Ability";
 import { ComparisonTray } from "./Comparison";
 import { ExportButton } from "./ExportDialog";
-import { formatDate } from "./format";
+import { formatDate, formatMoney } from "./format";
 import { playerListText, positionLabel, profileText } from "./labels";
 import { ListBrowser, type ListRequest } from "./ListBrowser";
 import { MassEditButton } from "./MassEditDialog";
@@ -131,6 +131,7 @@ export function PlayerBrowser({
           <th className="col-born">{text.columns.born}</th>
           {sortHeader("currentAbility", "num col-ca")}
           {sortHeader("potentialAbility", "num col-pa")}
+          {sortHeader("value", "num col-value")}
           <th className="num col-uid">{text.columns.uid}</th>
         </>
       }
@@ -158,6 +159,9 @@ export function PlayerBrowser({
           </td>
           <td className="num col-pa">
             <Ability value={p.potentialAbility} />
+          </td>
+          <td className="num col-value">
+            {p.notForSale ? text.notForSale : p.value === null ? null : formatMoney(p.value)}
           </td>
           <td className="num uid col-uid">{p.uid}</td>
         </>
