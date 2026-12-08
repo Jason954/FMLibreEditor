@@ -1765,10 +1765,7 @@ mod tests {
 
         // Competitions and their prize money are laid out alike.
         assert!(windows.prize_money.is_some() && windows.competition.is_some());
-        let mut prize = windows.prize_money.clone().unwrap();
-        prize.stage_id = None;
-        prize.subs_rule = None;
-        assert_eq!(mac.prize_money, Some(prize));
+        assert_eq!(mac.prize_money, windows.prize_money);
         assert_eq!(mac.competition, windows.competition);
         assert_eq!(mac.player.identity() - mac.player.person_block, mac.staff.identity() - mac.staff.person_block);
 
@@ -2299,7 +2296,14 @@ mod tests {
         let windows = windows.prize_money.unwrap();
         let mac = mac.prize_money.unwrap();
         assert_eq!((windows.stage_id, windows.subs_rule), (Some(0x48), Some(0x146)));
-        assert_eq!((mac.stage_id, mac.subs_rule), (None, None));
+        assert_eq!((mac.stage_id, mac.subs_rule), (windows.stage_id, windows.subs_rule));
+        // A match keeps its copy of the rule, and leads to its competition, at the same places on both systems.
+        let fixture = |l: &Layout| {
+            let f = l.fixture.as_ref().expect("fixtures");
+            (f.subs_rule, f.competition_entry, f.entry_competition)
+        };
+        assert_eq!(fixture(&parse(WINDOWS)), (Some(0x3E), Some(0x20), Some(0x18)));
+        assert_eq!(fixture(&parse(MACOS)), fixture(&parse(WINDOWS)));
     }
 
     /// The app shows the prize money only on the builds it was read and checked on (#123): no others until someone has.
