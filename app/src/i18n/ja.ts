@@ -2674,6 +2674,19 @@ export const ja: Strings = {
     steamBuild: (id: string) => `ビルド ${id}`,
   },
 
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "名前をコピー",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "ポテンシャル到達時の予測",
+    position: "ポジション",
+    reached: "すでにポテンシャルに到達しています。",
+    note: (current, potential) =>
+      `ポテンシャルに到達した場合の能力値の推定です（${current} → ${potential}）。ゲームには何も書き込みません。`,
+    short: "このポジションの能力値だけでは差を埋めきれません。",
+  },
   scouting: {
     nav: "スカウト",
     reading: "あなたのクラブを読み込み中…",
@@ -2954,6 +2967,10 @@ export const ja: Strings = {
       count: (count: number, more: boolean) => (more ? `${format(count)}+` : format(count)),
       position: "ポジション",
       anyPosition: "指定なし",
+      continent: "大陸",
+      anyContinent: "指定なし",
+      nation: "国",
+      anyNation: "指定なし",
       maxAge: "最高年齢",
       maxFee: "最高移籍金",
       betterOnly: "自分の1番手より上のみ",

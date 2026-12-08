@@ -343,12 +343,7 @@ impl Session {
         let founded = process.read_bytes(container + d.founded, 2)?;
         let founded = u16::from_le_bytes([founded[0], founded[1]]);
         let nation = process.read_u64(container + national.container_nation)?;
-        let continent = is_user_pointer(nation)
-            .then(|| process.read_u64(nation + d.continent).ok())
-            .flatten()
-            .filter(|&continent| is_user_pointer(continent))
-            .and_then(|continent| process.read_u64(continent + d.continent_name).ok())
-            .and_then(|name| read_fm_string(process, name));
+        let continent = self.nation_continent(nation);
 
         // The teams' managers first, in the order the container lists the teams, then the departments.
         let sides = self.national_sides(team)?;
@@ -383,6 +378,19 @@ impl Session {
             known.team_kind.and_then(|kind| sides.iter().position(|side| side.kind == kind)).unwrap_or(usize::MAX)
         });
         Ok(Some(NationDetails { founded: (founded > 0).then_some(founded), continent, staff: members }))
+    }
+
+    /// The name of the continent of the nation object at `nation`, in the game's language; none where the layout has
+    /// not placed it, or for a nation without one. Only reads memory.
+    pub fn nation_continent(&self, nation: u64) -> Option<String> {
+        let d = self.layout.national.as_ref()?.details.as_ref()?;
+        let process = &self.process;
+        if !is_user_pointer(nation) {
+            return None;
+        }
+        let continent = process.read_u64(nation + d.continent).ok().filter(|&continent| is_user_pointer(continent))?;
+        let name = process.read_u64(continent + d.continent_name).ok()?;
+        read_fm_string(process, name)
     }
 
     /// The member of staff whose object is at `object`, if the index has him at that address.

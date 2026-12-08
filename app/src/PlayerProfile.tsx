@@ -14,6 +14,8 @@ import { ClubLogo, NationFlag, PersonFace, PICTURE_SIZE, WithPicture } from "./P
 import { FEET, GOALKEEPING, HIDDEN, isGoalkeeper, MENTAL, PHYSICAL, TECHNICAL } from "./playerAttributes";
 import { PositionFreeze, PositionPitch, PositionRatings } from "./PositionPitch";
 import { PermanentDialog } from "./PermanentDialog";
+import { project, type GrowthGroup, type Projection } from "./projection";
+import { mainPosition, ProjectionBar } from "./ProjectionBar";
 import { RecommendedAbility } from "./RecommendedAbility";
 import { AbilityTrend, changeTitle, ProgressTab } from "./PlayerProgress";
 import { attributeChanges, DEFAULT_RANGE, referenceOf, type Change } from "./progress";
@@ -190,7 +192,7 @@ export function PlayerProfile({ player, version, onClose, comparison, modal }: P
         (shown === "progress" ? (
           <ProgressTab loaded={progress} panel={panel} />
         ) : (
-          <ProfileBody details={details} progress={progress?.details} panel={panel} />
+          <ProfileBody details={details} progress={progress?.details} panel={panel} viewing={!locked} />
         ))}
     </ProfileFrame>
   );
@@ -260,15 +262,35 @@ interface ProfileBodyProps {
   /** The records of him, once read: the attributes that moved over the last year get an arrow. */
   progress: PlayerProgress | undefined;
   panel: PanelIds;
+  /** The profile is read, not edited: the projection is offered. */
+  viewing: boolean;
 }
 
-function ProfileBody({ details, progress, panel }: ProfileBodyProps) {
-  const goalkeeper = isGoalkeeper(details);
+function ProfileBody({ details, progress, panel, viewing }: ProfileBodyProps) {
+  const [projecting, setProjecting] = useState(false);
+  const [position, setPosition] = useState(() => mainPosition(details));
+  const projection =
+    viewing && projecting && details.potentialAbility > details.currentAbility ? projectionOf(details, position) : null;
+  // A projection at goal shows the goalkeeping attributes, and one elsewhere the technical ones.
+  const goalkeeper = projection ? position === "gk" : isGoalkeeper(details);
   const moved = progress ? attributeChanges(progress, referenceOf(progress, DEFAULT_RANGE)) : NO_CHANGES;
-  const attributeRows = (shown: PlayerDetails, keys: readonly AttributeKey[]) => rowsOf(shown, keys, moved);
+  const attributeRows = (shown: PlayerDetails, keys: readonly AttributeKey[]) => {
+    const rows = rowsOf(shown, keys, moved);
+    return projection ? rows.map((row) => projectedRow(row, shown, projection)) : rows;
+  };
   return (
     <div className="profile-overview" role="tabpanel" id={panel.id} aria-labelledby={panel.labelledBy}>
       <AttributeActions entity="player" details={details} />
+      {viewing && (
+        <ProjectionBar
+          on={projecting}
+          position={position}
+          details={details}
+          reached={projection?.reached ?? true}
+          onToggle={setProjecting}
+          onPosition={setPosition}
+        />
+      )}
 
       <div className="profile-pair">
         <div className="profile-columns">
@@ -314,6 +336,36 @@ function ProfileBody({ details, progress, panel }: ProfileBodyProps) {
 }
 
 const NO_CHANGES: ReadonlyMap<string, Change> = new Map();
+
+function growthGroup(key: string): GrowthGroup {
+  const attribute = key as AttributeKey;
+  return PHYSICAL.includes(attribute) ? "physical" : MENTAL.includes(attribute) ? "mental" : "technical";
+}
+
+/** The attributes the player might have at his potential, playing at `position`. */
+function projectionOf(details: PlayerDetails, position: string): Projection | null {
+  const attributes = Object.fromEntries(Object.entries(details.attributes).map(([key, a]) => [key, a.raw]));
+  return project({
+    attributes,
+    position,
+    currentAbility: details.currentAbility,
+    potentialAbility: details.potentialAbility,
+    age: details.age,
+    groupOf: growthGroup,
+  });
+}
+
+/** `row` with the value the projection gives it, where that is another one: the shown step moves as the stored one. */
+function projectedRow(row: RatingRow, details: PlayerDetails, projection: Projection): RatingRow {
+  const attribute = details.attributes[row.key];
+  const raw = projection.attributes[row.key];
+  if (attribute === undefined || raw === undefined) {
+    return row;
+  }
+  const step = (stored: number) => Math.max(1, Math.round(stored / 5));
+  const projected = Math.min(20, attribute.value + step(raw) - step(attribute.raw));
+  return projected === attribute.value ? row : { ...row, projected };
+}
 
 /** "178 cm" in the header; the number is an input while the player is edited. */
 function Height({ cm }: { cm: number }) {

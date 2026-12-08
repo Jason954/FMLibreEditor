@@ -9,6 +9,7 @@ import { InfoTip } from "./InfoTip";
 import { positionLabel, scoutingText } from "./labels";
 import { scoutingOpportunities } from "./scoutApi";
 import { FoundTable } from "./ScoutFoundTable";
+import { nationRequest, ScoutNationFields } from "./ScoutNationFields";
 import type { CompareAsk, ReportAsk, ScoutPick } from "./ScoutParts";
 import { whyText } from "./ScoutParts";
 import { type FoundSort, SCOUT_ORDER, sortFound } from "./scoutSort";
@@ -44,6 +45,10 @@ export interface OpportunityBrief {
   /** In the shown currency. */
   maxFee: string;
   betterOnly: boolean;
+  /** A continent's name; empty for any. */
+  continent: string;
+  /** A nation's UID, as typed in a field; empty for any. */
+  nationUid: string;
 }
 
 export const DEFAULT_OPPORTUNITY_BRIEF: OpportunityBrief = {
@@ -52,6 +57,8 @@ export const DEFAULT_OPPORTUNITY_BRIEF: OpportunityBrief = {
   maxAge: "",
   maxFee: "",
   betterOnly: false,
+  continent: "",
+  nationUid: "",
 };
 
 const DEBOUNCE_MS = 250;
@@ -64,7 +71,11 @@ function wholeNumber(typed: string): number | null {
   return Number.isFinite(number) ? Math.round(number) : null;
 }
 
-export const pickOfOpportunity = (o: Opportunity): ScoutPick => ({ suggestion: o, position: o.position, why: o.why });
+export const pickOfOpportunity = (o: Opportunity): ScoutPick => ({
+  suggestion: o,
+  position: o.position,
+  why: o.why,
+});
 
 interface Props {
   overview: ScoutingOverview;
@@ -100,6 +111,7 @@ export function ScoutOpportunities({
       maxAge: wholeNumber(brief.maxAge),
       maxFee: fee === null ? null : toPounds(Math.max(0, fee)),
       betterOnly: brief.betterOnly,
+      ...nationRequest(brief),
       limit,
     };
   }, [brief, limit]);
@@ -203,6 +215,7 @@ export function ScoutOpportunities({
             ))}
           </select>
         </label>
+        <ScoutNationFields nations={result?.nations} brief={brief} onBrief={onBrief} />
         <label className="scout-field scout-field-short">
           <span>{text.maxAge}</span>
           <input

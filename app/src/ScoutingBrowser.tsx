@@ -21,13 +21,7 @@ import {
   ScoutOpportunities,
 } from "./ScoutOpportunities";
 import type { CompareAsk, ReportAsk } from "./ScoutParts";
-import {
-  type Brief,
-  DEFAULT_BRIEF,
-  defaultPosition,
-  PURPOSES,
-  ScoutRecommendations,
-} from "./ScoutRecommendations";
+import { type Brief, DEFAULT_BRIEF, defaultPosition, PURPOSES, ScoutRecommendations } from "./ScoutRecommendations";
 import { ScoutReport } from "./ScoutReport";
 import { DEFAULT_SIMILAR_BRIEF, ScoutSimilar, type SimilarBrief } from "./ScoutSimilar";
 import { ScoutYouth } from "./ScoutYouth";
@@ -68,6 +62,8 @@ function readSaved(value: unknown): Saved {
       maxFee: readText(brief.maxFee),
       minProbability: readText(brief.minProbability),
       noFreeAgents: brief.noFreeAgents === true,
+      continent: readText(brief.continent),
+      nationUid: readText(brief.nationUid),
     },
     opportunities: {
       kind: OPPORTUNITY_KINDS.find((kind) => kind === opportunities.kind) ?? DEFAULT_OPPORTUNITY_BRIEF.kind,
@@ -75,6 +71,8 @@ function readSaved(value: unknown): Saved {
       maxAge: readText(opportunities.maxAge),
       maxFee: readText(opportunities.maxFee),
       betterOnly: opportunities.betterOnly === true,
+      continent: readText(opportunities.continent),
+      nationUid: readText(opportunities.nationUid),
     },
     similar: {
       uid: typeof similar.uid === "number" ? similar.uid : null,
@@ -158,7 +156,13 @@ export function ScoutingBrowser({
 
   /** Looks for players like `player`, in the Similar players section. */
   const findSimilar = useCallback((player: PlayerSummary) => {
-    setSimilar((old) => ({ ...DEFAULT_SIMILAR_BRIEF, cheaper: old.cheaper, younger: old.younger, uid: player.uid, name: player.name }));
+    setSimilar((old) => ({
+      ...DEFAULT_SIMILAR_BRIEF,
+      cheaper: old.cheaper,
+      younger: old.younger,
+      uid: player.uid,
+      name: player.name,
+    }));
     setTab("similar");
   }, []);
 

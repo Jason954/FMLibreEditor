@@ -2830,6 +2830,19 @@ export const it: Strings = {
     steamBuild: (id) => `build ${id}`,
   },
 
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "Copia nome",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "Proiezione al potenziale",
+    position: "Ruolo",
+    reached: "Ha già raggiunto il suo potenziale.",
+    note: (current, potential) =>
+      `Stima dei suoi attributi se raggiunge il potenziale (${current} → ${potential}). Nel gioco non viene scritto nulla.`,
+    short: "Gli attributi di questo ruolo non bastano a colmare tutto il divario.",
+  },
   scouting: {
     nav: "Osservatori",
     reading: "Lettura della tua società…",
@@ -3103,6 +3116,10 @@ export const it: Strings = {
       count: (count, more) => (more ? `${format(count)}+` : format(count)),
       position: "Ruolo",
       anyPosition: "Qualsiasi ruolo",
+      continent: "Continente",
+      anyContinent: "Qualsiasi continente",
+      nation: "Nazione",
+      anyNation: "Qualsiasi nazione",
       maxAge: "Età max",
       maxFee: "Costo max",
       betterOnly: "Meglio del mio n. 1",

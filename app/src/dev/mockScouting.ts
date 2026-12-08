@@ -17,6 +17,7 @@ import type {
   OpportunityKind,
   OpportunityRequest,
   PlayerSummary,
+  ScoutNation,
   Reason,
   Role,
   ScoutPosition,
@@ -344,6 +345,8 @@ export function scoutingSuggest(f: ScoutingFixtures, request: ScoutRequest): Sco
     .filter((p) => rating(f, p.uid, request.position) >= 10)
     .filter((p) => (request.minAge == null || (p.age ?? 0) >= request.minAge) && (request.maxAge == null || (p.age ?? 99) <= request.maxAge))
     .filter((p) => !(request.noFreeAgents && p.clubUid === null))
+    .filter((p) => request.nationUid == null || p.nationUid === request.nationUid)
+    .filter((p) => !request.continent || continentOf(p.nation) === request.continent)
     .filter((p) => purpose !== "future" || ((p.age ?? 99) <= 21 && p.potentialAbility - p.currentAbility >= 15));
   let suggestions = fitting.map((p) => suggestion(f, p, request, club));
   if (purpose === "firstTeam") suggestions = suggestions.filter((s) => s.fit > bestOwn);
@@ -358,6 +361,7 @@ export function scoutingSuggest(f: ScoutingFixtures, request: ScoutRequest): Sco
     : b.score - a.score);
   return {
     suggestions: suggestions.slice(0, request.limit ?? 50),
+    nations: nationsOf(pool),
     squad: own.slice(0, 5),
     transferBudget: TRANSFER_BUDGET,
     wageRoom: WAGE_ROOM,
@@ -414,6 +418,20 @@ function whysOf(p: PlayerSummary): [OpportunityKind, Why][] {
   return out;
 }
 
+/** The continent of a fixture nation. */
+const continentOf = (nation: string | null) => (nation === "Brazil" ? "South America" : "Europe");
+
+/** The nations of the players, by name, with their continents. */
+function nationsOf(players: PlayerSummary[]): ScoutNation[] {
+  return [
+    ...new Map(
+      players
+        .filter((p) => p.nation !== null && p.nationUid !== null)
+        .map((p) => [p.nationUid!, { uid: p.nationUid!, name: p.nation!, continent: continentOf(p.nation) }]),
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function scoutingOpportunities(f: ScoutingFixtures, request: OpportunityRequest): Opportunities {
   const club = humanClub(f);
   const starters = startersOf(f, club);
@@ -425,8 +443,11 @@ export function scoutingOpportunities(f: ScoutingFixtures, request: OpportunityR
     .filter((p) => !f.women.has(p.uid) && p.clubUid !== club.uid)
     .filter((p) => request.maxAge == null || (p.age ?? 0) <= request.maxAge)
     .filter((p) => request.minAge == null || (p.age ?? 99) >= request.minAge);
+  const nations = nationsOf(pool);
   const lists = new Map<OpportunityKind, Opportunity[]>(KINDS.map((kind) => [kind, []]));
   for (const p of pool) {
+    if (request.nationUid != null && p.nationUid !== request.nationUid) continue;
+    if (request.continent && continentOf(p.nation) !== request.continent) continue;
     const position = request.position || bestPositionOf(f, p.uid);
     if (rating(f, p.uid, position) < 10) continue;
     const s = suggestion(f, p, { position, purpose: "any" }, club);
@@ -442,6 +463,7 @@ export function scoutingOpportunities(f: ScoutingFixtures, request: OpportunityR
     kind: request.kind,
     items: items.slice(0, request.limit ?? 50),
     counts: KINDS.map((kind) => ({ kind, count: lists.get(kind)!.length, more: false })),
+    nations,
     starters,
     level,
     lowest: Math.max(0, level - 30),

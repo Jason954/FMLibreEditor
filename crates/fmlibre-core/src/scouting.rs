@@ -1243,6 +1243,9 @@ pub struct ScoutRequest {
     pub min_probability: Option<u8>,
     /// Leave out players without a club.
     pub no_free_agents: bool,
+    /// Only players of this nation (its UID), and of the nations of this continent (its name); none for any.
+    pub nation_uid: Option<u32>,
+    pub continent: Option<String>,
     pub order: ScoutOrder,
     /// How many to return; 50 when none.
     pub limit: Option<usize>,
@@ -1306,6 +1309,8 @@ pub struct Suggestion {
 #[serde(rename_all = "camelCase")]
 pub struct Scouted {
     pub suggestions: Vec<Suggestion>,
+    /// The nations of the players looked at, by name, whatever the filters on nation and continent.
+    pub nations: Vec<crate::scout_lists::ScoutNation>,
     /// The club's own players for the position, best first (at most five).
     pub squad: Vec<Fitting>,
     /// The club's transfer budget and the wages it can still add, pounds (a week), when its finances are known.
@@ -1493,6 +1498,7 @@ impl Session {
 
         let mut examined = 0;
         let mut fitting_players: Vec<(&PlayerSummary, Measured, Option<u32>)> = Vec::new();
+        let mut nations = crate::scout_lists::NationScan::new(self, request.nation_uid, request.continent.as_deref());
         for player in players.iter() {
             examined += 1;
             let own = player.club_uid == Some(buyer.club.uid);
@@ -1502,6 +1508,10 @@ impl Session {
                 continue;
             }
             if player.woman.is_some_and(|woman| woman != buyer.club.women) {
+                continue;
+            }
+            nations.note(player);
+            if !nations.allows(player) {
                 continue;
             }
             if let Some(age) = player.age {
@@ -1570,6 +1580,7 @@ impl Session {
         suggestions.truncate(request.limit.unwrap_or(50).clamp(1, 200));
         Ok(Scouted {
             suggestions,
+            nations: nations.into_nations(),
             squad,
             transfer_budget: buyer.transfer_budget,
             wage_room,

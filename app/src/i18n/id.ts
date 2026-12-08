@@ -2664,6 +2664,19 @@ export const id: Strings = {
     steamBuild: (id: string) => `build ${id}`,
   },
 
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "Salin nama",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "Proyeksi pada potensi",
+    position: "Posisi",
+    reached: "Sudah mencapai potensinya.",
+    note: (current, potential) =>
+      `Perkiraan atribut jika ia mencapai potensinya (${current} → ${potential}). Tidak ada yang ditulis ke game.`,
+    short: "Atribut posisi ini tidak cukup untuk menutup seluruh selisih.",
+  },
   scouting: {
     nav: "Pemanduan Bakat",
     reading: "Membaca klubmu…",
@@ -2933,6 +2946,10 @@ export const id: Strings = {
       count: (count, more) => (more ? `${format(count)}+` : format(count)),
       position: "Posisi",
       anyPosition: "Posisi apa saja",
+      continent: "Benua",
+      anyContinent: "Benua apa saja",
+      nation: "Negara",
+      anyNation: "Negara apa saja",
       maxAge: "Usia maks.",
       maxFee: "Biaya maks.",
       betterOnly: "Lebih baik dari pilihan utamaku",

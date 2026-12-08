@@ -323,6 +323,8 @@ export function fieldLabel(entity: EditEntity, key: string): string {
 }
 
 export const scoutingText = strings.scouting;
+export const nameMenuText = strings.nameMenu;
+export const projectionText = strings.projection;
 
 /** "My club", the page the app opens on (see `MyClub`). */
 export const homeText = strings.home;

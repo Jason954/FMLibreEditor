@@ -8414,3 +8414,25 @@ kbd {
 .tactics-presets {
   margin-top: 10px;
 }
+
+.projection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.projection-position {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.projection-note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.ratings .projected {
+  white-space: nowrap;
+}

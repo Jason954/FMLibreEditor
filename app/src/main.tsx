@@ -5,9 +5,11 @@ import "@fontsource-variable/archivo/wdth.css";
 // The saved theme, applied before the app first draws (see `theme.ts`).
 import "./theme";
 import App from "./App";
+import { CopyNameMenu } from "./CopyNameMenu";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <App />
+    <CopyNameMenu />
   </React.StrictMode>,
 );

@@ -2714,6 +2714,19 @@ export const ru: Strings = {
     steamBuild: (id) => `сборка ${id}`,
   },
 
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "Копировать имя",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "Прогноз на потенциале",
+    position: "Позиция",
+    reached: "Он уже достиг потенциала.",
+    note: (current, potential) =>
+      `Оценка атрибутов, если он достигнет потенциала (${current} → ${potential}). В игру ничего не записывается.`,
+    short: "Атрибутов этой позиции не хватает на всю разницу.",
+  },
   scouting: {
     nav: "Скаутинг",
     reading: "Чтение вашего клуба…",
@@ -2983,6 +2996,10 @@ export const ru: Strings = {
       count: (count, more) => (more ? `${format(count)}+` : format(count)),
       position: "Позиция",
       anyPosition: "Любая позиция",
+      continent: "Континент",
+      anyContinent: "Любой континент",
+      nation: "Страна",
+      anyNation: "Любая страна",
       maxAge: "Макс. возраст",
       maxFee: "Макс. сумма",
       betterOnly: "Лучше моего первого номера",

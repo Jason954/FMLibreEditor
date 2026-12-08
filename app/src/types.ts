@@ -1823,6 +1823,9 @@ export interface ScoutRequest {
   /** 0–100. */
   minProbability?: number | null;
   noFreeAgents?: boolean;
+  /** Only players of this nation (its UID) or of the nations of this continent (its name); null for any. */
+  nationUid?: number | null;
+  continent?: string | null;
   order?: ScoutOrder;
   limit?: number;
 }
@@ -1871,6 +1874,8 @@ export interface Suggestion extends Fitting {
 
 /** What `scouting_suggest` returns. */
 export interface Scouted {
+  /** The nations of the players looked at, by name, whatever the nation and continent asked for. */
+  nations: ScoutNation[];
   suggestions: Suggestion[];
   /** The club's own players for the position, best first (at most five). */
   squad: Fitting[];
@@ -1905,7 +1910,17 @@ export interface OpportunityRequest {
   maxFee?: number | null;
   /** Only players who fit their position better than the club's best player there (not for wonderkids). */
   betterOnly?: boolean;
+  /** Only players of this nation (its UID) or of the nations of this continent (its name); null for any. */
+  nationUid?: number | null;
+  continent?: string | null;
   limit?: number;
+}
+
+/** A nation players can be asked for, with its continent's name in the game's language. */
+export interface ScoutNation {
+  uid: number;
+  name: string;
+  continent: string | null;
 }
 
 /**
@@ -1944,6 +1959,8 @@ export interface Opportunities {
   kind: OpportunityKind;
   items: Opportunity[];
   counts: KindCount[];
+  /** The nations of the players looked at, by name, whatever the nation and continent asked for. */
+  nations: ScoutNation[];
   starters: Starter[];
   /** The average ability of the club's best eleven, and the abilities looked at around it. */
   level: number;

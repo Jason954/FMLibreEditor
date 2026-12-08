@@ -79,8 +79,65 @@ pub struct OpportunityRequest {
     /// Only players who fit their position better than the club's best player there (not for the wonderkids, who are
     /// for later).
     pub better_only: bool,
+    /// Only players of this nation (its UID), and only players of nations of this continent (its name, as
+    /// [`ScoutNation::continent`] has it); none for any.
+    pub nation_uid: Option<u32>,
+    pub continent: Option<String>,
     /// How many to return; 50 when none, 200 at most.
     pub limit: Option<usize>,
+}
+
+/// A nation players can be asked for, with its continent.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScoutNation {
+    pub uid: u32,
+    pub name: String,
+    /// The continent's name, in the game's language; none where the game has none.
+    pub continent: Option<String>,
+}
+
+/// The nations of the players a scan meets, with their continents (each read once), and the filter on them.
+pub(crate) struct NationScan<'a> {
+    session: &'a Session,
+    seen: HashMap<u64, ScoutNation>,
+    nation_uid: Option<u32>,
+    continent: Option<&'a str>,
+}
+
+impl<'a> NationScan<'a> {
+    pub(crate) fn new(session: &'a Session, nation_uid: Option<u32>, continent: Option<&'a str>) -> Self {
+        Self { session, seen: HashMap::new(), nation_uid, continent: continent.filter(|name| !name.is_empty()) }
+    }
+
+    /// Notes the nation of `player`.
+    pub(crate) fn note(&mut self, player: &PlayerSummary) {
+        if let (Some(uid), Some(name)) = (player.nation_uid, player.nation.as_ref()) {
+            let session = self.session;
+            self.seen.entry(player.nation_address).or_insert_with(|| ScoutNation {
+                uid,
+                name: name.clone(),
+                continent: session.nation_continent(player.nation_address),
+            });
+        }
+    }
+
+    /// Whether the filter takes `player`: call [`note`](Self::note) first.
+    pub(crate) fn allows(&self, player: &PlayerSummary) -> bool {
+        if self.nation_uid.is_some_and(|uid| player.nation_uid != Some(uid)) {
+            return false;
+        }
+        self.continent.is_none_or(|wanted| {
+            self.seen.get(&player.nation_address).and_then(|n| n.continent.as_deref()) == Some(wanted)
+        })
+    }
+
+    /// The nations met, by name.
+    pub(crate) fn into_nations(self) -> Vec<ScoutNation> {
+        let mut nations: Vec<ScoutNation> = self.seen.into_values().collect();
+        nations.sort_by_cached_key(|nation| (crate::text::fold(&nation.name), nation.uid));
+        nations
+    }
 }
 
 /// What makes a player an opportunity.
@@ -141,6 +198,8 @@ pub struct Opportunities {
     /// Best first, as the advice orders its recommendations.
     pub items: Vec<Opportunity>,
     pub counts: Vec<KindCount>,
+    /// The nations of the players looked at, by name, whatever the filters on nation and continent.
+    pub nations: Vec<ScoutNation>,
     /// The club's best player at each position it has one for.
     pub starters: Vec<Starter>,
     /// The average current ability of the club's best eleven, and the abilities looked at around it.
@@ -378,9 +437,14 @@ impl Session {
         let mut examined = 0;
         let mut near: Vec<Candidate<'_>> = Vec::new();
         let mut young: Vec<Candidate<'_>> = Vec::new();
+        let mut nations = NationScan::new(self, request.nation_uid, request.continent.as_deref());
         for player in players.iter() {
             examined += 1;
-            if !buyable(player, buyer, human_clubs) || !age_fits(player, request.min_age, request.max_age) {
+            if !buyable(player, buyer, human_clubs) {
+                continue;
+            }
+            nations.note(player);
+            if !age_fits(player, request.min_age, request.max_age) || !nations.allows(player) {
                 continue;
             }
             let near_level = (lowest..=highest).contains(&player.current_ability);
@@ -518,10 +582,12 @@ impl Session {
                 items = found;
             }
         }
+        let nations = nations.into_nations();
         Ok(Opportunities {
             kind: request.kind,
             items,
             counts,
+            nations,
             starters,
             level,
             lowest,

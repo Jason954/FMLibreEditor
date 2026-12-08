@@ -253,6 +253,8 @@ export interface RatingRow {
   lowerIsBetter?: boolean;
   /** How the value moved lately, shown as a small arrow before it: up or down, and whether that is for the better. */
   trend?: { up: boolean; good: boolean; title: string };
+  /** The value the projection to his potential gives, shown after the value (see `projection.ts`). */
+  projected?: number;
 }
 
 /** Ratings where a low value is the good one. */
@@ -378,6 +380,13 @@ function RatingItem({ row }: { row: RatingRow }) {
             </span>
           )}
           {row.value ?? profileText.none}
+          {row.projected !== undefined && row.value !== undefined && (
+            <span className="projected">
+              {" → "}
+              <span className={tierClass(row.projected, row.lowerIsBetter)}>{row.projected}</span>
+              <small> {row.projected > row.value ? `+${row.projected - row.value}` : row.projected - row.value}</small>
+            </span>
+          )}
         </dd>
       )}
     </div>

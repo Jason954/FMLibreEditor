@@ -3057,6 +3057,19 @@ export const zhCN: Strings = {
   },
 
   /** The Scouting tab: an assistant scout who advises on signings, the squad's depth and who could go. */
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "复制名称",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "潜力预测",
+    position: "位置",
+    reached: "已达到潜力。",
+    note: (current, potential) =>
+      `达到潜力时的属性估算（${current} → ${potential}）。不会向游戏写入任何内容。`,
+    short: "该位置的属性无法补足全部差距。",
+  },
   scouting: {
     nav: "球探",
     reading: "正在读取你的俱乐部…",
@@ -3345,6 +3358,10 @@ export const zhCN: Strings = {
       count: (count: number, more: boolean) => (more ? `${format(count)}+` : format(count)),
       position: "位置",
       anyPosition: "不限位置",
+      continent: "大洲",
+      anyContinent: "不限大洲",
+      nation: "国家",
+      anyNation: "不限国家",
       maxAge: "最高年龄",
       maxFee: "最高转会费",
       betterOnly: "仅显示强于我的头号人选",

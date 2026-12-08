@@ -3064,6 +3064,19 @@ export const ptPT: Strings = {
   },
 
   /** The Scouting tab: an assistant scout who advises on signings, the squad's depth and who could go. */
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "Copiar nome",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "Projeção no potencial",
+    position: "Posição",
+    reached: "Já atingiu o potencial.",
+    note: (current, potential) =>
+      `Estimativa dos atributos se atingir o potencial (${current} → ${potential}). Nada é gravado no jogo.`,
+    short: "Os atributos desta posição não chegam para toda a diferença.",
+  },
   scouting: {
     nav: "Observação",
     reading: "A ler o seu clube…",
@@ -3333,6 +3346,10 @@ export const ptPT: Strings = {
       count: (count: number, more: boolean) => (more ? `${format(count)}+` : format(count)),
       position: "Posição",
       anyPosition: "Qualquer posição",
+      continent: "Continente",
+      anyContinent: "Qualquer continente",
+      nation: "País",
+      anyNation: "Qualquer país",
       maxAge: "Idade máx.",
       maxFee: "Valor máx.",
       betterOnly: "Melhor que o meu nº 1",

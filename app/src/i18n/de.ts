@@ -2872,6 +2872,19 @@ export const de: Strings = {
     steamBuild: (id) => `Build ${id}`,
   },
 
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "Namen kopieren",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "Prognose beim Potenzial",
+    position: "Position",
+    reached: "Er hat sein Potenzial erreicht.",
+    note: (current, potential) =>
+      `Schätzung seiner Attribute, wenn er sein Potenzial erreicht (${current} → ${potential}). Nichts wird ins Spiel geschrieben.`,
+    short: "Die Attribute dieser Position reichen nicht für die ganze Differenz.",
+  },
   scouting: {
     nav: "Scouting",
     reading: "Ihr Verein wird gelesen…",
@@ -3150,6 +3163,10 @@ export const de: Strings = {
       count: (count, more) => (more ? `${format(count)}+` : format(count)),
       position: "Position",
       anyPosition: "Jede Position",
+      continent: "Kontinent",
+      anyContinent: "Jeder Kontinent",
+      nation: "Land",
+      anyNation: "Jedes Land",
       maxAge: "Höchstalter",
       maxFee: "Max. Ablöse",
       betterOnly: "Besser als meine Nr. 1",

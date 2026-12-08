@@ -8,6 +8,7 @@ import { currencySymbol, describeError, fold, formatMoney, formatNumber, formatP
 import { InfoTip } from "./InfoTip";
 import { intlLocale } from "./i18n";
 import { positionLabel, scoutingText as text } from "./labels";
+import { nationRequest, ScoutNationFields } from "./ScoutNationFields";
 import {
   ClubLine,
   type CompareAsk,
@@ -59,6 +60,9 @@ export interface Brief {
   maxFee: string;
   minProbability: string;
   noFreeAgents: boolean;
+  /** A continent's name and a nation's UID, as typed; empty for any. */
+  continent: string;
+  nationUid: string;
 }
 
 export const PURPOSES: Purpose[] = ["firstTeam", "rotation", "future", "any"];
@@ -74,6 +78,8 @@ export const DEFAULT_BRIEF: Brief = {
   maxFee: "",
   minProbability: "",
   noFreeAgents: false,
+  continent: "",
+  nationUid: "",
 };
 
 /** The positions in the order of the pitch, attack at the top: [key, column, row]. */
@@ -249,6 +255,7 @@ export function ScoutRecommendations({
       maxFee: fee === null ? null : toPounds(Math.max(0, fee)),
       minProbability: wholeNumber(brief.minProbability),
       noFreeAgents: brief.noFreeAgents,
+      ...nationRequest(brief),
       order: "score",
       limit,
     };
@@ -292,7 +299,11 @@ export function ScoutRecommendations({
   const sortBy = (by: AdviceSort) =>
     setOrder({ by, ascending: order.by === by ? !order.ascending : ASCENDING_FIRST.has(by) });
   const rows = useMemo(
-    () => sortAdvice((result?.suggestions ?? []).map((suggestion, i) => ({ suggestion, rank: i + 1 })), order),
+    () =>
+      sortAdvice(
+        (result?.suggestions ?? []).map((suggestion, i) => ({ suggestion, rank: i + 1 })),
+        order,
+      ),
     [result, order],
   );
   const header = (by: AdviceSort, label: string, className?: string, extra?: ReactNode) => (
@@ -442,6 +453,7 @@ export function ScoutRecommendations({
                 ))}
               </select>
             </label>
+            <ScoutNationFields nations={result?.nations} brief={brief} onBrief={onBrief} className="wide" />
             <label className="scout-check wide">
               <input
                 type="checkbox"
@@ -468,20 +480,32 @@ export function ScoutRecommendations({
         {error && <div className="banner scout-banner">{error}</div>}
 
         {result && (
-          <OwnOptions squad={result.squad} line={statusOf.get(LINE_OF_POSITION[brief.position] ?? "")} onOpen={onOpen} />
+          <OwnOptions
+            squad={result.squad}
+            line={statusOf.get(LINE_OF_POSITION[brief.position] ?? "")}
+            onOpen={onOpen}
+          />
         )}
 
         <div className="scout-toolbar">
           <span className="scout-summary muted" aria-live="polite">
             {result
-              ? text.summary(result.candidates, result.eligible, result.suggestions.length, text.purposes[brief.purpose])
+              ? text.summary(
+                  result.candidates,
+                  result.eligible,
+                  result.suggestions.length,
+                  text.purposes[brief.purpose],
+                )
               : searching
                 ? text.searching
                 : ""}
             {result && searching && ` · ${text.searching}`}
           </span>
           <span className="scout-how">
-            <InfoTip label={text.how.label} note={text.how.note(text.purposeRules[brief.purpose], formatNumber(limit))} />
+            <InfoTip
+              label={text.how.label}
+              note={text.how.note(text.purposeRules[brief.purpose], formatNumber(limit))}
+            />
             <span className="muted">{text.how.label}</span>
           </span>
           {order.by !== "rank" && (

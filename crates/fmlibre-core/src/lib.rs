@@ -135,7 +135,7 @@ pub use rules::{
 pub use scan::{ArrayCandidate, ScanOptions, VtableCount, scan_object_arrays};
 pub use scout_lists::{
     KIND_MOST, KindCount, OPPORTUNITY_KINDS, Opportunities, Opportunity, OpportunityKind, OpportunityRequest,
-    POOL_MOST, Similar, SimilarPlayer, SimilarRequest, Starter, Why,
+    POOL_MOST, ScoutNation, Similar, SimilarPlayer, SimilarRequest, Starter, Why,
 };
 pub use scouting::{
     Buyer, ClubTactic, Fitting, LIKELY, Line, NOT_FOR_SALE, Phase, Purpose, ROLES, Reason, Role, SCOUT_POSITIONS,

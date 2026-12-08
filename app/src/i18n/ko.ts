@@ -2708,6 +2708,19 @@ export const ko: Strings = {
     steamBuild: (id) => `빌드 ${id}`,
   },
 
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "이름 복사",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "잠재력 도달 예측",
+    position: "포지션",
+    reached: "이미 잠재력에 도달했습니다.",
+    note: (current, potential) =>
+      `잠재력에 도달했을 때의 능력치 추정입니다 (${current} → ${potential}). 게임에는 아무것도 기록하지 않습니다.`,
+    short: "이 포지션의 능력치만으로는 차이를 모두 채울 수 없습니다.",
+  },
   scouting: {
     nav: "스카우트",
     reading: "구단을 읽는 중…",
@@ -2990,6 +3003,10 @@ export const ko: Strings = {
       count: (count, more) => (more ? `${format(count)}+` : format(count)),
       position: "포지션",
       anyPosition: "전체 포지션",
+      continent: "대륙",
+      anyContinent: "전체 대륙",
+      nation: "국가",
+      anyNation: "전체 국가",
       maxAge: "최대 나이",
       maxFee: "최대 이적료",
       betterOnly: "내 1번 선수보다 나은 선수만",

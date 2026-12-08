@@ -3254,6 +3254,19 @@ export const en = {
   },
 
   /** The Scouting tab: an assistant scout who advises on signings, the squad's depth and who could go. */
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "Copy name",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "Projection at potential",
+    position: "Position",
+    reached: "Already at his potential.",
+    note: (current: number, potential: number) =>
+      `An estimate of his attributes if he reaches his potential (${current} → ${potential}). Nothing is written to the game.`,
+    short: "This position's attributes cannot make up the whole gap.",
+  },
   scouting: {
     nav: "Scouting",
     reading: "Reading your club…",
@@ -3546,6 +3559,10 @@ export const en = {
       count: (count: number, more: boolean) => (more ? `${format(count)}+` : format(count)),
       position: "Position",
       anyPosition: "Any position",
+      continent: "Continent",
+      anyContinent: "Any continent",
+      nation: "Nation",
+      anyNation: "Any nation",
       maxAge: "Max age",
       maxFee: "Max fee",
       betterOnly: "Better than my no. 1",

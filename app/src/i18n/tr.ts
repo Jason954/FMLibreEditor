@@ -2753,6 +2753,19 @@ export const tr: Strings = {
     steamBuild: (id) => `derleme ${id}`,
   },
 
+  /** The menu a right click on a name opens. */
+  nameMenu: {
+    copy: "Adı kopyala",
+  },
+  /** The projection of a player's attributes to his potential. */
+  projection: {
+    toggle: "Potansiyel tahmini",
+    position: "Mevki",
+    reached: "Potansiyeline zaten ulaşmış.",
+    note: (current, potential) =>
+      `Potansiyeline ulaşırsa özelliklerinin tahmini (${current} → ${potential}). Oyuna hiçbir şey yazılmaz.`,
+    short: "Bu mevkinin özellikleri farkın tamamını kapatmaya yetmiyor.",
+  },
   scouting: {
     nav: "Gözlem",
     reading: "Kulübünüz okunuyor…",
@@ -3022,6 +3035,10 @@ export const tr: Strings = {
       count: (count, more) => (more ? `${format(count)}+` : format(count)),
       position: "Mevki",
       anyPosition: "Tüm mevkiler",
+      continent: "Kıta",
+      anyContinent: "Tüm kıtalar",
+      nation: "Ülke",
+      anyNation: "Tüm ülkeler",
       maxAge: "En yüksek yaş",
       maxFee: "En yüksek bonservis",
       betterOnly: "İlk tercihimden iyi",
