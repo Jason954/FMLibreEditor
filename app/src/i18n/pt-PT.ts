@@ -1413,6 +1413,8 @@ export const ptPT: Strings = {
       nation: "País",
       founded: "Federação fundada em",
       continent: "Continente",
+      ranking: "Ranking mundial",
+      rankingValue: (rank: number, points: string) => `${rank}.º · ${points} pts`,
       staff: (count: number) => `Funcionários da federação (${format(count)})`,
       noStaff: "Nenhum funcionário da federação encontrado.",
       job: "Função na seleção",
