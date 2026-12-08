@@ -284,6 +284,25 @@ Not known yet:
   under 21 and under 22);
 - how any of this is laid out on Steam for Windows.
 
+## Substitutes on the bench
+
+How many substitutes a team may name for a match (#275) is not a squad rule: `keepers_on_bench` (kind 77) counts the
+goalkeepers among them, and no kind counts them all. A stage of a competition names a substitution rule by number
+instead, `subr` in its own record: 58 for the Premier League's league stage, 59 for the Süper Lig's (in its league
+stage and in a helper, both). Read on Game Pass 0.9.2562.0, on a save of June 2032.
+
+The rules themselves are records the game keeps in typed lists, each of two entries: `sqsr` (a record) and `SBmx`
+(`max_subs`, an `int`) or `SBal` (`subs_allowed`). One holds `SBmx` 9, the Premier League's nine substitutes.
+They were found by their keys in memory; the game registers the names `SBal` subs_allowed, `SBmx` max_subs, `srdl`
+subs_rule_for_division_level, `lsal` subs_allowed_lowered_if_not_met, `pmus` previous_matches_unused_subs_count,
+`arpg` allow_replacement_player_for_goalkeeper_injury and `RMsu` substitutions.
+
+Not known yet: the list `subr` counts in (which record is rule 58), whether `SBmx` is the number named on the bench or
+the number that may come on (`SBal`), whether several competitions share a rule (a change would then be theirs too), and
+whether a save keeps it. A team's prepared selection holds 26 places (`[selection]` in `layout.toml`), so a bench past
+that would likely break a match. A change can only be told in the game on a match day, with the team's squad picked and
+the match played.
+
 ## The probe's `rules`
 
 `fmlibre-probe rules` lists the competitions being played that have squad rules; with words of a name or a UID, the
