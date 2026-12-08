@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { PLAYER_ATTRIBUTES } from "./AttributeFilters";
-import { readPersonFields, textOr } from "./FilterBar";
+import { isNumberText, readPersonFields, textOr } from "./FilterBar";
 import { intlLocale } from "./i18n";
 import { playerListText } from "./labels";
 import { NO_PLAYER_FILTERS, POSITION_ORDER, type PlayerFilterFields } from "./PlayerFilters";
@@ -61,6 +61,7 @@ const PLAYER_SORTS: Record<PlayerSort, true> = {
   nation: true,
   club: true,
   contractExpires: true,
+  value: true,
 };
 const STAFF_SORTS: Record<StaffSort, true> = {
   currentAbility: true,
@@ -83,6 +84,8 @@ export function readFields(value: unknown): PlayerFilterFields {
   return {
     ...readPersonFields(given, PLAYER_ATTRIBUTES),
     position: textOr(given.position, none.position, (text) => text === "" || POSITION_KEYS.has(text)),
+    minValue: textOr(given.minValue, none.minValue, isNumberText),
+    maxValue: textOr(given.maxValue, none.maxValue, isNumberText),
     freeAgents: typeof given.freeAgents === "boolean" ? given.freeAgents : none.freeAgents,
     transferListed: typeof given.transferListed === "boolean" ? given.transferListed : none.transferListed,
     loanListed: typeof given.loanListed === "boolean" ? given.loanListed : none.loanListed,

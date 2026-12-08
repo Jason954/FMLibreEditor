@@ -1042,6 +1042,7 @@ export const zhCN: Strings = {
       born: "出生日期",
       currentAbility: "CA",
       potentialAbility: "PA",
+      value: "身价",
       uid: "UID",
     } satisfies Record<PlayerSort | "positions" | "born" | "uid", string>,
     /** Hover text of a column header that sorts the list; `by` is a name from `sortNames`. */
@@ -1055,7 +1056,9 @@ export const zhCN: Strings = {
       nation: "国家/地区",
       club: "俱乐部",
       contractExpires: "合同到期日",
+      value: "身价",
     } satisfies Record<PlayerSort, string>,
+    notForSale: "非卖品",
     /** The filters; the staff list has those that are not about players too (see FilterBar.tsx). */
     filters: {
       /** The button that shows or hides the filters. */
@@ -1080,6 +1083,8 @@ export const zhCN: Strings = {
       minCurrentAbilityTitle: "最低当前能力",
       minPotentialAbility: "最低 PA",
       minPotentialAbilityTitle: "最低潜力",
+      minValue: "最低身价",
+      maxValue: "最高身价",
       /** The hint in an empty ability input: what it accepts. */
       abilityPlaceholder: "1–200",
       nation: "国家/地区",

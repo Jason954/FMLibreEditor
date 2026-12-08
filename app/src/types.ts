@@ -741,6 +741,9 @@ export interface PlayerSummary {
   contractExpires: FmDate | null;
   currentAbility: number;
   potentialAbility: number;
+  /** Known transfer value in pounds. */
+  value: number | null;
+  notForSale: boolean;
 }
 
 export interface PlayerPage {
@@ -786,6 +789,9 @@ export interface PersonFilter {
 export interface PlayerFilter extends PersonFilter {
   /** A position key (gk, sw, dl, dc, dr, dm, ml, mc, mr, aml, amc, amr, st, wbl, wbr); rated 15+ there. */
   position?: string;
+  /** Inclusive bounds on known transfer values, in pounds. */
+  minValue?: number;
+  maxValue?: number;
   /** Only players of the club with this UID, e.g. those a player can swap with. */
   clubUid?: number;
   /** Only players without a club. */
@@ -807,7 +813,8 @@ export type PlayerSort =
   | "name"
   | "nation"
   | "club"
-  | "contractExpires";
+  | "contractExpires"
+  | "value";
 
 /** Sort order for `search_players`; without one, results are by current ability, highest first. */
 export interface PlayerOrder {

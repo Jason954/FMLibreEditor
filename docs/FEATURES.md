@@ -30,6 +30,8 @@ The game shows a change once you press **Continue** in FM.
 - Logos, flags and faces come from your graphics packs. Where a pack has none, the app shows the
   game's own: FM27 ships club logos, photos of players, flags and competition logos for the leagues
   it has licences for. Initials stand in where neither has a picture.
+- See and sort player transfer values in the **Value** column, and filter by minimum or maximum
+  value in your chosen currency.
 
 ![The player list and a player's profile](images/players.png)
 
