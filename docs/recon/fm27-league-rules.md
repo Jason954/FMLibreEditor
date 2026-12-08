@@ -386,6 +386,11 @@ named", also after the page was opened afresh; everything was put back. So the t
 rule from a place none of these is; the editor does not offer the change (the code that reads and writes the settings
 waits on the `subs-rule` branch).
 
+On 18 June, Serie A's rule written as 58 (9 named) in its stage settings and its record left Empoli's Squad page with
+its fifteen substitutes' places (S1 to S15), the page opened afresh; both were put back. Played on 12 June with rule 75
+in every place above, Atlanta United v Seattle left nothing that tells the bench's size: the match's pages list the
+players who played, not those left on the bench, and the game reused both fixture objects for other matches afterwards.
+
 Not known yet: where the game reads a match's rule from (the function that makes the text at `+0xdacc10` takes it as an
 argument: its callers would tell), and whether the game sets the next season's stage up from the record again, as it
 does the prize money.
