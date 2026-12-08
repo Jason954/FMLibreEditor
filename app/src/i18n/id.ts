@@ -1141,6 +1141,7 @@ export const id: Strings = {
       staying === 0 ? `${format(total)} staf` : `${format(total)} staf · ${format(staying)} tetap tinggal jika yang lain dilepas`,
 
     actionsLabel: "Tindakan untuk seluruh staf",
+    massEditTitle: "Ubah nilai seluruh staf, dengan pratinjau lebih dulu",
     releaseAll: (count: number) => (count === 0 ? "Lepas semua staf" : `Lepas semua staf (${format(count)})`),
     releaseAllTitle: "Lepas semua staf klub, kecuali kamu dan dewan; ditanyakan dulu",
     releaseNone: "Tidak ada staf klub ini yang bisa dilepas",
@@ -1151,6 +1152,7 @@ export const id: Strings = {
     undoTitle: "Kembalikan staf yang dilepas ke klub, dengan kontrak mereka",
 
     tableLabel: "Staf klub",
+    openProfile: "Buka profil",
     staysColumn: "Tetap",
     stays: {
       you: "Kamu",
@@ -1922,6 +1924,7 @@ export const id: Strings = {
     scope: (entity: Entity, total: number) =>
       `${entityCount(entity, total)} yang ditampilkan daftar sekarang (pencarian dan filter)`,
     scopeAll: (shown: number) => `Itu semua yang cocok, bukan hanya ${format(shown)} baris pertama di layar.`,
+    scopeClub: (entity, total, club) => `${entityCount(entity, total)} di ${club}`,
     scopeNone: (entity: Entity) =>
       `Tidak ada ${nouns[entity]} yang cocok dengan pencarian dan filter, jadi tidak ada yang bisa diubah.`,
     scopeTooMany: (entity: Entity, total: number, limit: number) =>

@@ -1281,6 +1281,7 @@ export const fr: Strings = {
     },
 
     actionsLabel: "Actions sur tout le staff",
+    massEditTitle: "Modifier les valeurs de tout le staff, avec d'abord un aperçu",
     releaseAll: (count) => (count === 0 ? "Libérer tout le staff" : `Libérer tout le staff (${format(count)})`),
     releaseAllTitle: "Libérer tout le staff du club, sauf vous et les dirigeants\u00a0; demande confirmation avant",
     releaseNone: "Personne dans le staff de ce club ne peut être libéré",
@@ -1291,6 +1292,7 @@ export const fr: Strings = {
     undoTitle: "Faire revenir au club le staff libéré, avec ses contrats",
 
     tableLabel: "Le staff du club",
+    openProfile: "Ouvrir le profil",
     staysColumn: "Reste",
     stays: {
       you: "Vous",
@@ -2096,6 +2098,10 @@ export const fr: Strings = {
       `${entityCount(entity, total)} affiché${agree(total)} actuellement par la liste (recherche et filtres)`,
     scopeAll: (shown) =>
       `C'est-à-dire tous les résultats, pas seulement les ${format(shown)} premières lignes à l'écran.`,
+    scopeClub: (entity, total, club) =>
+      total === 1
+        ? `Le seul ${nouns[entity].one} du club ${club}`
+        : `Les ${entityCount(entity, total)} du club ${club}`,
     scopeNone: (entity) =>
       `Aucun ${nouns[entity].one} ne correspond à la recherche et aux filtres\u00a0: il n'y a rien à modifier.`,
     scopeTooMany: (entity, total, limit) =>

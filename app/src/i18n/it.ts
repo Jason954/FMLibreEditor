@@ -1234,6 +1234,7 @@ export const it: Strings = {
     },
 
     actionsLabel: "Azioni su tutto lo staff",
+    massEditTitle: "Cambia i valori di tutto lo staff, prima con un'anteprima",
     releaseAll: (count) => (count === 0 ? "Svincola tutto lo staff" : `Svincola tutto lo staff (${format(count)})`),
     releaseAllTitle: "Svincola tutto lo staff della società, tranne te e la dirigenza; prima chiede conferma",
     releaseNone: "Nessuno dello staff di questa società può essere svincolato",
@@ -1244,6 +1245,7 @@ export const it: Strings = {
     undoTitle: "Riporta alla società lo staff svincolato, con i suoi contratti",
 
     tableLabel: "Lo staff della società",
+    openProfile: "Apri il profilo",
     staysColumn: "Resta",
     stays: {
       you: "Tu",
@@ -2039,6 +2041,10 @@ export const it: Strings = {
     scope: (entity, total) =>
       `${entityCount(entity, total)} mostrat${agreeing(entity, total)} ora dall'elenco (ricerca e filtri)`,
     scopeAll: (shown) => `Cioè tutti i risultati, non solo le prime ${format(shown)} righe sullo schermo.`,
+    scopeClub: (entity, total, club) =>
+      total === 1
+        ? `${nouns[entity].feminine ? "L'unica" : "L'unico"} ${nouns[entity].one} della società ${club}`
+        : `${nouns[entity].feminine ? "Le" : "I"} ${entityCount(entity, total)} della società ${club}`,
     scopeNone: (entity) =>
       `${nouns[entity].feminine ? "Nessuna" : "Nessun"} ${nouns[entity].one} corrisponde alla ricerca e ai filtri, quindi non c'è nulla da cambiare.`,
     scopeTooMany: (entity, total, limit) =>

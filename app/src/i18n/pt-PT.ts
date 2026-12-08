@@ -1192,6 +1192,7 @@ export const ptPT: Strings = {
     // The action on the whole staff
     /** The name of the group of buttons for assistive technology. */
     actionsLabel: "Ações sobre todos os funcionários",
+    massEditTitle: "Altera valores de todos os funcionários, com uma antevisão antes",
     /** `count` is how many of the club's staff it releases. */
     releaseAll: (count: number) => (count === 0 ? "Dispensar todos os funcionários" : `Dispensar todos os funcionários (${format(count)})`),
     releaseAllTitle: "Dispensa todos os funcionários do clube, exceto você e a direção; pede confirmação antes",
@@ -1210,6 +1211,7 @@ export const ptPT: Strings = {
     // The table
     /** The table's name for assistive technology. */
     tableLabel: "Funcionários do clube",
+    openProfile: "Abrir o perfil",
     /** The last column: why a member of staff stays when the rest are released (empty for one who leaves). */
     staysColumn: "Permanece",
     /** The reasons, short; the hover text has the game's answer in full. */
@@ -2233,6 +2235,7 @@ export const ptPT: Strings = {
       `${entityCount[entity](total)} mostrados agora na lista (pesquisa e filtros)`,
     /** After the scope, when the list shows only the first `shown` rows of its `total`. */
     scopeAll: (shown: number) => `São todas as correspondências, não só as ${format(shown)} primeiras linhas no ecrã.`,
+    scopeClub: (entity: Entity, total: number, club: string) => `${entityCount[entity](total)} do clube ${club}`,
     scopeNone: (entity: Entity) =>
       `Não há ${entityNouns[entity]} que correspondam à pesquisa e aos filtros, por isso não há nada a alterar.`,
     /** `limit` is the most one mass edit takes. */

@@ -1255,6 +1255,7 @@ export const de: Strings = {
     },
 
     actionsLabel: "Aktionen für alle Mitarbeiter",
+    massEditTitle: "Ändert Werte aller Mitarbeiter, mit einer Vorschau vorab",
     releaseAll: (count) => (count === 0 ? "Alle Verträge auflösen" : `Alle Verträge auflösen (${format(count)})`),
     releaseAllTitle:
       "Löst die Verträge aller Mitarbeiter des Vereins auf, außer Ihrem und denen des Vorstands; fragt vorher nach",
@@ -1267,6 +1268,7 @@ export const de: Strings = {
     undoTitle: "Holt die Mitarbeiter, deren Vertrag aufgelöst wurde, mit ihren Verträgen zum Verein zurück",
 
     tableLabel: "Mitarbeiter des Vereins",
+    openProfile: "Profil öffnen",
     staysColumn: "Bleibt",
     stays: {
       you: "Sie",
@@ -2075,6 +2077,10 @@ export const de: Strings = {
       shown === 1
         ? "Das sind alle Treffer, nicht nur die erste Zeile auf dem Bildschirm."
         : `Das sind alle Treffer, nicht nur die ersten ${format(shown)} Zeilen auf dem Bildschirm.`,
+    scopeClub: (entity, total, club) =>
+      total === 1
+        ? `Der 1 ${nouns[entity].one} des Vereins ${club}`
+        : `Die ${format(total)} ${nouns[entity].many} des Vereins ${club}`,
     scopeNone: (entity) =>
       `Kein ${nouns[entity].one} passt zur Suche und zu den Filtern, daher gibt es nichts zu ändern.`,
     scopeTooMany: (entity, total, limit) =>

@@ -819,6 +819,8 @@ export interface PlayerOrder {
 export interface StaffFilter extends PersonFilter {
   /** Job code (see `jobLabel`); its player-coach variant matches too. */
   job?: number;
+  /** Only the staff of the club with this UID, as its Staff tab lists them (`club_staff`). */
+  clubUid?: number;
   /** Only staff without a contract. */
   unemployed?: boolean;
 }

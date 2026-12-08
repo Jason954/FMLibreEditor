@@ -209,6 +209,8 @@ pub struct StaffFilter {
     pub nation: Option<String>,
     /// Part of the employer's name, accents and case ignored.
     pub club: Option<String>,
+    /// Only the staff of the club with this UID, as its Staff tab lists them, e.g. for a mass edit of them all.
+    pub club_uid: Option<u32>,
     /// Only staff without a contract.
     pub unemployed: bool,
     /// Only contracts ending on or before this date.
@@ -228,6 +230,7 @@ impl StaffFilter {
             && self.min_potential_ability.is_none_or(|min| s.potential_ability >= min)
             && contains(s.nation.as_deref(), self.nation.as_deref())
             && contains(s.club.as_deref(), self.club.as_deref())
+            && self.club_uid.is_none_or(|uid| s.club_uid == Some(uid))
             && (!self.unemployed || s.job.is_none())
             && self.contract_expires_by.is_none_or(|by| s.contract_expires.is_some_and(|end| end <= by))
             && self.women.is_none_or(|women| s.woman == Some(women))
@@ -457,11 +460,16 @@ mod tests {
             ..StaffFilter::default()
         };
         assert!(!by(2027).matches(&coach) && by(2028).matches(&coach));
+        // A club by its UID: that club's staff only, as its Staff tab lists them.
+        coach.club_uid = Some(1306);
+        let at = |uid| StaffFilter { club_uid: Some(uid), ..StaffFilter::default() };
+        assert!(at(1306).matches(&coach) && !at(602).matches(&coach));
 
         // Without a contract: no club and no end, so only the unemployed filter takes him.
         let free = staff("Ten Hag", None, 150, None, None);
         assert!(StaffFilter { unemployed: true, ..StaffFilter::default() }.matches(&free));
         assert!(!by(2030).matches(&free));
+        assert!(!at(1306).matches(&free));
         assert!(!StaffFilter { min_age: Some(30), ..StaffFilter::default() }.matches(&free));
         assert!(!StaffFilter { nation: Some("türk".to_owned()), ..StaffFilter::default() }.matches(&free));
     }
