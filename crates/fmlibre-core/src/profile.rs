@@ -106,6 +106,15 @@ pub struct FixtureLayout {
     pub away: u64,
     /// The day it is played on, as FM keeps a date: `[u16 day of the year][u16 year]`.
     pub day: u64,
+    /// The match's own substitution rule, a `u8` (see `substitutes.rs`), and the way to its competition: a pointer
+    /// to an entry of the game's whose `entry_competition` points at the competition (`db::COMP`). `None` where the
+    /// layout does not place them.
+    #[serde(default)]
+    pub subs_rule: Option<u64>,
+    #[serde(default)]
+    pub competition_entry: Option<u64>,
+    #[serde(default)]
+    pub entry_competition: Option<u64>,
 }
 
 /// Where the game keeps the rules a competition's squads are registered under (see `rules.rs` and

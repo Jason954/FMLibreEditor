@@ -18,6 +18,7 @@ use serde::Serialize;
 use crate::coded::Coded;
 use crate::prize_money::{Holder, PrizeError, PrizeMoney, PrizeStage};
 use crate::records::key;
+use crate::rtti;
 use crate::session::Session;
 use crate::transfer::{MoveError, Patch};
 
@@ -181,13 +182,31 @@ pub struct CompetitionSubstitutes {
 #[derive(Debug, Clone)]
 pub struct SubstitutionChange {
     pub from: Option<u8>,
+    to: u8,
     patches: Vec<Patch>,
     holders: Vec<Holder>,
+    /// The competition's matches not played yet, each copy of each, with the rule it held: written after the
+    /// settings, and put back by an undo only where the copy still leads to the competition and holds what was written.
+    matches: Vec<MatchRule>,
+}
+
+/// One copy of one of the competition's matches: its object, the entry that leads it to the competition, and the
+/// rule it held.
+#[derive(Debug, Clone, Copy)]
+struct MatchRule {
+    object: u64,
+    entry: u64,
+    before: u8,
 }
 
 impl SubstitutionChange {
     pub fn is_empty(&self) -> bool {
-        self.patches.is_empty()
+        self.patches.is_empty() && self.matches.iter().all(|found| found.before == self.to)
+    }
+
+    /// How many copies of the competition's matches the change writes to.
+    pub fn matches(&self) -> usize {
+        self.matches.iter().filter(|found| found.before != self.to).count()
     }
 }
 
@@ -296,6 +315,7 @@ impl Session {
         let (id, rule) = self.substitution_offsets()?;
         let mut holders = Vec::new();
         let mut patches = Vec::new();
+        let mut competitions: Vec<u64> = Vec::new();
         let mut from = None;
         for prize in found.iter().filter(|prize| prize.competition.as_ref().is_some_and(|c| c.uid == uid)) {
             let Some(number) = self.stage_substitution_rule(prize, id, rule)? else { continue };
@@ -306,6 +326,13 @@ impl Session {
             }
             holders.push(prize.holder()?);
             patches.push(Patch { address: prize.settings + rule, before: vec![number], after: vec![to] });
+            if let Some(stage) = prize.stage_address
+                && let Some(layout) = self.layout.prize_money.as_ref()
+                && let Ok(competition) = self.process.read_u64(stage + layout.competition)
+                && !competitions.contains(&competition)
+            {
+                competitions.push(competition);
+            }
         }
         if holders.is_empty() {
             return Err(SubstitutionError::NoSettings);
@@ -313,7 +340,41 @@ impl Session {
         if from == Some(to) {
             patches.clear();
         }
-        Ok(SubstitutionChange { from, patches, holders })
+        let matches = self.competition_matches(&competitions)?;
+        Ok(SubstitutionChange { from, to, patches, holders, matches })
+    }
+
+    /// Every copy of the matches that lead to one of `competitions`, with the rule each holds: the game keeps only
+    /// the matches not played yet. None where the layout does not place a match's rule. One pass over the game's memory.
+    fn competition_matches(&self, competitions: &[u64]) -> Result<Vec<MatchRule>, SubstitutionError> {
+        let Some((layout, rule, entry_at, competition_at)) = self.match_rule_layout() else {
+            return Ok(Vec::new());
+        };
+        let vtables = self.fixture_class.get_or_init(|| rtti::vtables(&self.process, &self.plugin, &layout.class));
+        if vtables.is_empty() || competitions.is_empty() {
+            return Ok(Vec::new());
+        }
+        let objects = rtti::objects(&self.process, &self.plugin, vtables).map_err(PrizeError::Memory)?;
+        let mut found = Vec::new();
+        for object in objects.into_values().flatten() {
+            let Ok(entry) = self.process.read_u64(object + entry_at) else { continue };
+            if !fmlibre_mem::is_user_pointer(entry) {
+                continue;
+            }
+            if !self.process.read_u64(entry + competition_at).is_ok_and(|at| competitions.contains(&at)) {
+                continue;
+            }
+            if let Ok(bytes) = self.process.read_bytes(object + rule, 1) {
+                found.push(MatchRule { object, entry, before: bytes[0] });
+            }
+        }
+        Ok(found)
+    }
+
+    /// The match layout with the three places a match's rule takes, when it has them.
+    fn match_rule_layout(&self) -> Option<(&crate::profile::FixtureLayout, u64, u64, u64)> {
+        let layout = self.layout.fixture.as_ref()?;
+        Some((layout, layout.subs_rule?, layout.competition_entry?, layout.entry_competition?))
     }
 
     pub fn apply_substitution_change(&self, plan: &SubstitutionChange) -> Result<(), SubstitutionError> {
@@ -322,12 +383,27 @@ impl Session {
         }
         self.check_holders(&plan.holders)?;
         self.write_patches(&plan.patches).map_err(PrizeError::Write)?;
+        // Each copy over the rule it held when planned; one played or changed since is left as it is.
+        if let Some((_, rule, _, _)) = self.match_rule_layout() {
+            for found in plan.matches.iter().filter(|found| found.before != plan.to) {
+                let _ = self.write_patch(found.object + rule, &[found.before], &[plan.to]);
+            }
+        }
         Ok(())
     }
 
     pub fn undo_substitution_change(&self, done: &SubstitutionChange) -> Result<(), SubstitutionError> {
         self.check_holders(&done.holders)?;
         self.undo_patches(&done.patches).map_err(PrizeError::Write)?;
+        // A match played since is gone, and its block may hold another match: only a copy that still leads to the
+        // same entry and holds the rule written is put back.
+        if let Some((_, rule, entry_at, _)) = self.match_rule_layout() {
+            for found in done.matches.iter().filter(|found| found.before != done.to) {
+                if self.process.read_u64(found.object + entry_at).is_ok_and(|entry| entry == found.entry) {
+                    let _ = self.write_patch(found.object + rule, &[done.to], &[found.before]);
+                }
+            }
+        }
         Ok(())
     }
 }

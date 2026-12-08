@@ -5683,7 +5683,7 @@ fn substitutes(session: &Session, text: Option<&str>, set: Option<u8>, restore: 
         let (&uid, name) = names.first_key_value().unwrap();
         let plan = session.plan_substitution_change(&found, uid, to)?;
         session.apply_substitution_change(&plan)?;
-        println!("{name}: {}", describe(to));
+        println!("{name}: {} ({} copies of its matches written)", describe(to), plan.matches());
         if let Some(hold) = restore {
             if hold > 0 {
                 println!("Putting the rule back in {hold} s");

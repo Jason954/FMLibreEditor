@@ -139,6 +139,9 @@ const errors: ErrorTexts = {
   "edit.implausible": (p) => `${field(p.field)} mostra ${p.value}, um valor que não pode ter; foi mantido como está por segurança.`,
   "edit.notApplied": (p) => `${field(p.field)}: foi gravado ${p.wrote}, mas a leitura devolveu ${p.read}.`,
   "edit.conflict": (p) => `${field(p.field)} é agora ${p.found}, e não ${p.expected}: o jogo alterou-o depois.`,
+  "subs.notInLayout": () => "As regras de substituição não estão disponíveis.",
+  "subs.notOffered": () => "Esta regra de substituição não pode ser escolhida.",
+  "subs.noSettings": () => "Nenhuma fase iniciada desta competição tem regras de substituição.",
   "move.outOfRange": (p) => `${p.value} não é um valor válido para ${field(p.field)}: aceita de ${p.min} a ${p.max}.`,
   "loan.end": (p) => `O empréstimo tem de terminar depois da chegada dele e, no máximo, junto com o contrato: de ${dayText(p.earliest)} a ${dayText(p.latest)}.`,
   "loan.noModel": () =>
@@ -1524,6 +1527,13 @@ export const ptPT: Strings = {
    * While the game can be written to, the counts can be changed.
    */
   competitions: {
+    substitutes: "Suplentes",
+    substitutesNote: "O jogo usa-a nos jogos desta época ainda por disputar; a fase da próxima época volta a tirar a regra dos ficheiros do jogo.",
+    substitutesUnavailable: "As regras de substituição não estão disponíveis.",
+    substitutesMixed: "As fases usam regras diferentes.",
+    substitutesCounts: (n: string, u: string) => `${n} suplentes, ${u} substituições`,
+    substitutesWindows: (w: string) => `, em ${w} paragens`,
+    substitutesExtraTime: (e: string) => `, mais ${e} no prolongamento`,
     /** The tab in the masthead, and the palette's command to go there. */
     nav: "Competições",
     search: "Pesquisar competições por nome, país ou UID",
