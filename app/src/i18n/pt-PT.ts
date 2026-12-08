@@ -2510,6 +2510,8 @@ export const ptPT: Strings = {
     loanWage: (money: string, share: number) => `O clube paga ${money} por semana (${format(share)}% do salário dele)`,
     loanMonthlyFee: (money: string) => `Taxa mensal ${money}`,
     loanOption: (money: string) => `Opção de compra por ${money}`,
+    loanThirdClub: (club: string, date: string) =>
+      `Saiu do ${club} a ${date}. Se jogou por eles nesta época, o jogo pode cancelar numa janela um empréstimo a um terceiro clube; o regresso ao ${club} é aceite.`,
     loanDoes: [
       "Combinado agora: o jogo faz o empréstimo quando chegar ao dia seguinte",
       "O histórico dele lista o empréstimo, e ele regressa ao próprio clube no dia a seguir ao último dia",

@@ -1027,6 +1027,9 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
     if (made.optionFee !== undefined) {
       lines.push(text.loanOption(formatMoney(made.optionFee)));
     }
+    if (made.movedFrom) {
+      lines.push(text.loanThirdClub(made.movedFrom.name, formatDate(dateFromNumber(made.movedFrom.left))));
+    }
     return lines.join("\n");
   };
 

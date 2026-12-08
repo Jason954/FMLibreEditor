@@ -3504,6 +3504,19 @@ struct LoanPreview {
     option_fee: Option<i64>,
     /// His squad status at the club he joins.
     squad_status: u8,
+    /// The club he left this season, when the loan would take him to a third (see `Session::moved_this_season`):
+    /// in a transfer window the game calls such a loan off.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    moved_from: Option<MovedFrom>,
+}
+
+/// The club a player left this season, and the day he left it as a number like 20270901.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MovedFrom {
+    uid: u32,
+    name: String,
+    left: i64,
 }
 
 /// A loan's terms as the dialog sends them.
@@ -5417,6 +5430,15 @@ async fn plan_arranged_loan(
         let loan = LoanDeal::from(loan);
         let plan = connection.plan_loan(uid, club, loan)?;
         let name = |uid: u32| ClubName { uid, name: connection.club_name(uid) };
+        let moved_from =
+            connection.players.get(uid).zip(connection.clubs.get(plan.to_club)).and_then(|(player, to)| {
+                let last = connection.session.moved_this_season(player, to, plan.move_day)?;
+                Some(MovedFrom {
+                    uid: last.uid,
+                    name: last.name.unwrap_or_else(|| connection.club_name(last.uid)),
+                    left: last.left.map_or(0, FmDate::to_number),
+                })
+            });
         Ok(LoanPreview {
             from: name(plan.from_club),
             to: name(plan.to_club),
@@ -5427,6 +5449,7 @@ async fn plan_arranged_loan(
             monthly_fee: loan.monthly_fee,
             option_fee: loan.option_fee,
             squad_status: plan.terms.squad_status,
+            moved_from,
         })
     })
     .await?

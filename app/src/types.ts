@@ -1042,6 +1042,8 @@ export interface PlayerDetails extends PlayerSummary {
   clauseRoom: number;
   /** Where he is on loan, from his loan contract; null when he is not on loan (or the editor cannot tell). */
   loan: LoanDetails | null;
+  /** The club he left when he last moved, and the day; null where the editor does not read it. */
+  lastClub: { uid: number; name: string | null; left: FmDate | null } | null;
 }
 
 /**
@@ -1551,6 +1553,11 @@ export interface LoanPreview {
   optionFee?: number;
   /** His squad status at the club he joins. */
   squadStatus: number;
+  /**
+   * The club he left this season, when the loan would take him to a third: in a transfer window the game calls such a
+   * loan off (a player plays for at most two clubs a season). Absent otherwise.
+   */
+  movedFrom?: { uid: number; name: string; left: number };
 }
 
 /** The contract the editor makes for a member of staff who has no club, as the plan has it. */

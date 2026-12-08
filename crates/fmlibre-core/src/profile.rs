@@ -830,6 +830,12 @@ pub struct PlayerLayout {
     /// Pointer to the city he was born in (see [`CityLayout`]); unset where the layout has not placed it.
     #[serde(default)]
     pub city_of_birth: Option<u64>,
+    /// Pointer to the club he left when he last moved, and the day he left it, as the game sets them when it makes a
+    /// transfer or a loan; unset where the layout has not placed them.
+    #[serde(default)]
+    pub last_club: Option<u64>,
+    #[serde(default)]
+    pub left_last_club: Option<u64>,
     pub height: u64,
     /// `i32` pounds: his transfer value, which the game shows in the player's currency as a range starting at it
     /// while his club's scouts do not know him well; 300,000,000 when he is not for sale. Unset where the layout has
@@ -1755,6 +1761,12 @@ mod tests {
         );
         assert_eq!(mac.player.date_of_birth, windows.player.date_of_birth - 0x40);
         assert_eq!(mac.player.traits, windows.player.traits - 0x40);
+        assert!(windows.player.last_club.is_some() && windows.player.left_last_club.is_some());
+        let earlier = |offset: Option<u64>| offset.map(|offset| offset - 0x40);
+        assert_eq!(
+            (mac.player.last_club, mac.player.left_last_club),
+            (earlier(windows.player.last_club), earlier(windows.player.left_last_club))
+        );
         assert_eq!(mac.player.relations, windows.player.relations - 0x40);
         assert_eq!(mac.player.international_caps, windows.player.international_caps - 0x40);
         assert_eq!(mac.player.identity(), windows.player.identity() + 0x100);
