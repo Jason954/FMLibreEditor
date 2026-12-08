@@ -376,24 +376,26 @@ The records with `SBmx` (`max_subs`) and `SBal` (`subs_allowed`) are something e
 7 named, 5, 5, 4, 4 or 3 used, by how many under-22 players a team starts with, as the game's texts for them say
 ("Substitutions allowed: 5 (4 if ...)").
 
-Each match keeps a rule of its own too: a fixture (`sicomps::FIXTURE`, `[fixture]` in `layout.toml`) holds it as a `u8` at
-`+0x3E`. Atlanta United's MLS fixtures read 58 and its Lamar Hunt U.S. Open Cup tie 63.
+Each match keeps a rule of its own too, and that is the one it is played under: a fixture (`sicomps::FIXTURE`,
+`[fixture]` in `layout.toml`) holds it as a `u8` at `+0x3E`, and the game keeps several copies of a match's object
+(Charlotte v Atlanta United had six). A fixture leads to its competition through `+0x20`, an entry of 0x50 bytes whose
+`+0x18` points at the competition (`db::COMP`). Atlanta United's MLS fixtures read 58 and its Lamar Hunt U.S. Open Cup
+tie 63.
 
-A write was tried on Major League Soccer on 8 June 2032, its next round on the 12th: rule 75 (15 named) in the settings
-of its stage, in both copies of Atlanta United v Seattle's fixture and in the two `subr` of its record. The fixture's
-side panel in Atlanta United's Fixture Schedule still read "5 subs can be used in 3 stoppages, from a maximum of 9
-named", also after the page was opened afresh; everything was put back. So the text, and likely the match, takes the
-rule from a place none of these is; the editor does not offer the change (the code that reads and writes the settings
-waits on the `subs-rule` branch).
+Tried on 23 June 2032: rule 19 (no substitute) written into all six copies of Charlotte v Atlanta United, that day's
+MLS match. The fixture panel dropped its line on substitutes, and both sides played the match through with their eleven
+(their pages list eleven players each); Toronto v Cincinnati, the same day and left alone, made its substitutions. Then,
+through the editor's change, Major League Soccer set to rule 40 (12 named, 12 used): the settings of its stage and the
+306 copies of its matches not played yet. New York City FC's next match read "12 subs can be used from a maximum of 12
+named"; the change was undone, and every copy read 58 again.
 
-On 18 June, Serie A's rule written as 58 (9 named) in its stage settings and its record left Empoli's Squad page with
-its fifteen substitutes' places (S1 to S15), the page opened afresh; both were put back. Played on 12 June with rule 75
-in every place above, Atlanta United v Seattle left nothing that tells the bench's size: the match's pages list the
-players who played, not those left on the bench, and the game reused both fixture objects for other matches afterwards.
+What made the earlier tries miss: on 8 June only two of a match's copies were written, and the fixture panel keeps
+what it built for a page during the day (Atlanta United's showed its old rule on a page opened earlier that day, while
+New York City FC's, opened for the first time, showed the new one). Serie A's Squad page keeps its fifteen
+substitutes' places (S1 to S15) whatever its rule is, while Empoli has no match to play.
 
-Not known yet: where the game reads a match's rule from (the function that makes the text at `+0xdacc10` takes it as an
-argument: its callers would tell), and whether the game sets the next season's stage up from the record again, as it
-does the prize money.
+Not known yet: whether the game sets the next season's stage and matches up from the record again, as it does the
+prize money (the change does not write the record).
 
 ## The probe's `rules`
 
