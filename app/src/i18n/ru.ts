@@ -143,6 +143,9 @@ const STAFF_DEPARTMENTS: Partial<Record<string, string>> = {
 };
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Правила замен недоступны.",
+  "subs.notOffered": () => "Это правило замен недоступно для выбора.",
+  "subs.noSettings": () => "У турнира нет начавшихся этапов с настройками замен.",
   "team.nobodyInjured": () => "В этой команде никто не травмирован.",
   "team.noCohesion": () =>
     "Редактор не может прочитать сыгранность этой команды: эта версия игры не проверена для этого или ни у одного из " +
@@ -1453,6 +1456,13 @@ export const ru: Strings = {
   },
 
   competitions: {
+    substitutes: "Замены",
+    substitutesNote: "Правило действует в матчах лиги с этого момента. Этап следующего сезона настраивается по файлам игры.",
+    substitutesUnavailable: "Правила замен недоступны.",
+    substitutesMixed: "На этапах действуют разные правила замен.",
+    substitutesCounts: (n: string, u: string) => `${n} на скамейке, ${u} замен`,
+    substitutesWindows: (w: string) => `, в ${w} окна`,
+    substitutesExtraTime: (e: string) => `, ещё ${e} в дополнительное время`,
     nav: "Турниры",
     search: "Поиск турниров по названию, стране или UID",
     summary: (total, shown) =>

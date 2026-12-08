@@ -441,6 +441,17 @@ enum Command {
         #[arg(long, default_value_t = 0)]
         hold: u64,
     },
+    /// Show substitution rules, or change the rule of the one competition matching TEXT.
+    Substitutes {
+        /// Competition name words, or its UID.
+        text: Option<String>,
+        #[arg(long, value_name = "RULE", requires = "text")]
+        set: Option<u8>,
+        #[arg(long, requires = "set")]
+        restore: bool,
+        #[arg(long, default_value_t = 0, requires = "restore")]
+        hold: u64,
+    },
     /// Show the rules competitions register their squads under (how many foreign players, goalkeepers, players in
     /// all), this season's and next season's, optionally only for the competitions matching TEXT. With --current or
     /// --next, change a rule of the one competition TEXT names in the running game: in the list the game counts squads
@@ -1370,6 +1381,7 @@ fn run(cli: Cli) -> Result<()> {
                 | Command::Rename { last: Some(_), .. }
                 | Command::Rename { common: Some(_), .. }
                 | Command::Rename { full: Some(_), .. }
+                | Command::Substitutes { set: Some(_), .. }
                 | Command::Prizes { place: Some(_), .. }
                 | Command::Prizes { win: Some(_), .. }
                 | Command::Prizes { draw: Some(_), .. }
@@ -1515,6 +1527,10 @@ fn run(cli: Cli) -> Result<()> {
             rename(&connect(process, ArraySource::ProfileFirst)?, uid, staff, &wanted, restore)
         }
         Command::Sponsorships { club } => sponsorships(&connect(process, ArraySource::ProfileFirst)?, club),
+        Command::Substitutes { text, set, restore, hold } => {
+            let session = connect(process, ArraySource::ProfileFirst)?;
+            substitutes(&session, text.as_deref(), set, restore.then_some(hold))
+        }
         Command::Prizes { text, settings, place, win, draw, loss, all, restore, hold } => {
             let mut amounts: Vec<(PrizeAmount, u32)> = place
                 .unwrap_or_default()
@@ -5625,6 +5641,61 @@ fn stadium_name(session: &Session, club: Option<u32>, name: Option<&str>, restor
 
 /// Lists the prize money the competitions matching `text` (or the settings at `settings`) pay, and changes `amounts` in
 /// each settings of the one competition they name.
+fn substitutes(session: &Session, text: Option<&str>, set: Option<u8>, restore: Option<u64>) -> Result<()> {
+    use fmlibre_core::{SubstitutionError, fold, substitution_rule};
+
+    if !session.places_substitution_rules() {
+        return Err(SubstitutionError::NotInLayout.into());
+    }
+    let found = session.prize_money()?;
+    let rules = session.competition_substitutes(&found)?;
+    let uid = text.and_then(|text| text.trim().parse::<u32>().ok());
+    let words = fold(text.unwrap_or_default());
+    let names: BTreeMap<_, _> = found
+        .iter()
+        .filter_map(|prize| prize.competition.as_ref())
+        .filter(|c| {
+            uid.map_or_else(
+                || {
+                    let names = fold(&format!("{} {}", c.name, c.short_name.as_deref().unwrap_or_default()));
+                    words.split_whitespace().all(|word| names.contains(word))
+                },
+                |uid| c.uid == uid,
+            )
+        })
+        .map(|c| (c.uid, &c.name))
+        .collect();
+    let describe = |number: u8| match substitution_rule(number) {
+        Some(rule) => format!("{number}: {rule}"),
+        None => format!("{number}: unknown rule"),
+    };
+    for (&uid, name) in &names {
+        let rule = rules.get(&uid).map_or_else(
+            || "no started settings".to_owned(),
+            |entry| entry.rule.map_or_else(|| "stages use different rules".to_owned(), describe),
+        );
+        println!("{name} (UID {uid}): {rule}");
+    }
+    if let Some(to) = set {
+        if words.trim().is_empty() || names.len() != 1 {
+            bail!("TEXT must match exactly one competition");
+        }
+        let (&uid, name) = names.first_key_value().unwrap();
+        let plan = session.plan_substitution_change(&found, uid, to)?;
+        session.apply_substitution_change(&plan)?;
+        println!("{name}: {}", describe(to));
+        if let Some(hold) = restore {
+            if hold > 0 {
+                println!("Putting the rule back in {hold} s");
+                std::thread::sleep(std::time::Duration::from_secs(hold));
+            }
+            session.undo_substitution_change(&plan)?;
+            println!("Put back, and read back.");
+        }
+    }
+    Ok(())
+}
+
 fn prizes(
     session: &Session,
     text: Option<&str>,

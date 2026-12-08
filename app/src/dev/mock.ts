@@ -38,6 +38,8 @@ import type {
   CompetitionRules,
   CompetitionRulesRead,
   CompetitionRulesSet,
+  SubstitutionOption,
+  SubstitutesRead,
   HeldRule,
   RuleInput,
   SquadRule,
@@ -2222,6 +2224,15 @@ function undoChange(id: number): LoggedChange {
     // An earlier change is written back as a new edit would be, but the mock has no memory of the game as it was: it
     // puts the old value back without looking at what the game holds.
     writeValue(entry.entity, entry.uid, entry.field, entry.old);
+    entry.undoneAt = Date.now();
+    return { ...entry };
+  }
+  if (entry.field === "substitutes") {
+    const current = mockSubsRules.get(entry.uid);
+    if (current !== entry.new) {
+      throw failure("app.dataChanged", "This data has changed in the game; reload and try again.");
+    }
+    mockSubsRules.set(entry.uid, entry.old);
     entry.undoneAt = Date.now();
     return { ...entry };
   }
@@ -4438,6 +4449,57 @@ function holdRule(competition: CompetitionRules, season: RuleInput["season"], ru
   }
 }
 
+const mockSubsOptions: SubstitutionOption[] = [
+  { number: 36, named: 12, used: 8, windows: null, extraTime: null },
+  { number: 55, named: 9, used: 6, windows: null, extraTime: 3 },
+  { number: 58, named: 9, used: 5, windows: 3, extraTime: null },
+  { number: 61, named: 12, used: 5, windows: 3, extraTime: null },
+  { number: 73, named: 15, used: 5, windows: 3, extraTime: null },
+].sort((a, b) => a.named - b.named || a.used - b.used || (a.windows ?? 0) - (b.windows ?? 0));
+
+const mockSubsRules = new Map([[11, 58], [130286, 73], [463479, 61]]);
+const mockSubsRule = (number: number) => mockSubsOptions.find((option) => option.number === number);
+
+function mockCompetitionSubstitutes(): SubstitutesRead {
+  const competitions = Object.fromEntries([...mockSubsRules].map(([uid, number]) => [
+    uid, { rule: mockSubsRule(number) ?? null, unavailable: null },
+  ]));
+  return { unavailable: null, competitions, options: mockSubsOptions };
+}
+
+function setMockCompetitionSubstitutes(uid: number, number: number): LoggedChange | null {
+  const to = mockSubsRule(number);
+  if (!to) {
+    throw failure("subs.notOffered", "This substitution rule cannot be selected.");
+  }
+  const old = mockSubsRules.get(uid);
+  const competition = ruledCompetitions.find((c) => c.uid === uid);
+  if (old === undefined || !competition) {
+    throw failure("subs.noSettings", "This competition has no started stage with substitution settings.");
+  }
+  if (old === number) {
+    return null;
+  }
+  const change: LoggedChange = {
+    id: changes.length + 1,
+    at: Date.now(),
+    name: competition.name,
+    entity: "competition",
+    uid,
+    field: "substitutes",
+    old,
+    new: number,
+    undoneAt: null,
+    earlier: false,
+    undoable: true,
+    batch: null,
+    substitutes: { from: mockSubsRule(old) ?? null, to },
+  };
+  mockSubsRules.set(uid, number);
+  changes.push(change);
+  return change;
+}
+
 /** `competition_rules`: the fixtures' squad rules, after the time a read of the game's memory takes. */
 async function mockCompetitionRules(again: boolean): Promise<CompetitionRulesRead> {
   await new Promise((resolve) => setTimeout(resolve, again ? 600 : 300));
@@ -5092,6 +5154,10 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return mockLeaguePrizes(Number(args?.club)) as T;
     case "set_league_prizes":
       return setLeaguePrizes(Number(args?.club), Number(args?.stage), (args?.amounts ?? []) as PrizeInput[]) as T;
+    case "competition_substitutes":
+      return mockCompetitionSubstitutes() as T;
+    case "set_competition_substitutes":
+      return setMockCompetitionSubstitutes(Number(args?.uid), Number(args?.rule)) as T;
     case "competition_rules":
       return (await mockCompetitionRules(Boolean(args?.again))) as T;
     case "set_competition_rules":

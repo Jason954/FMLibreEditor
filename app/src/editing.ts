@@ -17,6 +17,7 @@ import type {
   ClubTeam,
   CompetitionRulesRead,
   CompetitionRulesSet,
+  SubstitutesRead,
   EditField,
   EditEntity,
   Entity,
@@ -58,6 +59,13 @@ export const editFields = (entity: EditEntity) => call<EditField[]>("edit_fields
  * that it gives them as read then, with the changes it made since.
  */
 export const competitionRules = (again: boolean) => call<CompetitionRulesRead>("competition_rules", { again });
+
+/** The substitution rules of started competitions, read together after the squad rules. */
+export const competitionSubstitutes = (again: boolean) =>
+  call<SubstitutesRead>("competition_substitutes", { again });
+
+export const setCompetitionSubstitutes = (uid: number, rule: number) =>
+  call<LoggedChange | null>("set_competition_substitutes", { uid, rule });
 
 /**
  * Sets squad rules of the competition `competition`, each as its list showed it, and logs each rule changed (in one

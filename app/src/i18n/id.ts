@@ -108,6 +108,9 @@ const checkName = (key: string | undefined) => {
 const jobName = (code: string | undefined) => (id.jobs as Partial<Record<number, string>>)[Number(code)] ?? code;
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Aturan pergantian tidak tersedia.",
+  "subs.notOffered": () => "Aturan pergantian ini tidak dapat dipilih.",
+  "subs.noSettings": () => "Belum ada fase yang dimulai dengan pengaturan pergantian untuk kompetisi ini.",
   "team.nobodyInjured": () => "Tidak ada yang cedera di tim ini.",
   "team.noCohesion": () =>
     "Editor tidak dapat membaca kekompakan tim ini: versi game ini belum diperiksa untuk itu, atau tidak ada " +
@@ -1385,6 +1388,13 @@ export const id: Strings = {
   },
 
   competitions: {
+    substitutes: "Pemain Pengganti",
+    substitutesNote: "Aturan ini langsung berlaku untuk laga liga. Fase musim depan disiapkan dari berkas gim.",
+    substitutesUnavailable: "Aturan pergantian tidak tersedia.",
+    substitutesMixed: "Setiap fase memakai aturan yang berbeda.",
+    substitutesCounts: (n: string, u: string) => `${n} di bangku cadangan, ${u} pergantian`,
+    substitutesWindows: (w: string) => `, dalam ${w} kesempatan`,
+    substitutesExtraTime: (e: string) => `, ${e} tambahan di perpanjangan waktu`,
     nav: "Kompetisi",
     search: "Cari kompetisi berdasarkan nama, negara, atau UID",
     summary: (total: number, shown: number) =>

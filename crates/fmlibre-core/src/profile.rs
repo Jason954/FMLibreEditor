@@ -445,6 +445,12 @@ pub struct PrizeMoneyLayout {
     /// In a stage played as a league, and in one that has not started yet: the pointer to its settings.
     pub stage_settings: u64,
     pub future_settings: u64,
+    /// In a started stage: its four-character id.
+    #[serde(default)]
+    pub stage_id: Option<u64>,
+    /// In the settings: the substitution rule number.
+    #[serde(default)]
+    pub subs_rule: Option<u64>,
     /// In the settings: a list `(begin, end, capacity)` of `u32` amounts in pounds by final position, the first
     /// place first.
     pub by_position: u64,
@@ -1750,7 +1756,10 @@ mod tests {
 
         // Competitions and their prize money are laid out alike.
         assert!(windows.prize_money.is_some() && windows.competition.is_some());
-        assert_eq!(mac.prize_money, windows.prize_money);
+        let mut prize = windows.prize_money.clone().unwrap();
+        prize.stage_id = None;
+        prize.subs_rule = None;
+        assert_eq!(mac.prize_money, Some(prize));
         assert_eq!(mac.competition, windows.competition);
         assert_eq!(mac.player.identity() - mac.player.person_block, mac.staff.identity() - mac.staff.person_block);
 
@@ -2272,6 +2281,16 @@ mod tests {
             };
             assert_eq!(&as_twin, twin, "{} keeps otherwise than {}", epic.name, twin.name);
         }
+    }
+
+    #[test]
+    fn substitution_rule_offsets() {
+        let windows: Layout = parse(WINDOWS);
+        let mac: Layout = parse(MACOS);
+        let windows = windows.prize_money.unwrap();
+        let mac = mac.prize_money.unwrap();
+        assert_eq!((windows.stage_id, windows.subs_rule), (Some(0x48), Some(0x146)));
+        assert_eq!((mac.stage_id, mac.subs_rule), (None, None));
     }
 
     /// The app shows the prize money only on the builds it was read and checked on (#123): no others until someone has.

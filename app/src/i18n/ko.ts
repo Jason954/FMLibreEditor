@@ -256,6 +256,9 @@ const TRAIT_NAMES_KO: readonly (string | undefined)[] = [
 ];
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "교체 규칙을 읽을 수 없습니다.",
+  "subs.notOffered": () => "이 교체 규칙은 선택할 수 없습니다.",
+  "subs.noSettings": () => "이 대회에는 교체 설정이 있는 시작된 단계가 없습니다.",
   "team.nobodyInjured": () => "이 팀에는 부상 선수가 없습니다.",
   "team.noCohesion": () => "이 팀의 결속력을 읽을 수 없습니다. 이 게임 버전에서 아직 확인되지 않았거나, 구단에 대한 결속력 항목이 있는 선수가 없습니다.",
   "boost.noDate": () =>
@@ -1430,6 +1433,13 @@ export const ko: Strings = {
   },
 
   competitions: {
+    substitutes: "교체",
+    substitutesNote: "지금부터 리그 경기에 적용되며, 다음 시즌 단계는 게임 파일을 바탕으로 설정됩니다.",
+    substitutesUnavailable: "교체 규칙을 읽을 수 없습니다.",
+    substitutesMixed: "단계마다 교체 규칙이 다릅니다.",
+    substitutesCounts: (n: string, u: string) => `벤치 ${n}명, 교체 ${u}명`,
+    substitutesWindows: (w: string) => `, 교체 기회 ${w}회`,
+    substitutesExtraTime: (e: string) => `, 연장전에서 ${e}명 추가`,
     nav: "대회",
     search: "이름, 국가 또는 UID로 대회 검색",
     summary: (total, shown) =>

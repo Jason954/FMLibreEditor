@@ -637,6 +637,9 @@ competition = 0x70        # in either stage: pointer to its competition
 stage_settings = 0xF0     # in a league stage: pointer to its settings
 future_settings = 0x90    # in a stage that has not started yet: pointer to its settings, of whichever class
 by_position = 0x1E0       # in the settings: (begin, end, capacity) of u32 pounds, the first place first
+# Substitution rules read on Game Pass 0.9.2562.0 (a save of June 2032): Premier League 58, Serie A 73.
+stage_id = 0x48           # u32 four-character id in a started stage: 'leag' for a league, 'NULL' for a placeholder
+subs_rule = 0x146         # u8 rule number in the settings
 win = 0x148               # u32 pounds per win
 win_again = 0x14C         # u32, the same as `win` in every settings seen
 draw = 0x150              # u32 pounds per draw
