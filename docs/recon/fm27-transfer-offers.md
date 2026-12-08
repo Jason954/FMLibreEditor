@@ -187,6 +187,14 @@ above), the class `db::EXTRA_TRANSFER_PAYMENT_INFO` (1,073 objects of 0x20 bytes
 offer. A deal with a sell-on clause negotiated in the game, its offer and those objects compared before and after the
 day it is completed, would show it.
 
+`db::EXTRA_TRANSFER_PAYMENT_INFO` was read later on the same build (a save of 5 June 2032): each object's list points at
+16-byte entries, a pointer to a club, a `u32` player UID and a `u32` amount in pounds; 4,407 entries in the 1,073 lists,
+for 3,692 players. The club is the one the player plays for now (Aarón Anselmino's entry names Atlético de Madrid with
+£17,000,000, Alan Taratufolo's Aston Villa with £36,933,898, both in one list with a player of Brentford), the amounts
+run up to £185M (three of 0, four of -1), and the objects sit in a hash table rather than in a club. Erling Haaland, whose contract
+holds the 15% clause, has no entry: these are not the sell-on clauses, and look more like what clubs still owe for
+players they bought (instalments or add-ons). What they are was not settled.
+
 ## Not known yet
 
 - What holds the run of entries. They were found from the one pointer to a contract known to be an offer, then
