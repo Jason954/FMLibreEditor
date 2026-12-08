@@ -40,6 +40,7 @@ async function witness(app, jobs, human, limit = 400) {
 export async function run({ app, report, probe }) {
   const human = await humanClubs(app);
   const clubs = await topClubs(app, 10);
+  await youthManager(app, report, probe, human);
   const coach = await witness(app, COACHING, human, 200);
   if (!coach) {
     report.skip("moves a coach to a club with a full department", "no coach at a club no human manages among the best staff");
@@ -87,6 +88,62 @@ export async function run({ app, report, probe }) {
   await director(app, report, probe, human, clubs);
   await signing(app, report, probe, clubs);
   await manager(app, report, probe, human, clubs, jobs);
+}
+
+/** The team manager slots from the probe, by team index and kind. */
+function probedTeamManagers(probe, uid) {
+  const out = probe.run(["teams", uid]);
+  return [...out.matchAll(/ team (\d+) \(kind (\d+), [^\r\n]*\r?\n +manager +([^\r\n]+)/g)]
+    .map(([, index, kind, manager]) => ({ index: Number(index), kind: Number(kind), manager: manager.trim() }));
+}
+
+/** Give a senior coach a youth manager's job and read both the contract and the team's place back. */
+async function youthManager(app, report, probe, human) {
+  const label = "gives a coach a youth manager's job";
+  const jobs = await app.must("staff_jobs");
+  if (!jobs.includes(MANAGER)) {
+    report.skip(label, "the layout has no manager's place");
+    return;
+  }
+  const rows = (await app.must("search_staff", { query: "", limit: 200, filter: { job: COACH } })).rows;
+  const youthKinds = [9, 10, 11, 12, 18];
+  const tried = new Set();
+  for (const member of rows) {
+    if (member.job !== COACH || member.isHuman || member.clubUid === null ||
+        human.includes(member.clubUid) || tried.has(member.clubUid)) continue;
+    const details = await app.must("staff_details", { uid: member.uid });
+    if (details.contract?.team?.index !== 0 || !details.clubTeams.some(({ kind }) => youthKinds.includes(kind))) continue;
+    tried.add(member.clubUid);
+    const youth = probedTeamManagers(probe, member.clubUid)
+      .find(({ kind, manager }) => youthKinds.includes(kind) && manager === "no one");
+    if (!youth) continue;
+
+    const read = () => probe.run(["staff-member", member.uid]).match(/^ +contract(?: team)? +[^\r\n]+/gm) ?? [];
+    const before = read();
+    const change = await app.invoke("change_staff_job", { uid: member.uid, job: MANAGER, team: youth.index });
+    report.check(label, change.ok, change.ok ? member.name : change.error.code);
+    if (!change.ok) return;
+    const manager = () => probedTeamManagers(probe, member.clubUid).find(({ index }) => index === youth.index)?.manager;
+    try {
+      const after = read();
+      report.check(
+        "the probe reads the new job and team on the same contract",
+        after[0]?.trim() === before[0]?.trim().replace(/^contract +(?:Coach|job 2),/, "contract       Manager,") &&
+          after[1]?.trim() === `contract team  ${youth.index} (kind ${youth.kind})`,
+        after.join("; "),
+      );
+      const held = manager();
+      report.check("the probe reads him in the youth team's manager slot", held === String(member.uid), held);
+    } finally {
+      await app.must("undo_change", { id: change.value.id });
+    }
+    report.check(
+      "undo restores his contract and empties the youth manager's slot",
+      JSON.stringify(read()) === JSON.stringify(before) && manager() === "no one",
+    );
+    return;
+  }
+  report.skip(label, "no senior coach at a club with a vacant youth manager's place among the best coaches");
 }
 
 /** A doctor, whose contract the game keeps as a basic one, moved and back. */

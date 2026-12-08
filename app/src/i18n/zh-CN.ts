@@ -176,8 +176,10 @@ const errors: ErrorTexts = {
     "macOS 不允许 FMLibreEditor 访问游戏：启动游戏时未加载 FMLibreEditor bridge。请先设置 bridge，然后从 Steam 重新启动游戏。",
   "staff.directorTaken": (p) =>
     `${p.name ?? "其他职员"}已担任该俱乐部的足球总监。请为这名职员改派其他职位，或先将${p.name ?? "其本人"}转出。`,
+  "staff.team": () => "请选择该俱乐部旗下的球队。",
+  "staff.teamJob": () => "此职位仅限一线队。",
   "staff.managerTaken": (p) =>
-    `${p.name ?? "其他职员"}已担任该俱乐部的主教练。请为这名职员改派其他职位，或先将${p.name ?? "其本人"}转出。`,
+    `${p.name ?? "其他职员"}已担任该球队的主教练。请为这名职员改派其他职位，或先将${p.name ?? "其本人"}转出。`,
   "staff.yourClub": () =>
     "你正在执教这家俱乐部。请为这名职员改派其他职位；FMLibreEditor 不会取代你。",
   "staff.noJob": () => "请选择该职员在俱乐部担任的职位。",
@@ -993,6 +995,7 @@ export const zhCN: Strings = {
     /** Giving a member of staff another job at their club, under the job in the contract. */
     changeJob: "更换职位",
     changeJobTitle: "在游戏中为这名职员改派该俱乐部的其他职位。",
+    staffTeam: "球队",
     newJob: "新职位",
     applyJob: "应用",
     cancelJob: "取消",

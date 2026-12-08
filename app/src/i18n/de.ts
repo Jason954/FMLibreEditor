@@ -392,8 +392,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `Der Verein hat bereits einen Sportdirektor: ${p.name ?? "eine andere Person"}. Geben Sie diesem Mitarbeiter ` +
     `dort einen anderen Job oder versetzen Sie zuerst ${p.name ?? "diese Person"}.`,
+  "staff.team": () => "Wählen Sie eine Mannschaft dieses Vereins.",
+  "staff.teamJob": () => "Diese Stelle gibt es nur in der ersten Mannschaft.",
   "staff.managerTaken": (p) =>
-    `Der Verein hat bereits einen Trainer: ${p.name ?? "eine andere Person"}. Geben Sie diesem Mitarbeiter dort ` +
+    `Die Mannschaft hat bereits einen Trainer: ${p.name ?? "eine andere Person"}. Geben Sie diesem Mitarbeiter dort ` +
     `einen anderen Job oder versetzen Sie zuerst ${p.name ?? "diese Person"}.`,
   "staff.yourClub": () =>
     "Sie trainieren diesen Verein. Geben Sie diesem Mitarbeiter dort einen anderen Job: FMLibreEditor nimmt nie Ihren " +
@@ -1018,6 +1020,7 @@ export const de: Strings = {
     job: "Job",
     changeJob: "Job ändern",
     changeJobTitle: "Gibt diesem Mitarbeiter im Spiel einen anderen Job bei seinem Verein",
+    staffTeam: "Mannschaft",
     newJob: "Neuer Job",
     applyJob: "Anwenden",
     cancelJob: "Abbrechen",

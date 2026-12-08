@@ -663,6 +663,12 @@ export interface StaffPage {
   rows: StaffSummary[];
 }
 
+export interface StaffTeam {
+  index: number;
+  kind: number;
+  ageLimit: number | null;
+}
+
 export interface StaffContract {
   /** Pounds per week. */
   wage: number;
@@ -670,6 +676,7 @@ export interface StaffContract {
   expires: FmDate | null;
   joined: FmDate | null;
   job: number;
+  team: StaffTeam | null;
 }
 
 export interface StaffDetails extends StaffSummary {
@@ -684,6 +691,7 @@ export interface StaffDetails extends StaffSummary {
    */
   attributes: Record<string, Attribute>;
   contract: StaffContract | null;
+  clubTeams: StaffTeam[];
   /**
    * Whether the game's No Sacking keeps the board from ever sacking him (the editable field "unsackable"): only for the
    * human manager, on a build whose layout places it; null for anyone else.

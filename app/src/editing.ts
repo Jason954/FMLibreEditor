@@ -403,7 +403,11 @@ export const moveStaff = (uid: number, club: number, job?: number, terms?: MoveT
   call<LoggedChange>("move_staff", { uid, club, job, terms });
 
 /** Gives the member of staff another job at his club (a contract code); logged and undone like any change. */
-export const changeStaffJob = (uid: number, job: number) => call<LoggedChange>("change_staff_job", { uid, job });
+export const changeStaffJob = (uid: number, job: number, team?: number) =>
+  call<LoggedChange>("change_staff_job", { uid, job, team });
+
+/** Jobs the game uses at youth and reserve teams (see youth_staff_job in staff_move.rs). */
+export const youthStaffJob = (job: number) => [16, 2, 20, 34, 26, 12, 48, 60, 46].includes(job);
 
 /**
  * Checks that the member of staff `uid` can be released from his club, and names it. Nothing is written; when he

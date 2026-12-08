@@ -231,8 +231,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `Kulübün zaten bir futbol direktörü var: ${p.name ?? "başka biri"}. Bu personele orada başka bir görev verin ya ` +
     "da önce mevcut futbol direktörünü başka bir yere taşıyın.",
+  "staff.team": () => "Bu kulübün kendi takımlarından birini seçin.",
+  "staff.teamJob": () => "Bu görev yalnızca A takımında verilebilir.",
   "staff.managerTaken": (p) =>
-    `Kulübün zaten bir teknik direktörü var: ${p.name ?? "başka biri"}. Bu personele orada başka bir görev verin ya ` +
+    `Takımın zaten bir teknik direktörü var: ${p.name ?? "başka biri"}. Bu personele orada başka bir görev verin ya ` +
     "da önce mevcut teknik direktörü başka bir yere taşıyın.",
   "staff.yourClub": () =>
     "Bu kulübü siz yönetiyorsunuz. Bu personele orada başka bir görev verin: FMLibreEditor sizin yerinizi hiçbir " +
@@ -939,6 +941,7 @@ export const tr: Strings = {
     job: "Görev",
     changeJob: "Görevi değiştir",
     changeJobTitle: "Bu personele oyunda kulübünde başka bir görev ver",
+    staffTeam: "Takım",
     newJob: "Yeni görev",
     applyJob: "Uygula",
     cancelJob: "Vazgeç",

@@ -549,6 +549,9 @@ enum Command {
         /// 26 fitness coach, 34 goalkeeping coach, 38 chief doctor, 46 doctor, 60 performance analyst, 62 head
         /// performance analyst, 86 loan manager, 88 technical director, ...
         job: u8,
+        /// The index in the club's own team list (0 is the senior team).
+        #[arg(long)]
+        team: Option<usize>,
         /// Give him his old job back afterwards and check it.
         #[arg(long)]
         restore: bool,
@@ -1561,8 +1564,8 @@ fn run(cli: Cli) -> Result<()> {
                 restore,
             )
         }
-        Command::StaffJob { id, job, restore } => {
-            staff_change(&connect(process, ArraySource::ProfileFirst)?, id, StaffAction::Job(job), restore)
+        Command::StaffJob { id, job, team, restore } => {
+            staff_change(&connect(process, ArraySource::ProfileFirst)?, id, StaffAction::Job(job, team), restore)
         }
         Command::Heal { uid, heal, restore, hold } => {
             let restore_after = restore.then_some(hold);
@@ -4901,6 +4904,9 @@ fn staff_member(session: &Session, uid: u32) -> Result<()> {
         ),
         None => println!("  contract       none"),
     }
+    if let Some(team) = d.contract.and_then(|c| c.team) {
+        println!("  contract team  {} (kind {})", team.index, team.kind);
+    }
     Ok(())
 }
 
@@ -6314,7 +6320,7 @@ fn staff_move_all(session: &Session, from: u32, to: u32, restore_after: Option<u
 /// code, or a signing for the club with this UID as the job with this code, on these terms.
 enum StaffAction {
     Move(u32, Option<u8>),
-    Job(u8),
+    Job(u8, Option<usize>),
     Sign(u32, u8, MoveTerms),
 }
 
@@ -6329,11 +6335,15 @@ fn staff_change(session: &Session, id: u32, action: StaffAction, restore: bool) 
     let club = |uid: u32| clubs.get(uid).with_context(|| format!("no club with UID {uid}"));
     let plan = match action {
         StaffAction::Move(to, new_job) => session.plan_staff_move(member, club(to)?, new_job)?,
-        StaffAction::Job(code) => session.plan_staff_job(member, code)?,
+        StaffAction::Job(code, team) => session.plan_staff_job(member, code, team)?,
         StaffAction::Sign(to, code, terms) => session.plan_staff_signing(member, club(to)?, code, terms)?,
     };
     let name = |uid: u32| if uid == 0 { "-" } else { clubs.get(uid).map_or("?", |c| c.name.as_str()) };
-    // Who manages the clubs the change is about, where a manager comes or goes.
+    let target_team = match action {
+        StaffAction::Job(_, team) => team,
+        _ => None,
+    };
+    // Who manages the teams the change is about, where a manager comes or goes.
     let managers = |label: &str| -> Result<()> {
         if plan.job.0 != MANAGER && plan.job.1 != MANAGER {
             return Ok(());
@@ -6341,10 +6351,13 @@ fn staff_change(session: &Session, id: u32, action: StaffAction, restore: bool) 
         let mut uids = vec![plan.from_club, plan.to_club];
         uids.dedup();
         for uid in uids.into_iter().filter(|&uid| uid != 0) {
-            let held = session.club_manager(club(uid)?)?;
+            let (held, team) = match target_team {
+                Some(index) => (session.team_manager(club(uid)?, index)?, format!(" team {index}")),
+                None => (session.club_manager(club(uid)?)?, String::new()),
+            };
             let who =
                 held.map_or_else(|| "no one".to_owned(), |id| staff.get(id).map_or(id.to_string(), |s| s.name.clone()));
-            println!("  {label} manager of {}: {who}", name(uid));
+            println!("  {label} manager of {}{team}: {who}", name(uid));
         }
         Ok(())
     };
@@ -6368,8 +6381,16 @@ fn staff_change(session: &Session, id: u32, action: StaffAction, restore: bool) 
         let read = session.staff()?.into_iter().find(|s| s.uid == id).context("the member of staff is gone")?;
         let contract =
             read.contract_expires.map_or_else(String::new, |end| format!(", contract to {}", iso_date(Some(end))));
+        let team = if target_team.is_some() {
+            session
+                .staff_details(&read)?
+                .and_then(|details| details.contract?.team)
+                .map_or_else(String::new, |team| format!(" (team {}, kind {})", team.index, team.kind))
+        } else {
+            String::new()
+        };
         println!(
-            "  {label} {} as {}{contract}",
+            "  {label} {} as {}{team}{contract}",
             read.club.as_deref().unwrap_or("-"),
             read.job.map_or("-".to_owned(), job)
         );
@@ -7120,6 +7141,10 @@ fn teams(session: &Session, uid: u32) -> Result<()> {
             name(team.vice_captain),
             team.players.len()
         );
+        if session.layout.team.manager.is_some() {
+            let manager = session.team_manager(club, team.index)?;
+            println!("  manager        {}", manager.map_or_else(|| "no one".to_owned(), |uid| uid.to_string()));
+        }
         for member in &team.players {
             let tags = [
                 (!member.plays_here).then_some("elsewhere"),

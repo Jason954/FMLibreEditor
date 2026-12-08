@@ -176,8 +176,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `${p.name ?? "Someone else"} is the club's director of football already. Give this member of staff another job ` +
     `there, or move ${p.name ?? "that one"} first.`,
+  "staff.team": () => "Choose one of this club's own teams.",
+  "staff.teamJob": () => "This job is only available at the senior team.",
   "staff.managerTaken": (p) =>
-    `${p.name ?? "Someone else"} is the club's manager already. Give this member of staff another job there, or ` +
+    `${p.name ?? "Someone else"} is this team's manager already. Give this member of staff another job there, or ` +
     `move ${p.name ?? "that one"} first.`,
   "staff.yourClub": () =>
     "You manage this club. Give this member of staff another job there: FMLibreEditor never takes your place.",
@@ -911,6 +913,7 @@ export const en = {
     /** Giving a member of staff another job at their club, under the job in the contract. */
     changeJob: "Change job",
     changeJobTitle: "Give this member of staff another job at their club in the game",
+    staffTeam: "Team",
     newJob: "New job",
     applyJob: "Apply",
     cancelJob: "Cancel",

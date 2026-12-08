@@ -419,8 +419,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `Le club a déjà un directeur sportif\u00a0: ${p.name ?? "une autre personne"}. Donnez une autre fonction à ce ` +
     `membre du staff dans ce club, ou déplacez d'abord ${p.name ?? "cette personne"}.`,
+  "staff.team": () => "Choisissez une équipe de ce club.",
+  "staff.teamJob": () => "Cette fonction est réservée à l’équipe première.",
   "staff.managerTaken": (p) =>
-    `Le club a déjà un entraîneur\u00a0: ${p.name ?? "une autre personne"}. Donnez une autre fonction à ce membre du ` +
+    `L’équipe a déjà un entraîneur\u00a0: ${p.name ?? "une autre personne"}. Donnez une autre fonction à ce membre du ` +
     `staff dans ce club, ou déplacez d'abord ${p.name ?? "cette personne"}.`,
   "staff.yourClub": () =>
     "Vous dirigez ce club. Donnez une autre fonction à ce membre du staff dans ce club\u00a0: FMLibreEditor ne prend " +
@@ -1043,6 +1045,7 @@ export const fr: Strings = {
     job: "Fonction",
     changeJob: "Changer de fonction",
     changeJobTitle: "Donner à ce membre du staff une autre fonction dans son club, dans le jeu",
+    staffTeam: "Équipe",
     newJob: "Nouvelle fonction",
     applyJob: "Appliquer",
     cancelJob: "Annuler",
