@@ -934,9 +934,14 @@ impl Session {
         PointerList::read_up_to(&self.process, header, MOST_OFFERS)?.ok_or(MoveError::NoTransfers)
     }
 
-    /// Where an object of `size` bytes of the class `model` is one of goes (see [`Placement`]).
+    /// Where an object of `size` bytes of the class `model` is one of goes (see [`Placement`]). The model may be in no
+    /// pool: one the editor put in a block of the heap when its pool was full, as the offer of a transfer it arranged
+    /// before, which can be the best model.
     fn placement(&self, model: u64, size: u64, pools: &crate::profile::PoolLayout) -> Result<Placement, MoveError> {
-        let pool = self.pool_holding(model, size)?;
+        let pool = match self.pool_holding(model, size) {
+            Err(MoveError::NoPool) => self.pool_of_class(model, size)?,
+            found => found?,
+        };
         match pool.take(&self.process, pools) {
             Ok(taken) => Ok(Placement::Slot { slot: taken.slot, was: taken.was, pool: taken.pool }),
             Err(MoveError::PoolFull) => Ok(Placement::Heap),

@@ -305,6 +305,14 @@ The probe's `arrange 28108494 1736 --fee 60000000 --restore --hold 25` (Phil Fod
 Madrid) wrote the offer (8,411, agreed, kind 2), the contract, the entry, the move due for 17 July and the flag, grew
 the list of offers into a block of 12,616 and the moves due into one of 43, both malloc's, and took it all back.
 
+On Steam build 26797085 (Apple silicon, the Arsenal save of 18 July 2027), 752 of the game's 7,246 offers point at a
+payment record. The records sit 0xC8 bytes apart, in none of the plugin's pools, and keep the shares where Windows
+does: 236 have one, 5 to 40 % of the next sale (50 offers) or 15 to 50 % of the profit on it (186). The pools of offers
+and of contracts had no slot free (7,246 offers and 51,172 contracts, each pool one chunk, all used), so the editor put
+the offer and the contract of Josh Coburn's arranged move (Millwall to Hull City, £1,500,000, 20 % of the next sale) in
+blocks of the heap. That offer then ranked first as the model of the next arrangement, Rob Apter's (Charlton Athletic
+to Bristol City, £1,000,000, 30 % of the profit), which was refused until the pool was looked for by the model's class.
+
 ## Still to find
 
 - What the amount and the flags of the 48-byte records mean.
