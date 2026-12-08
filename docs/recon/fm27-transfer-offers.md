@@ -181,11 +181,21 @@ Tried on that save: Haaland's move from Barcelona to Bayern München for £40,00
 not by itself make the game pay a share: a sale the editor arranges pays none (as a move the editor makes at once pays
 no fee at all), and a clause written into a contract would not either.
 
-Where the game keeps what it owes on a later sale is not known yet. Candidates: the payment record of an offer (`+0xA8`,
-above), the class `db::EXTRA_TRANSFER_PAYMENT_INFO` (1,073 objects of 0x20 bytes on that save: a vtable and a list
-`(begin, end, capacity)` of pointers), and `IS_SELL_ON_CLAUSE_PRESENT_IN_TRANSFER_OFFER`, which the game asks of an
-offer. A deal with a sell-on clause negotiated in the game, its offer and those objects compared before and after the
-day it is completed, would show it.
+The game keeps what it owes on a later sale in the offer that made the move, not in the contract. Its rule
+`IS_SELL_ON_CLAUSE_PRESENT_IN_TRANSFER_OFFER` (its test at `game_plugin+0x3a0e0a0`) asks the offer for two numbers by
+its virtual functions at `+0x280` and `+0x288`, which read the `u8` at `+0xC4` and the one at `+0xC5` of the offer's
+payment record (`+0xA8`, through its function at `+0x238`): the percentage of the next sale, and the percentage of the
+profit on it. On the save of June 2032, 433 of the game's 3,236 offers had a payment record (0xD0 bytes of the heap) and
+140 of those a share, 5 to 30 %; the record of a free move with a 30 % share is all zeros but that byte.
+
+Tried on 14 June 2032: Elliot Anderson arranged by the editor from Manchester City to Real Madrid for £30,000,000, with
+the offer's payment record a zeroed block of the game's heap whose `+0xC4` was 25. The game made the move on its day
+and kept the record on the made offer (state 20); his new contract got no clause. Then Anderson arranged from Real
+Madrid to Bayern for £40,000,000, an ordinary arranged sale: Manchester City's Players Sold rose by £10,000,000, 25 %,
+Real Madrid's Transfer Expenditure by £12,000,000 (that share and £2,000,000, 5 % for solidarity) beside the fee it got,
+and Bayern paid £40,000,000. So a share given to an arranged transfer is paid by the game itself on the next sale, which
+is how the Transfer dialog sets one (#310). Haaland's 15 % clause paid nothing because his move to Barcelona came with
+the database, through no offer the game keeps. The percentage of the profit (`+0xC5`) was not tried.
 
 `db::EXTRA_TRANSFER_PAYMENT_INFO` was read later on the same build (a save of 5 June 2032): each object's list points at
 16-byte entries, a pointer to a club, a `u32` player UID and a `u32` amount in pounds; 4,407 entries in the 1,073 lists,
