@@ -105,6 +105,18 @@ club's own window opens. The object the rules as
 played point at from `+0x78` holds only lists of pointers (at its `+0x78`, `+0x90`, `+0xA8`, `+0xC0` and `+0xF0`), and
 `+0x165bc30` is several kilobytes long: where a window's days sit in it was not read.
 
+## Status: blocked (#313, 8 December 2026)
+
+Opening a club's transfer window on any day is not built, and is blocked until the game's own state of a window is
+found. What was tried, above: the window dates in the nation's rules and the calendar made from them (no effect in a
+running game), the code that answers whether a club is in a window (read from the game), a team's `+0x2F` (the national
+team flag: writing it stopped the game) and the game-wide rule the window code asks (the Recruitment overview then
+read "Restricted, -100 days left", no window of the club's own). What would unblock it: the window's days in the lists
+the nation's rules as played hold from `+0x78` (decoding `+0x165bc30`), or pages of a save compared just before and
+after a nation's window opens. Meanwhile the editor's Transfer dialog moves a player on any day, now or for the next
+day, which the game makes out of a window too (moves to Real Madrid and Bayern in June 2032, before Spain's and
+Germany's windows opened).
+
 ## Not known yet
 
 - Where the game keeps whether a nation's window is open today, or how it works it out (classes such as

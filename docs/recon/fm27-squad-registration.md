@@ -43,6 +43,15 @@ by its type, against the club or the national team's container. The rule `PLAYER
 test at `+0x3a247a0`) reaches the competition through dynamic casts and virtual functions, not a field of the club, so
 it does not show the flag's place either.
 
+## Status: blocked (#312, 8 December 2026)
+
+Registering players for a competition on any day is not built, and is blocked until the flag the game's own action
+sets is found. What was tried, below: the action's code (its functions only make its confirmation text; the handler
+that runs it is generic), the rule `PLAYER_REQUIRES_SQUAD_REGISTRATION` (it reaches the competition through dynamic
+casts, not a field of the club) and `db::REGISTERED_PLAYERS_LIST_INFO` (18 lists of small internal numbers, not players'
+UIDs). What would unblock it: a save where the game's in-game editor (the paid one, on Steam) set "allow squad
+registration anytime" for a club, compared with the same save without it.
+
 ## How the flag could be found
 
 - With a game in which the action can be used (it seems to need the game's own editing switched on for the manager): use
