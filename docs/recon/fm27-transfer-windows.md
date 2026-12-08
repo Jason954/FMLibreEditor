@@ -78,7 +78,8 @@ The code was read from the running game's memory (game_plugin.dll, Game Pass 0.9
 `dumpbin /disasm`, the bytes wrapped in a small COFF object. The rule `CLUB_IS_IN_TRANSFER_WINDOW` (vtable
 `+0x4a7c428`, its test at `+0x3a0b500`) takes the club's first team (the club's `teams` list, `+0x18`):
 
-- a team whose byte `+0x2F` is not 0 counts as in a window, at once;
+- a team whose byte `+0x2F` is not 0 counts as in a window, at once: that byte is 1 at national teams (Italy's,
+  England's, France's senior teams) and 0 at clubs' teams, so a national team is always in a window;
 - otherwise the team's club (`+0x30`) and its league (`+0x50`, a `db::COMP`; one whose `+0xB0` is null, not played,
   counts as in a window too) go to `+0x10a4f90`, which takes the league's nation (`db::COMP +0x60`), that nation's
   container (`+0x108`, or `+0x110` for a women's league by the competition's byte `+0xF9`), and through a manager
@@ -90,8 +91,16 @@ The code was read from the running game's memory (game_plugin.dll, Game Pass 0.9
 So the state is worked out each time it is asked, from the nation's rules as played (their `+0x78`, not looked into
 yet), and not kept. That is why changing the calendar or the rule files' records changed nothing: the rules as played
 are made from the records when a save is loaded. A test that wrote 1 into a team's `+0x2F` (Empoli's senior team)
-**stopped the game** ("Application Error") at the next page it built: that byte is more than a switch and must not be
-written.
+**stopped the game** ("Application Error") at the next page it built: it made a club's team pass for a national team,
+and must never be written.
+
+`+0x165bc30` returns "in a window" at once in one more case: when a game-wide rule is off, a byte among the game
+plugin's statics (`+0x53f67d4`, 1 on the save, read by the virtual function at `+0xD0` of the game's rules object that
+the static at `+0x5400690` points at). Written to 0 (through the editor's guarded write of statics) on 14 June 2032,
+the Recruitment overview's **Transfer Window** tile still read "Closed" for Empoli after the page was built again, and
+the byte was put back: the tile does not take that path, or not for the human manager's club. The object the rules as
+played point at from `+0x78` holds only lists of pointers (at its `+0x78`, `+0x90`, `+0xA8`, `+0xC0` and `+0xF0`), and
+`+0x165bc30` is several kilobytes long: where a window's days sit in it was not read.
 
 ## Not known yet
 
