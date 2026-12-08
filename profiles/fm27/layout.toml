@@ -709,7 +709,7 @@ national_contract = 0x10
 # 0.9.2562.0 (a save of 5 June 2032): the points it has now, England's men 2025.00, France's 2020.00, Portugal's 1936.00,
 # Italy's 1837.00; then its monthly rankings, a u16 count (71 on this save, which began in July 2026) and as many u16
 # places, oldest first: the last is its ranking now, England 1, France 2, Portugal 4, Italy 8. The list has room for 121
-# before the monthly points, which follow it at +0x36C (a u32 count, then f32 points). Not placed on the Mac yet.
+# before the monthly points, which follow it at +0x36C (a u32 count, then f32 points). 8 bytes later on the Mac.
 ranking_points = 0x274        # f32
 rankings = 0x278              # u16 count, then u16 places
 

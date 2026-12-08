@@ -372,8 +372,17 @@ Game Pass 0.9.2562.0 (FM 27.1.1), on a save of 5 June 2032 that began in July 20
 - The nation's own numbers from `+0x180` hold no ranking: Italy's 8 is not among them.
 
 The editor reads the place and the points into the national team's profile (`ranking_points` and `rankings` in
-`[national.details]`), on Windows only: the Mac's container is laid out 8 bytes longer from somewhere before its
-founding year, and where its ranking sits was not read.
+`[national.details]`).
+
+## The world ranking on the Mac
+
+On Steam build 26797085 (Apple silicon, the Arsenal save of 18 July 2027, which began in July 2026), the ranking sits 8
+bytes later than on Windows, as the founding year does: the points at `+0x27C`, the count of monthly rankings at
+`+0x280` (12 on this save) and the places after it. Argentina's men read 1 with 1974.00 points, Spain 2, France 3,
+England 4 and Italy 18 with 1683.00; Spain's women 1 with 2128.00. Of the 502 containers 422 have a ranking: the men's
+211 hold places 1 to 211 and the women's 211 places 1 to 206, ties sharing a place, as on Windows. Mexico's men read
+place 8 with 1790.00 points and Portugal's 7 with 1778.00: the points have moved since the last monthly ranking, the
+places not.
 
 ## A nation's youth rating and settings on the Mac
 
@@ -405,9 +414,8 @@ first copy's old value into both.
 
 - What the game makes of a national team's captain (it shows it nowhere), and of a changed reputation over a game day; how it
   turns the reputation into words ("Mondiale").
-- The world ranking on the Mac (on Windows, see [The world ranking](#the-world-ranking-windows)), and what the game
-  makes of changed points at its next monthly ranking. Where a manager keeps his contract is now known (see
-  [A nation's details](#a-nations-details-and-its-federations-staff)).
+- What the game makes of changed ranking points at its next monthly ranking. Where a manager keeps his contract is now
+  known (see [A nation's details](#a-nations-details-and-its-federations-staff)).
 - Whether the game's Italian names job 2 "Preparatore" anywhere.
 - The two arrays' places on the Mac's Steam build 26577676 and on the Intel Macs (Windows Game Pass 0.9.2435.0 and
   Steam build 26577676 are read: see [On Windows](#on-windows)).

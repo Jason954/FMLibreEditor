@@ -1683,11 +1683,11 @@ mod tests {
             assert_eq!(details.staff_contracts, layout.staff.contract + 8);
             assert_eq!(details.national_contract, 0x10);
         }
-        // The world ranking is placed on Windows only, its points right before its monthly rankings.
+        // The world ranking, its points before its monthly rankings; 8 bytes later on the Mac, like the founding year.
         let windows = parse::<Layout>(WINDOWS).national.expect("national teams").details.expect("a nation's details");
         assert_eq!((windows.ranking_points, windows.rankings), (Some(0x274), Some(0x278)));
         let macos = parse::<Layout>(MACOS).national.expect("national teams").details.expect("a nation's details");
-        assert_eq!((macos.ranking_points, macos.rankings), (None, None));
+        assert_eq!((macos.ranking_points, macos.rankings), (Some(0x27C), Some(0x280)));
     }
 
     /// A nation's youth rating and settings were read on Windows and on the Mac, where they sit 8 bytes later (see
