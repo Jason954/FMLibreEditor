@@ -71,8 +71,9 @@ pub use clauses::{
     release_clause_expiry, release_clause_never_expires,
 };
 pub use clubs::{
-    ClubDetails, ClubIndex, ClubSummary, Finances, League, SUPPORTER_MIX, SUPPORTER_TRAITS, leagues, read_club_details,
-    read_clubs,
+    Attendance, ClubDetails, ClubIndex, ClubSummary, FIERCE_RIVALRY, FINANCE_ITEMS, FINANCE_PERIODS, FinanceItem,
+    FinancePeriod, Finances, League, RIVAL, Rival, SHOWN_RIVALRY, SUPPORTER_MIX, SUPPORTER_TRAITS, finance_period,
+    leagues, read_club_details, read_clubs,
 };
 pub use coded::Coded;
 pub use cohesion::{COHESION_RANGE, CohesionPlan, CohesionSet};

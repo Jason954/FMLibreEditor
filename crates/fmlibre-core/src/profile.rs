@@ -1141,6 +1141,21 @@ pub struct ClubLayout {
     /// here. Unset where the layout has not placed it: the club then shows its own teams only.
     #[serde(default)]
     pub linked_teams: Option<u64>,
+    /// The club's relations, a list `(begin, end, capacity)` of entries laid out as a person's (`[relation]`): its
+    /// rivals are those of a club (kind 1) under relation [`RIVAL`](crate::clubs::RIVAL), each with its strength.
+    /// Unset where the layout has not placed it.
+    #[serde(default)]
+    pub relations: Option<u64>,
+    /// The record the club points at as a team container, as a national team's container does, and in it the `u32`
+    /// attendance, least and most attendance. Unset where the layout has not placed them.
+    #[serde(default)]
+    pub attendance_record: Option<u64>,
+    #[serde(default)]
+    pub attendance: Option<u64>,
+    #[serde(default)]
+    pub min_attendance: Option<u64>,
+    #[serde(default)]
+    pub max_attendance: Option<u64>,
 }
 
 impl ClubLayout {
@@ -1216,6 +1231,11 @@ pub struct ClubFinanceLayout {
     /// a profile goes by the class nearly all records that look real share.
     #[serde(default)]
     pub class: Option<String>,
+    /// Where the record keeps what the club took in and paid out, item by item, for this month, last month, this
+    /// season and last season: each a block laid out as [`FINANCE_ITEMS`](crate::clubs::FINANCE_ITEMS) says. Unset
+    /// where the layout has not placed them.
+    #[serde(default)]
+    pub periods: Option<[u64; 4]>,
 }
 
 impl ClubFinanceLayout {

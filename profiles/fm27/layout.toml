@@ -543,6 +543,21 @@ nation = 0xE8
 # 0.9.2562.0 (probe `linked-teams`): 731 of 29,737 clubs hold one to three, 814 in all, each a team in the list of
 # teams of another club: its senior team (812) or its under-19s (2). No club that is listed lists one itself.
 linked_teams = 0x30
+# The club's relations (#297, found by RootTourist on Steam 27.1.1): a list (begin, end, capacity) of 16-byte entries
+# laid out as a person's ([relation]), to clubs, people and competitions. Its rivals are the entries for a club (kind
+# 1) of relation 5, whose value is the rivalry's strength. Read on Game Pass 0.9.2562.0 (save of June 2032): Bradford
+# City lists Huddersfield Town 100, Leeds United 90, Doncaster Rovers 75 ... Bradford (Park Avenue) 15, as on Steam;
+# Arsenal Tottenham 100, Chelsea 85, Manchester United and Liverpool 80, West Ham 60. The game's Club Info page shows
+# those of 50 and up: 85 and up under Rivalries ("Fierce"), the rest under Other Rivals; its derbies come from
+# elsewhere.
+relations = 0x48
+# The record the club points at as a team container, as a national team's container does ([national]
+# container_record), and the attendance it holds (#294, found by RootTourist on Steam 27.1.1 with the in-game editor):
+# Arsenal 63,219 / 45,000 / 95,000, Empoli 10,614 / 7,300 / 16,210 on Game Pass 0.9.2562.0.
+attendance_record = 0xB0  # pointer to the record
+attendance = 0x68         # in the record: u32
+min_attendance = 0x6C     # in the record: u32
+max_attendance = 0x70     # in the record: u32
 
 # A club's stadium (db::STADIUM, 0xC0 bytes), which its senior team points at. Read on the Game Pass build with
 # Manchester United's Old Trafford: capacity 74,879, all of it seated, 74,310 in use, room to grow to 95,285; and
@@ -596,6 +611,11 @@ wage_budget = 0x814       # i32 pounds per week, the spending wage budget
 ticket_price = 0x864      # f32 pounds, average match ticket
 corporate = 0x8A9         # u8 1..20, corporate facilities
 class = "db::CLUB_FINANCE"
+# What the club took in and paid out by item (#295, found by RootTourist on Steam 27.1.1 against the Finances pages):
+# blocks for this month, last month, this season and last season, each of i32 pounds laid out as FINANCE_ITEMS in
+# clubs.rs. On Game Pass 0.9.2562.0 Empoli's income this month, 3,102,423 pounds, is the 3,611,534 euros of its Income
+# page at the save's rate, its TV revenue, merchandising, interest and players sold row by row.
+periods = [0x278, 0x390, 0x4A8, 0x5C0]
 
 [nation]
 uid = 0x0C                # u32 (Argentina: 1649, as graphics packs map its flag)
