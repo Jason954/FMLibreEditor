@@ -347,6 +347,13 @@ pub struct NationDetailsLayout {
     /// contract with one of a federation's teams, laid out as his contract with a club (`ContractLayout`).
     pub staff_contracts: u64,
     pub national_contract: u64,
+    /// In a container: its world ranking. The `f32` points it has now, and its monthly rankings: a `u16` count, then that
+    /// many `u16` places, oldest first, so that the last is its ranking now. `None` where the layout has not placed
+    /// them; the profile then shows no ranking.
+    #[serde(default)]
+    pub ranking_points: Option<u64>,
+    #[serde(default)]
+    pub rankings: Option<u64>,
 }
 
 /// The game's tables of first, last and common names (see `names.rs`): where it keeps the list of each table's entries
@@ -1676,6 +1683,11 @@ mod tests {
             assert_eq!(details.staff_contracts, layout.staff.contract + 8);
             assert_eq!(details.national_contract, 0x10);
         }
+        // The world ranking is placed on Windows only, its points right before its monthly rankings.
+        let windows = parse::<Layout>(WINDOWS).national.expect("national teams").details.expect("a nation's details");
+        assert_eq!((windows.ranking_points, windows.rankings), (Some(0x274), Some(0x278)));
+        let macos = parse::<Layout>(MACOS).national.expect("national teams").details.expect("a nation's details");
+        assert_eq!((macos.ranking_points, macos.rankings), (None, None));
     }
 
     /// A nation's youth rating and settings were read on Windows and on the Mac, where they sit 8 bytes later (see

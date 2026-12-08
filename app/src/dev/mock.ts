@@ -4078,6 +4078,8 @@ function mockNationDetails(team: NationalTeamSummary): NationDetails {
   return {
     founded: team.nationUid % 2 === 1 ? null : 1880 + (team.nationUid % 90),
     continent: "Europe",
+    ranking:
+      team.nationUid % 2 === 1 ? null : { rank: 1 + (team.nationUid % 40), points: 2025 - (team.nationUid % 40) * 9.5 },
     staff: jobs.flatMap(([job, teamKind], at) => {
       const member = free[offset + at];
       return member ? [{ member, job, teamKind }] : [];

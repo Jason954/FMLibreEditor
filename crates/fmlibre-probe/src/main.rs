@@ -7473,6 +7473,10 @@ fn national_details(
         println!("{name} ({}):", team.uid);
         println!("  founded     {}", details.founded.map_or_else(|| "none".to_owned(), |year| year.to_string()));
         println!("  continent   {}", details.continent.as_deref().unwrap_or("none"));
+        println!(
+            "  ranking     {}",
+            details.ranking.map_or_else(|| "none".to_owned(), |r| format!("{} with {:.2} points", r.rank, r.points))
+        );
         println!("  staff       {}", details.staff.len());
         for known in &details.staff {
             let side =
@@ -7481,7 +7485,7 @@ fn national_details(
         }
     }
     // How many containers have each, the continents named, and the jobs and teams of all their staff.
-    let (mut read, mut founded, mut staffed, mut members, mut placed) = (0, 0, 0, 0, 0);
+    let (mut read, mut founded, mut staffed, mut members, mut placed, mut ranked) = (0, 0, 0, 0, 0, 0);
     let mut continents: BTreeMap<String, usize> = BTreeMap::new();
     let mut jobs: BTreeMap<&str, usize> = BTreeMap::new();
     let mut years = (u16::MAX, 0u16);
@@ -7493,6 +7497,7 @@ fn national_details(
             years = (years.0.min(year), years.1.max(year));
         }
         staffed += usize::from(!details.staff.is_empty());
+        ranked += usize::from(details.ranking.is_some());
         members += details.staff.len();
         placed += details.staff.iter().filter(|known| known.team_kind.is_some()).count();
         for known in &details.staff {
@@ -7503,7 +7508,7 @@ fn national_details(
     println!();
     println!(
         "Of {read} containers: founded at {founded} ({} to {}), staff at {staffed}: {members} members, {placed} with \
-         a job in one of the container's teams.",
+         a job in one of the container's teams; a world ranking at {ranked}.",
         years.0, years.1
     );
     println!("Continents: {}", continents.iter().map(|(name, n)| format!("{name} {n}")).collect::<Vec<_>>().join(", "));

@@ -1313,6 +1313,8 @@ export const id: Strings = {
       nation: "Negara",
       founded: "Federasi didirikan",
       continent: "Benua",
+      ranking: "Peringkat dunia",
+      rankingValue: (rank: number, points: string) => `Ke-${rank} · ${points} poin`,
       staff: (count) => `Staf federasi (${format(count)})`,
       noStaff: "Tidak ada staf federasi yang ditemukan.",
       job: "Jabatan di tim nasional",

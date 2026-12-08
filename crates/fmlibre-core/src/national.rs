@@ -382,7 +382,26 @@ impl Session {
         members.sort_by_key(|known| {
             known.team_kind.and_then(|kind| sides.iter().position(|side| side.kind == kind)).unwrap_or(usize::MAX)
         });
-        Ok(Some(NationDetails { founded: (founded > 0).then_some(founded), continent, staff: members }))
+        let ranking = self.world_ranking(d, container);
+        Ok(Some(NationDetails { founded: (founded > 0).then_some(founded), continent, staff: members, ranking }))
+    }
+
+    /// The world ranking the container at `container` has now (see [`WorldRanking`]), if the layout places it and what
+    /// is there reads as one: a count of monthly rankings the list has room for, a last place between 1 and the lowest
+    /// a ranking can give, and points that are a number of them.
+    fn world_ranking(&self, d: &NationDetailsLayout, container: u64) -> Option<WorldRanking> {
+        let (points_at, rankings_at) = (d.ranking_points?, d.rankings?);
+        let process = &self.process;
+        let u16_at = |at: u64| process.read_bytes(at, 2).ok().map(|bytes| u16::from_le_bytes([bytes[0], bytes[1]]));
+        let count = u16_at(container + rankings_at)?;
+        if count == 0 || count > MOST_RANKINGS {
+            return None;
+        }
+        let rank = u16_at(container + rankings_at + 2 * u64::from(count))?;
+        let points = process.read_bytes(container + points_at, 4).ok()?;
+        let points = f32::from_le_bytes([points[0], points[1], points[2], points[3]]);
+        ((1..=LAST_RANK).contains(&rank) && (0.0..=MOST_RANKING_POINTS).contains(&points))
+            .then_some(WorldRanking { rank, points })
     }
 
     /// The member of staff whose object is at `object`, if the index has him at that address.
@@ -438,7 +457,27 @@ pub struct NationDetails {
     pub continent: Option<String>,
     /// Grouped by team, in the order the container lists its teams.
     pub staff: Vec<FederationMember>,
+    /// Its world ranking now; none where the layout does not place it, or the game has none for it.
+    pub ranking: Option<WorldRanking>,
 }
+
+/// A national team's world ranking, as the game's nation page shows it: its place in the latest monthly ranking, and the
+/// points it has now, which its matches since that ranking may have moved.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorldRanking {
+    pub rank: u16,
+    pub points: f32,
+}
+
+/// The most monthly rankings a container's list holds: it has room for 121 before the monthly points start.
+const MOST_RANKINGS: u16 = 121;
+
+/// The lowest place a ranking can give: one per nation the game has.
+const LAST_RANK: u16 = 300;
+
+/// The most points a ranking is taken to give; the best had about 2,000 on a save of 2032.
+const MOST_RANKING_POINTS: f32 = 100_000.0;
 
 /// A member of a federation's staff, with what his contract with it says.
 #[derive(Debug, Clone, Serialize)]

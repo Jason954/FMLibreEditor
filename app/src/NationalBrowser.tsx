@@ -230,6 +230,19 @@ function NationalProfileView({ team, version, onClose }: NationalProfileViewProp
 }
 
 /**
+ * The world ranking of the nation's team, as the game's nation page shows it: its place and its points, with two
+ * decimals as the game writes them. Nothing where the game has none for it (a nation of the past) or the build's
+ * layout does not place it.
+ */
+function RankingFact({ ranking }: { ranking: NationDetails["ranking"] }) {
+  if (ranking === null) {
+    return null;
+  }
+  const points = formatNumber(ranking.points, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return <Fact label={text.details.ranking}>{text.details.rankingValue(ranking.rank, points)}</Fact>;
+}
+
+/**
  * What the game shows of the nation and its federation, read only: the year the federation was founded, the continent,
  * and the federation's staff as the game's staff list of the nation's team shows them, team by team, each with his job
  * in the national team (not the one at his club, if he has one). Where the profile also shows the nation's settings,
@@ -245,6 +258,7 @@ function NationDetailsBlock({ nation, facts }: { nation: NationDetails; facts: b
           <dl className="stats">
             <Fact label={text.details.founded}>{nation.founded ?? none}</Fact>
             <Fact label={text.details.continent}>{nation.continent ?? none}</Fact>
+            <RankingFact ranking={nation.ranking} />
           </dl>
         </section>
       )}
@@ -341,6 +355,7 @@ function NationSettingsBlock({
             <>
               <Fact label={text.details.founded}>{nation.founded ?? none}</Fact>
               <Fact label={text.details.continent}>{nation.continent ?? none}</Fact>
+              <RankingFact ranking={nation.ranking} />
             </>
           )}
         </dl>

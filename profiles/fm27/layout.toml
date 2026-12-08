@@ -705,6 +705,13 @@ continent_name = 0x18         # an FM string there: "Europe", in the game's lang
 # team +0x10, his job +0x26 (Mauro Doimi, a physio at a club too: a db::BASIC_CONTRACT, physio, 12, of Italy's senior team).
 staff_contracts = 0x1B0
 national_contract = 0x10
+# The container's world ranking, as the game's nation page and its continent's rankings show it, read on Game Pass
+# 0.9.2562.0 (a save of 5 June 2032): the points it has now, England's men 2025.00, France's 2020.00, Portugal's 1936.00,
+# Italy's 1837.00; then its monthly rankings, a u16 count (71 on this save, which began in July 2026) and as many u16
+# places, oldest first: the last is its ranking now, England 1, France 2, Portugal 4, Italy 8. The list has room for 121
+# before the monthly points, which follow it at +0x36C (a u32 count, then f32 points). Not placed on the Mac yet.
+ranking_points = 0x274        # f32
+rankings = 0x278              # u16 count, then u16 places
 
 # The game's transfers, and a move agreed for a later day, which the game makes on that day as it makes its own: it
 # keeps the player's season with the club he leaves, opens one with the club he joins, writes the fee into the

@@ -1381,6 +1381,8 @@ export const ru: Strings = {
       nation: "Страна",
       founded: "Федерация основана",
       continent: "Континент",
+      ranking: "Мировой рейтинг",
+      rankingValue: (rank: number, points: string) => `${rank}-е место · ${points} очк.`,
       staff: (count) => `Персонал федерации (${format(count)})`,
       noStaff: "Персонал федерации не найден.",
       job: "Должность в сборной",

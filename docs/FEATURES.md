@@ -22,7 +22,8 @@ The game shows a change once you press **Continue** in FM.
 - See each nation's men's and women's national team in the Clubs tab (its **National teams**
   switch), with the players the game lists for its senior team. On Windows and Apple silicon
   Macs, its profile also shows, read only, the year its federation was founded, the nation's
-  continent and the federation's staff, team by team, each with their job in the national team.
+  continent and the federation's staff, team by team, each with their job in the national team;
+  on Windows, its world ranking too, with its points.
 - Logos, flags and faces come from your graphics packs. Where a pack has none, the app shows the
   game's own: FM27 ships club logos, photos of players, flags and competition logos for the leagues
   it has licences for. Initials stand in where neither has a picture.

@@ -345,6 +345,11 @@ export interface NationDetails {
   continent: string | null;
   /** Grouped by team, in the order the teams are listed. */
   staff: FederationMember[];
+  /**
+   * Its world ranking: its place in the game's latest monthly ranking and the points it has now (its matches since may
+   * have moved them); null where the build's layout does not place it or the game has none for it.
+   */
+  ranking: { rank: number; points: number } | null;
 }
 
 /** A member of a federation's staff: his job in the national team, and the kind of the team (see `NationalSide`). */
