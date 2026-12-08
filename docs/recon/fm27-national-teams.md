@@ -121,6 +121,13 @@ With the game open on the same day, on Italia (Maschile), and nothing written:
 
 The captain was not found on these screens: Donnarumma's profile does not say he is Italia's captain.
 
+Looked for again on Windows (Game Pass 0.9.2562.0, a save of 5 June 2032, during the European Championship): Italy's
+Overview, its **First Team › Italy Squad** with each of its views, its fixtures and the result of its friendly with
+Croatia (the formation of each side, with ratings) show no captain, and neither does a player's profile for his club.
+The senior team's `+0x88` and `+0x90` read Gianluigi Donnarumma and Nicolò Barella, the squad's two most capped players
+(137 and 113 caps). Alessandro Bastoni written into `+0x88` on 5 June was still there on 8 June, after Italy's friendly
+in Slovenia: the game neither moved it back nor complained. The editor shows the two in the squad, read only.
+
 ## In the editor
 
 The Clubs tab's National teams list (#169) reads the containers from the two arrays above, lists each nation's men's
@@ -396,7 +403,7 @@ first copy's old value into both.
 
 ## Still to check
 
-- Where the game shows a national team's captain, and what it makes of a changed reputation over a game day; how it
+- What the game makes of a national team's captain (it shows it nowhere), and of a changed reputation over a game day; how it
   turns the reputation into words ("Mondiale").
 - The world ranking on the Mac (on Windows, see [The world ranking](#the-world-ranking-windows)), and what the game
   makes of changed points at its next monthly ranking. Where a manager keeps his contract is now known (see

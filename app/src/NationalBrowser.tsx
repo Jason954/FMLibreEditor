@@ -214,6 +214,8 @@ function NationalProfileView({ team, version, onClose }: NationalProfileViewProp
               <NationalSquad
                 team={shown}
                 players={squad?.players ?? []}
+                captain={squad?.captain ?? null}
+                viceCaptain={squad?.viceCaptain ?? null}
                 version={version}
                 actions={
                   shown.kind === 0 && squad ? (
@@ -550,6 +552,9 @@ interface NationalSquadProps {
   /** The team whose players these are. */
   team: NationalSide;
   players: readonly SquadPlayer[];
+  /** UIDs of the players the game holds as the team's captain and vice-captain, null for none. */
+  captain: number | null;
+  viceCaptain: number | null;
   version: number;
   /** Between the count of players and the table: the actions on them, for the senior team. */
   actions?: ReactNode;
@@ -559,7 +564,7 @@ interface NationalSquadProps {
  * The players the game lists for one of the nation's teams, in the order it lists them. A name opens the player's
  * profile over the squad, as in a club's.
  */
-function NationalSquad({ team, players, version, actions }: NationalSquadProps) {
+function NationalSquad({ team, players, captain, viceCaptain, version, actions }: NationalSquadProps) {
   const [shown, setShown] = useState<SquadPlayer | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const columns = playerListText.columns;
@@ -612,6 +617,14 @@ function NationalSquad({ team, players, version, actions }: NationalSquadProps) 
                       >
                         {player.name}
                       </button>
+                      {(player.uid === captain || player.uid === viceCaptain) && (
+                        <abbr
+                          className={`role-badge ${player.uid === captain ? "captain" : "viceCaptain"}`}
+                          title={fieldLabel("club", player.uid === captain ? "captain" : "vice_captain")}
+                        >
+                          {player.uid === captain ? squadText.captainShort : squadText.viceCaptainShort}
+                        </abbr>
+                      )}
                       {player.injuries > 0 && (
                         <span className="tag injured" title={squadText.injuredTitle(player.injuries)}>
                           {squadText.injured}

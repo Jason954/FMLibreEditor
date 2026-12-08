@@ -6,9 +6,10 @@
 //! plugin's writable data hold the 251 containers of each kind; where they are is a matter of the build, so only the
 //! builds whose profile names them (`national_teams`) can show the tab, and the others say why they cannot.
 //!
-//! What the editor does with them: lists the containers, reads the senior team's squad and reputation, and edits the
-//! reputation (through the same guarded write as a club's: see `Entity::NationalTeam`). Calling players up, the
-//! captains and the manager's contract are left alone: it is not known yet what the game makes of them.
+//! What the editor does with them: lists the containers, reads the senior team's squad, its captains and reputation, and
+//! edits the reputation (through the same guarded write as a club's: see `Entity::NationalTeam`). Calling players up,
+//! writing a captaincy and the manager's contract are left alone: the game shows a national team's captains nowhere, so
+//! what it makes of a change cannot be told.
 
 use std::collections::HashMap;
 
@@ -293,8 +294,8 @@ impl Session {
     }
 
     /// The team of kind `kind` of the nation's team `team` with its players, read now: the players the game lists for it
-    /// (see `docs/recon/fm27-national-teams.md`), told apart by `players`, as the squad of a club's team is. Kind 0 is
-    /// the senior team. Captains are not read: where the game shows them is not known.
+    /// (see `docs/recon/fm27-national-teams.md`), told apart by `players`, as the squad of a club's team is, with its
+    /// captain and vice-captain where it has them, read as a club team's are. Kind 0 is the senior team.
     pub fn national_squad(
         &self,
         team: &NationalTeamSummary,
@@ -312,8 +313,16 @@ impl Session {
             index: side.index,
             kind: side.kind,
             age_limit: side.age_limit,
-            captain: None,
-            vice_captain: None,
+            captain: self
+                .process
+                .read_u64(side.address + t.captain)
+                .ok()
+                .and_then(|block| self.captain_uid(block, players)),
+            vice_captain: self
+                .process
+                .read_u64(side.address + t.vice_captain)
+                .ok()
+                .and_then(|block| self.captain_uid(block, players)),
             players: elements
                 .into_iter()
                 .filter_map(|element| self.squad_member(None, side.address, element, players))

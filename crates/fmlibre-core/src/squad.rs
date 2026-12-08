@@ -320,7 +320,7 @@ impl Session {
     }
 
     /// The player whose identity block `block` is, if the index has him there.
-    fn captain_uid(&self, block: u64, players: &PlayerIndex) -> Option<u32> {
+    pub(crate) fn captain_uid(&self, block: u64, players: &PlayerIndex) -> Option<u32> {
         let p = &self.layout.player;
         if !is_user_pointer(block) {
             return None;
