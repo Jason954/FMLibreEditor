@@ -170,8 +170,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `${p.name ?? "Outra pessoa"} já é o diretor de futebol do clube. Dê a este funcionário outra função ` +
     `lá, ou mova ${p.name ?? "essa pessoa"} primeiro.`,
+  "staff.team": () => "Escolha uma equipe deste clube.",
+  "staff.teamJob": () => "Esta função só está disponível na equipe principal.",
   "staff.managerTaken": (p) =>
-    `${p.name ?? "Outra pessoa"} já é o treinador do clube. Dê a este funcionário outra função lá, ou ` +
+    `${p.name ?? "Outra pessoa"} já é o treinador da equipe. Dê a este funcionário outra função lá, ou ` +
     `mova ${p.name ?? "essa pessoa"} primeiro.`,
   "staff.yourClub": () =>
     "Você treina este clube. Dê a este funcionário outra função lá: o FMLibreEditor nunca toma o seu lugar.",
@@ -893,6 +895,7 @@ export const ptBR: Strings = {
     /** Giving a member of staff another job at their club, under the job in the contract. */
     changeJob: "Mudar função",
     changeJobTitle: "Dá a este funcionário outra função no clube dele, no jogo",
+    staffTeam: "Equipe",
     newJob: "Nova função",
     applyJob: "Aplicar",
     cancelJob: "Cancelar",

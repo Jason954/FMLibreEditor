@@ -88,6 +88,7 @@ it connects again and puts it back. A value you write yourself during the boost 
 - Transfer, swap or release players, and sign free agents.
 - Move staff between clubs in their own job or another (doctors, analysts and directors of
   football too), one by one or a club's whole staff at once, or sign staff who have no club.
+- Assign staff to their club's youth or reserve teams, including as manager. The game refreshes its staff list on Continue.
 - Arrange a transfer for the game to make on its next day (Windows, and Macs with Apple
   silicon): the game moves the player, pays the fee, and keeps the move in his career
   history, with this season's matches at his old club, as it does for its own transfers.

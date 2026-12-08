@@ -367,8 +367,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `구단에 이미 풋볼 디렉터가 있습니다: ${p.name ?? "다른 사람"}. 이 스태프에게 그 구단의 다른 직책을 주거나, 먼저 ` +
     `${p.name ?? "그 사람"}을(를) 이동시키세요.`,
+  "staff.team": () => "이 구단 소속 팀을 선택하세요.",
+  "staff.teamJob": () => "이 직책은 1군에서만 맡을 수 있습니다.",
   "staff.managerTaken": (p) =>
-    `구단에 이미 감독이 있습니다: ${p.name ?? "다른 사람"}. 이 스태프에게 그 구단의 다른 직책을 주거나, 먼저 ` +
+    `팀에 이미 감독이 있습니다: ${p.name ?? "다른 사람"}. 이 스태프에게 그 구단의 다른 직책을 주거나, 먼저 ` +
     `${p.name ?? "그 사람"}을(를) 이동시키세요.`,
   "staff.yourClub": () =>
     "당신이 감독하는 구단입니다. 이 스태프에게 다른 직책을 주세요. FMLibreEditor는 당신의 자리를 빼앗지 않습니다.",
@@ -964,6 +966,7 @@ export const ko: Strings = {
     job: "직책",
     changeJob: "직책 변경",
     changeJobTitle: "게임에서 이 스태프에게 소속 구단의 다른 직책을 줍니다",
+    staffTeam: "팀",
     newJob: "새 직책",
     applyJob: "적용",
     cancelJob: "취소",

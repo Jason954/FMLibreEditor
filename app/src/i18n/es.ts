@@ -343,8 +343,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `El club ya tiene director de fútbol: ${p.name ?? "otra persona"}. Dale a este miembro del personal otro puesto ` +
     `allí, o mueve antes a ${p.name ?? "esa persona"}.`,
+  "staff.team": () => "Elige un equipo de este club.",
+  "staff.teamJob": () => "Este puesto solo está disponible en el primer equipo.",
   "staff.managerTaken": (p) =>
-    `El club ya tiene mánager: ${p.name ?? "otra persona"}. Dale a este miembro del personal otro puesto allí, o ` +
+    `El equipo ya tiene mánager: ${p.name ?? "otra persona"}. Dale a este miembro del personal otro puesto allí, o ` +
     `mueve antes a ${p.name ?? "esa persona"}.`,
   "staff.yourClub": () =>
     "Este club lo diriges tú. Dale a este miembro del personal otro puesto allí: FMLibreEditor nunca ocupa tu lugar.",
@@ -957,6 +959,7 @@ export const es: Strings = {
     job: "Puesto",
     changeJob: "Cambiar de puesto",
     changeJobTitle: "Dar a este miembro del personal otro puesto en su club en el juego",
+    staffTeam: "Equipo",
     newJob: "Nuevo puesto",
     applyJob: "Aplicar",
     cancelJob: "Cancelar",

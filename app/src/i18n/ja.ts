@@ -220,8 +220,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `このクラブにはすでにフットボールディレクターがいます：${p.name ?? "他の人"}。このスタッフには別の職を与えるか、` +
     `先に${p.name ?? "その人"}を異動させてください。`,
+  "staff.team": () => "このクラブに所属するチームを選んでください。",
+  "staff.teamJob": () => "この職はトップチームでのみ選べます。",
   "staff.managerTaken": (p) =>
-    `このクラブにはすでに監督がいます：${p.name ?? "他の人"}。このスタッフには別の職を与えるか、` +
+    `このチームにはすでに監督がいます：${p.name ?? "他の人"}。このスタッフには別の職を与えるか、` +
     `先に${p.name ?? "その人"}を異動させてください。`,
   "staff.yourClub": () =>
     "あなたが率いるクラブです。このスタッフには別の職を与えてください：FMLibreEditor があなたの座を奪うことはありません。",
@@ -935,6 +937,7 @@ export const ja: Strings = {
     job: "職",
     changeJob: "職を変更",
     changeJobTitle: "ゲーム内で、このスタッフにクラブでの別の職を与えます",
+    staffTeam: "チーム",
     newJob: "新しい職",
     applyJob: "適用",
     cancelJob: "キャンセル",

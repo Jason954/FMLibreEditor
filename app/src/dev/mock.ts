@@ -1,7 +1,7 @@
 // Stand-ins for the Rust commands so the UI can be developed in a plain browser
 // (`npm run dev`) without the game or Tauri. Every player here is made up.
 
-import { dateFromNumber, numberFromDate, plusYears, shownValue, storedValue } from "../editing";
+import { dateFromNumber, numberFromDate, plusYears, shownValue, storedValue, youthStaffJob } from "../editing";
 import { GOALKEEPING, MENTAL, PHYSICAL, TECHNICAL } from "../playerAttributes";
 import { fold } from "../format";
 import { scoutingOpportunities, scoutingOverview, scoutingSimilar, scoutingSuggest, youthIntakes } from "./mockScouting";
@@ -1227,8 +1227,12 @@ function staffDetails(member: StaffSummary): StaffDetails {
     }),
   ]);
   const personality = Object.fromEntries(PERSONALITY.map((key) => [key, Math.round(1 + next() * 19)]));
+  const clubTeams = member.clubUid === null ? [] : fixtureTeams(member.clubUid).map(
+    ({ kind, ageLimit }, index) => ({ index, kind, ageLimit }),
+  );
   return withWritten("staff", {
     ...member,
+    clubTeams,
     reputation: { home: Math.round(next() * 10000), current: Math.round(next() * 10000), world: Math.round(next() * 10000) },
     personality,
     attributes,
@@ -1241,6 +1245,7 @@ function staffDetails(member: StaffSummary): StaffDetails {
             expires: { year: 2027 + Math.floor(next() * 4), month: 6, day: 30 },
             joined: { year: 2021 + Math.floor(next() * 5), month: 7, day: 1 },
             job: member.job,
+            team: clubTeams[staffTeamIndex.get(member.uid) ?? 0] ?? null,
           },
     // Only the human manager has the game's No Sacking; the fixture's starts without it.
     unsackable: member.isHuman ? false : null,
@@ -2005,8 +2010,16 @@ const DIRECTOR_OF_FOOTBALL = 10;
 /** The job code of a manager, whom a club's senior team has one of at most. */
 const MANAGER = 16;
 
-/** What a member of staff's move, new job or signing changed, by the change's id: his list row as it was. */
-const staffUndo = new Map<number, Pick<StaffSummary, "club" | "clubUid" | "job">>();
+const staffTeamIndex = new Map<number, number>();
+
+/** The staff row and contract team before a change, by change id. */
+const staffUndo = new Map<number, Pick<StaffSummary, "club" | "clubUid" | "job"> & { team: number }>();
+
+function rememberStaff(member: StaffSummary) {
+  staffUndo.set(changes.length + 1, {
+    club: member.club, clubUid: member.clubUid, job: member.job, team: staffTeamIndex.get(member.uid) ?? 0,
+  });
+}
 
 /** The member of staff `uid`, checked as the real commands check him before a move, a new job or a signing. */
 function movableStaff(uid: number, signing = false): StaffSummary {
@@ -2038,18 +2051,20 @@ function givenJob(code: number | null): number {
  * Refuses a director of football or a manager for a club that has one, other than `member`, as the real commands do:
  * never the human manager's place.
  */
-function checkDirector(clubUid: number, job: number, member: StaffSummary) {
+function checkDirector(clubUid: number, job: number, member: StaffSummary, team = 0) {
   const director = staff.find((s) => s.clubUid === clubUid && s.job === DIRECTOR_OF_FOOTBALL && s.uid !== member.uid);
   if (job === DIRECTOR_OF_FOOTBALL && director) {
     const message = `the club has a director of football already (the member of staff with id ${director.uid})`;
     throw failure("staff.directorTaken", message, { uid: director.uid, name: director.name });
   }
-  const manager = staff.find((s) => s.clubUid === clubUid && s.job === MANAGER && s.uid !== member.uid);
+  const manager = staff.find(
+    (s) => s.clubUid === clubUid && s.job === MANAGER && s.uid !== member.uid && (staffTeamIndex.get(s.uid) ?? 0) === team,
+  );
   if (job === MANAGER && manager?.isHuman) {
     throw failure("staff.yourClub", "you manage this club; give this member of staff another job there");
   }
   if (job === MANAGER && manager) {
-    const message = `the club has a manager already (the member of staff with id ${manager.uid})`;
+    const message = `the team has a manager already (the member of staff with id ${manager.uid})`;
     throw failure("staff.managerTaken", message, { uid: manager.uid, name: manager.name });
   }
 }
@@ -2115,8 +2130,8 @@ function logStaff(member: StaffSummary, field: string, old: number, value: numbe
 function moveStaff(uid: number, clubUid: number, job?: number, terms: MoveTerms = {}): LoggedChange {
   const preview = planStaffMove(uid, clubUid, job, terms);
   const member = staff.find((s) => s.uid === uid)!;
-  const was = { club: member.club, clubUid: member.clubUid, job: member.job };
-  staffUndo.set(changes.length + 1, was);
+  rememberStaff(member);
+  staffTeamIndex.delete(uid);
   member.club = preview.to.name;
   member.clubUid = preview.to.uid;
   member.job = job ?? member.job;
@@ -2124,13 +2139,26 @@ function moveStaff(uid: number, clubUid: number, job?: number, terms: MoveTerms 
   return logStaff(member, "club", preview.from?.uid ?? 0, preview.to.uid, moved);
 }
 
-function changeStaffJob(uid: number, job: number): LoggedChange {
+function changeStaffJob(uid: number, job: number, team?: number): LoggedChange {
   const member = movableStaff(uid);
   givenJob(member.job);
   givenJob(job);
-  checkDirector(member.clubUid!, job, member);
-  const was = { club: member.club, clubUid: member.clubUid, job: member.job };
-  staffUndo.set(changes.length + 1, was);
+  const currentTeam = staffTeamIndex.get(uid) ?? 0;
+  if (team !== undefined) {
+    if (member.job === DIRECTOR_OF_FOOTBALL) {
+      throw failure("staff.role", "the game holds this member of staff in a role the editor does not change");
+    }
+    if (!fixtureTeams(member.clubUid!)[team]) {
+      throw failure("staff.team", "choose one of this club's own teams");
+    }
+    if (team !== 0 && !youthStaffJob(job)) {
+      throw failure("staff.teamJob", "this job is only available at the senior team");
+    }
+  }
+  const target = team ?? (job === MANAGER && member.job !== job ? 0 : currentTeam);
+  checkDirector(member.clubUid!, job, member, target);
+  rememberStaff(member);
+  staffTeamIndex.set(uid, target);
   const old = member.job!;
   member.job = job;
   return logStaff(member, "contract.job", old, job);
@@ -2159,7 +2187,8 @@ function planStaffRelease(uid: number): ClubName {
 function releaseStaff(uid: number, batch: number | null = null): LoggedChange {
   const from = planStaffRelease(uid);
   const member = staff.find((s) => s.uid === uid)!;
-  staffUndo.set(changes.length + 1, { club: member.club, clubUid: member.clubUid, job: member.job });
+  rememberStaff(member);
+  staffTeamIndex.delete(uid);
   Object.assign(member, { club: null, clubUid: null, job: null });
   const logged = logStaff(member, "club", from.uid, 0, { from: from.name });
   changes[changes.length - 1].batch = batch;
@@ -2294,7 +2323,9 @@ function undoChange(id: number): LoggedChange {
   }
   const staffRow = entry.entity === "staff" ? staffUndo.get(entry.id) : undefined;
   if (staffRow) {
-    Object.assign(staff.find((s) => s.uid === entry.uid)!, staffRow);
+    const { team, ...row } = staffRow;
+    Object.assign(staff.find((s) => s.uid === entry.uid)!, row);
+    staffTeamIndex.set(entry.uid, team);
     entry.undoneAt = Date.now();
     return { ...entry };
   }
@@ -5408,7 +5439,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         (args?.terms ?? {}) as MoveTerms,
       ) as T;
     case "change_staff_job":
-      return changeStaffJob(Number(args?.uid), Number(args?.job)) as T;
+      return changeStaffJob(Number(args?.uid), Number(args?.job), args?.team == null ? undefined : Number(args.team)) as T;
     case "plan_staff_release":
       return planStaffRelease(Number(args?.uid)) as T;
     case "release_staff":

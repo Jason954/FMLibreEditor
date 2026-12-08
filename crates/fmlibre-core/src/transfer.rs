@@ -218,6 +218,10 @@ pub enum MoveError {
     NotOnLoan,
     /// A player-coach, who works as staff too.
     PlayerCoach,
+    /// The selected team is outside the club?s own teams.
+    StaffTeam,
+    /// The selected job belongs to the senior team.
+    StaffTeamJob,
     /// The contract does not point back at the player, is not a player's, or names two teams.
     UnusualContract,
     /// The player is at a club a human manager runs, and the editor cannot find its selections in this version of the
@@ -430,6 +434,8 @@ impl fmt::Display for MoveError {
             }
             MoveError::SameRelation => f.write_str("the player has that already"),
             MoveError::UnknownRule { rule } => write!(f, "homegrown rule {rule} is not one the editor writes"),
+            MoveError::StaffTeam => write!(f, "choose one of this club's own teams"),
+            MoveError::StaffTeamJob => write!(f, "this job is only available at the senior team"),
             MoveError::NoTeam { index } => write!(f, "the club has no team number {index} that checks out"),
             MoveError::NotInTeam => f.write_str("the player does not play for this team"),
             MoveError::OutOfRange { field, value, min, max } => {
@@ -465,7 +471,7 @@ impl fmt::Display for MoveError {
             ),
             MoveError::ManagerTaken { uid } => write!(
                 f,
-                "the club has a manager already (the member of staff with id {uid}); give this one another job, or \
+                "the team has a manager already (the member of staff with id {uid}); give this one another job, or \
                  move that one first"
             ),
             MoveError::YourClub => {
@@ -582,6 +588,8 @@ impl Coded for MoveError {
             MoveError::WrongTarget => "relation.target",
             MoveError::SameRelation => "relation.same",
             MoveError::UnknownRule { .. } => "relation.rule",
+            MoveError::StaffTeam => "staff.team",
+            MoveError::StaffTeamJob => "staff.teamJob",
             MoveError::NoTeam { .. } => "squad.noTeam",
             MoveError::NotInTeam => "captain.notInTeam",
             MoveError::OutOfRange { .. } => "move.outOfRange",

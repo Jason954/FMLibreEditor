@@ -206,8 +206,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `${p.name ?? "Orang lain"} sudah menjadi direktur sepak bola klub ini. Beri staf ini pekerjaan lain di sana, atau ` +
     `pindahkan ${p.name ?? "orang itu"} lebih dulu.`,
+  "staff.team": () => "Pilih salah satu tim milik klub ini.",
+  "staff.teamJob": () => "Pekerjaan ini hanya tersedia di tim utama.",
   "staff.managerTaken": (p) =>
-    `${p.name ?? "Orang lain"} sudah menjadi manajer klub ini. Beri staf ini pekerjaan lain di sana, atau ` +
+    `${p.name ?? "Orang lain"} sudah menjadi manajer tim ini. Beri staf ini pekerjaan lain di sana, atau ` +
     `pindahkan ${p.name ?? "orang itu"} lebih dulu.`,
   "staff.yourClub": () =>
     "Kamu mengelola klub ini. Beri staf ini pekerjaan lain di sana: FMLibreEditor tidak pernah mengambil posisimu.",
@@ -915,6 +917,7 @@ export const id: Strings = {
     job: "Pekerjaan",
     changeJob: "Ganti pekerjaan",
     changeJobTitle: "Beri staf ini pekerjaan lain di klubnya di game",
+    staffTeam: "Tim",
     newJob: "Pekerjaan baru",
     applyJob: "Terapkan",
     cancelJob: "Batal",

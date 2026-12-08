@@ -1163,7 +1163,9 @@ mod tests {
             reputation: Reputation { home: 8200, current: 7900, world: 7500 },
             personality: PERSONALITY.iter().map(|&key| (key, 17)).collect(),
             attributes,
+            club_teams: Vec::new(),
             contract: Some(StaffContract {
+                team: None,
                 wage: 160_000,
                 signed: Some(FmDate { year: 2024, month: 9, day: 12 }),
                 expires: Some(FmDate { year: 2027, month: 6, day: 30 }),

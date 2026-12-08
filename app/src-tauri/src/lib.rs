@@ -2179,9 +2179,9 @@ impl Connection {
     }
 
     /// Works out giving the member of staff `uid` the job `job` at his club.
-    fn plan_staff_job(&self, uid: u32, job: u8) -> Result<StaffPlan, Failure> {
+    fn plan_staff_job(&self, uid: u32, job: u8, team: Option<usize>) -> Result<StaffPlan, Failure> {
         let member = self.staff.get(uid).ok_or_else(|| not_found(Entity::Staff, uid))?;
-        self.session.plan_staff_job(member, job).map_err(|err| self.with_names(err.into()))
+        self.session.plan_staff_job(member, job, team).map_err(|err| self.with_names(err.into()))
     }
 
     /// Works out releasing the member of staff `uid` from his club.
@@ -5570,10 +5570,15 @@ fn move_staff(
 
 /// Gives the member of staff `uid` the job `job` (a contract code) at his club, and logs it.
 #[tauri::command]
-fn change_staff_job(state: State<'_, AppState>, uid: u32, job: u8) -> Result<LoggedChange, Failure> {
+fn change_staff_job(
+    state: State<'_, AppState>,
+    uid: u32,
+    job: u8,
+    team: Option<usize>,
+) -> Result<LoggedChange, Failure> {
     let mut guard = state.0.lock()?;
     let connection = guard.as_mut().ok_or_else(not_connected)?;
-    let plan = connection.plan_staff_job(uid, job)?;
+    let plan = connection.plan_staff_job(uid, job, team)?;
     let done = connection.session.apply_staff_plan(&plan)?;
     Ok(connection.log_staff(done, None, None))
 }
