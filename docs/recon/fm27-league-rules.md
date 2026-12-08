@@ -376,9 +376,19 @@ The records with `SBmx` (`max_subs`) and `SBal` (`subs_allowed`) are something e
 7 named, 5, 5, 4, 4 or 3 used, by how many under-22 players a team starts with, as the game's texts for them say
 ("Substitutions allowed: 5 (4 if ...)").
 
-Not known yet: whether a match takes the rule from these settings when it is played (a changed rule should show in the
-fixture's text first), and whether the game sets the next season's stage up from the record again, as it does the prize
-money.
+Each match keeps a rule of its own too: a fixture (`sicomps::FIXTURE`, `[fixture]` in `layout.toml`) holds it as a `u8` at
+`+0x3E`. Atlanta United's MLS fixtures read 58 and its Lamar Hunt U.S. Open Cup tie 63.
+
+A write was tried on Major League Soccer on 8 June 2032, its next round on the 12th: rule 75 (15 named) in the settings
+of its stage, in both copies of Atlanta United v Seattle's fixture and in the two `subr` of its record. The fixture's
+side panel in Atlanta United's Fixture Schedule still read "5 subs can be used in 3 stoppages, from a maximum of 9
+named", also after the page was opened afresh; everything was put back. So the text, and likely the match, takes the
+rule from a place none of these is; the editor does not offer the change (the code that reads and writes the settings
+waits on the `subs-rule` branch).
+
+Not known yet: where the game reads a match's rule from (the function that makes the text at `+0xdacc10` takes it as an
+argument: its callers would tell), and whether the game sets the next season's stage up from the record again, as it
+does the prize money.
 
 ## The probe's `rules`
 
