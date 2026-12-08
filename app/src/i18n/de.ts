@@ -339,6 +339,8 @@ const errors: ErrorTexts = {
   "loan.noModel": () => "Das Spiel hat keine eigene laufende Leihe als Vorlage für diese. Versuchen Sie es nach einem Tag erneut.",
   "move.sellOn": () => "Gib einen Prozentsatz von 1 bis 50 ein.",
   "move.sellOnLayout": () => "Diese Spielversion unterstützt keine Weiterverkaufsbeteiligung.",
+  "move.profitShare": () => "Gib eine Gewinnbeteiligung von 1 bis 50 % ein.",
+  "move.profitShareLayout": () => "Diese Spielversion unterstützt keine Gewinnbeteiligung beim Weiterverkauf.",
   "move.outOfRange": (p) =>
     `${p.value} ist kein gültiger Wert für ${field(p.field)}: Erlaubt sind ${p.min} bis ${p.max}.`,
   "move.changed": () => `Das Spiel hat diesen Speicher inzwischen geändert; ${reload}.`,
@@ -2230,6 +2232,10 @@ export const de: Strings = {
     sellOnTip: "Der abgebende Verein erhält diesen Anteil an der nächsten Ablöse.",
     sellOnSummary: (percent: number) => `${percent} % der nächsten Ablöse`,
     sellOnInvalid: "Gib einen Prozentsatz von 1 bis 50 ein.",
+    profitShare: "Gewinnbeteiligung bei Weiterverkauf",
+    profitShareTip: "Der abgebende Verein erhält diesen Anteil an dem Betrag, um den die nächste Ablöse die heutige übersteigt.",
+    profitShareSummary: (percent: number) => `${percent} % des Gewinns beim Weiterverkauf`,
+    profitShareInvalid: "Gib eine Gewinnbeteiligung von 1 bis 50 % ein.",
     arrangeFee: (amount) => `Ablöse ${amount}, am Tag vom Spiel bezahlt`,
     arrangeContract: (wage, expires) => `Vertrag: ${wage} pro Woche bis ${expires}`,
     arrangeDoes: [

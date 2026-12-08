@@ -90,17 +90,20 @@ export async function run({ app, report, probe }) {
   report.check("the undo takes it back: he can be planned again", after.ok, after.ok ? "" : after.error.code);
   report.check("and he is still at his club", probedClub(probe, player.uid).startsWith(from.name.slice(0, 20)));
 
-  if (!connection.arrangesSellOn) {
-    report.skip("arranges a transfer with a share of the next sale", "this build does not place the payment record");
+  if (!connection.arrangesSellOn && !connection.arrangesProfitShare) {
+    report.skip("arranges a transfer with sell-on shares", "this build does not place the payment record");
     return;
   }
-  const sellOn = 20;
-  const request = { uid: player.uid, club: to.uid, terms: {}, fee, sellOn };
+  const sellOn = connection.arrangesSellOn ? 20 : undefined;
+  const profitShare = connection.arrangesProfitShare ? 30 : undefined;
+  const request = { uid: player.uid, club: to.uid, terms: {}, fee, sellOn, profitShare };
   const withShare = await app.must("plan_arranged_transfer", request);
   report.check("the plan shows the share of the next sale", withShare.sellOn === sellOn, String(withShare.sellOn));
+  report.check("the plan shows the share of the profit", withShare.profitShare === profitShare, String(withShare.profitShare));
   const agreed = await app.must("arrange_transfer", request);
   try {
-    report.check("the share read back from the offer is logged", agreed.moved?.sellOn === sellOn, JSON.stringify(agreed.moved));
+    report.check("the next-sale share read back from the offer is logged", agreed.moved?.sellOn === sellOn, JSON.stringify(agreed.moved));
+    report.check("the profit share read back from the offer is logged", agreed.moved?.profitShare === profitShare, JSON.stringify(agreed.moved));
   } finally {
     await app.must("undo_change", { id: agreed.id });
   }

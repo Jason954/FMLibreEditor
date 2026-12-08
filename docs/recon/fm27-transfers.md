@@ -270,13 +270,17 @@ with 25 at +0xC4 in an otherwise zeroed payment record. The game made the move t
 the payment record on the made offer. When the editor then arranged his £40M move to Bayern with no
 payment record, Manchester City's players sold rose by £10,000,000, Real Madrid's transfer expenditure
 rose by £12M (£10M for the share and £2M for solidarity), and Bayern paid £40M. The obligation stayed
-on the made offer and Anderson's contract gained no clause. The profit byte was untested, so the editor
-offers only the share of the next sale.
+on the made offer and Anderson's contract gained no clause.
 
 The same through the editor's own code (`arrange 18106083 1736 --fee 20000000 --sell-on 20`, which the Transfer
 dialog runs): Jérémy Doku from Manchester City to Real Madrid for £20M with 20 %, then on to Bayern for £30M. Real
 Madrid's Transfer Expenditure rose by £7.5M, the share of £6M and £1.5M of solidarity; Manchester City's Players Sold
 by £6.45M, the share and £450,000 of that solidarity for the three seasons he spent there between 21 and 23.
+
+In the June 2032 Game Pass save, Rayan Cherki’s £10M transfer from Manchester City to Real Madrid had
+50 at +0xC5 and 0 at +0xC4. The game made the move and kept the payment record. When Real Madrid sold
+him to Bayern for £30M, Manchester City received £10M, half of the £20M profit, plus £450,000 in solidarity.
+The game’s own offers can hold either share or both.
 
 ### On the Mac
 

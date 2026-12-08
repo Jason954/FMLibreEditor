@@ -214,6 +214,8 @@ const errors: ErrorTexts = {
   "loan.noModel": () => "У игры нет собственной аренды в процессе, по образцу которой можно оформить эту. Повторите через игровой день.",
   "move.sellOn": () => "Введите процент от 1 до 50.",
   "move.sellOnLayout": () => "Эта версия игры не поддерживает процент от следующей продажи.",
+  "move.profitShare": () => "Введите процент от прибыли от 1 до 50.",
+  "move.profitShareLayout": () => "Эта версия игры не поддерживает долю прибыли со следующей продажи.",
   "move.outOfRange": (p) =>
     `${p.value} — недопустимое значение для поля «${field(p.field)}»: допустимо от ${p.min} до ${p.max}.`,
   "move.changed": () => `Игра успела изменить эти данные; ${reload}.`,
@@ -2126,6 +2128,10 @@ export const ru: Strings = {
     sellOnTip: "Продающий клуб получит эту долю трансферной суммы при следующей продаже игрока.",
     sellOnSummary: (percent: number) => `${percent}% от следующей продажи`,
     sellOnInvalid: "Введите процент от 1 до 50.",
+    profitShare: "Процент от прибыли со следующей продажи",
+    profitShareTip: "Продающий клуб получит эту долю суммы, на которую цена перепродажи превысит нынешнюю.",
+    profitShareSummary: (percent: number) => `${percent}% от прибыли со следующей продажи`,
+    profitShareInvalid: "Введите процент от прибыли от 1 до 50.",
     arrangeFee: (amount) => `Сумма ${amount}, игра заплатит её в этот день`,
     arrangeContract: (wage, expires) => `Контракт: ${wage} в неделю до ${expires}`,
     arrangeDoes: [

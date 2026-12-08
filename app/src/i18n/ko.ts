@@ -322,6 +322,8 @@ const errors: ErrorTexts = {
   "loan.noModel": () => "게임에 이 임대의 기준으로 삼을 진행 중인 자체 임대가 없습니다. 게임에서 하루가 지난 뒤 다시 시도하세요.",
   "move.sellOn": () => "1~50 사이의 비율을 입력하세요.",
   "move.sellOnLayout": () => "이 게임 버전에서는 재이적료 배분을 지원하지 않습니다.",
+  "move.profitShare": () => "수익 배분 비율은 1~50%로 입력하세요.",
+  "move.profitShareLayout": () => "이 게임 버전에서는 재이적 수익 배분을 지원하지 않습니다.",
   "move.outOfRange": (p) =>
     `${p.value}: ${field(p.field)}에 쓸 수 없는 값입니다. ${p.min}에서 ${p.max}까지 입력할 수 있습니다.`,
   "move.changed": () => `그사이 게임이 해당 메모리를 바꿨습니다. ${reload}.`,
@@ -2112,6 +2114,10 @@ export const ko: Strings = {
     sellOnTip: "선수가 다시 이적하면 기존 구단이 이적료의 이 비율만큼 받습니다.",
     sellOnSummary: (percent: number) => `${percent}%를 재이적 시 지급`,
     sellOnInvalid: "1~50 사이의 비율을 입력하세요.",
+    profitShare: "재이적시 수익 일부 지급",
+    profitShareTip: "다음 이적료가 이번 이적료를 넘으면 기존 구단은 그 차액의 이 비율만큼 받습니다.",
+    profitShareSummary: (percent: number) => `재이적 수익의 ${percent}%`,
+    profitShareInvalid: "수익 배분 비율은 1~50%로 입력하세요.",
     arrangeFee: (amount) => `이적료 ${amount}, 당일 게임이 지불`,
     arrangeContract: (wage, expires) => `계약: 주급 ${wage}, ${expires}까지`,
     arrangeDoes: [

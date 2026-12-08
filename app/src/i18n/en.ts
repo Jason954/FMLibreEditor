@@ -147,6 +147,8 @@ const errors: ErrorTexts = {
   "edit.conflict": (p) => `${field(p.field)} is now ${p.found}, not ${p.expected}: the game has changed it since.`,
   "move.sellOn": () => "Enter a percentage from 1 to 50.",
   "move.sellOnLayout": () => "This game build does not support a share of the next sale.",
+  "move.profitShare": () => "Enter a profit share from 1% to 50%.",
+  "move.profitShareLayout": () => "This game build does not support a share of the profit on the next sale.",
   "move.outOfRange": (p) => `${p.value} is not a valid ${field(p.field)}: it takes ${p.min} to ${p.max}.`,
   "loan.end": (p) => `The loan must end after he joins, and no later than his contract: from ${dayText(p.earliest)} to ${dayText(p.latest)}.`,
   "loan.noModel": () =>
@@ -2474,6 +2476,10 @@ export const en = {
     sellOnTip: "The selling club gets this share of the fee when the player is sold again.",
     sellOnSummary: (percent: number) => `${percent}% of the next sale`,
     sellOnInvalid: "Enter a percentage from 1 to 50.",
+    profitShare: "Percentage Of Profit From Next Sale",
+    profitShareTip: "The selling club gets this share of the amount by which the next fee exceeds this one.",
+    profitShareSummary: (percent: number) => `${percent}% of the profit on the next sale`,
+    profitShareInvalid: "Enter a profit share from 1% to 50%.",
     /** The fee in the plan: the game pays it on the day. */
     arrangeFee: (amount: string) => `Fee ${amount}, paid by the game on the day`,
     /** The contract in the plan: the wage per week and the end date, written out. */

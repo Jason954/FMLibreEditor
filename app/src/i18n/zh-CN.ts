@@ -163,6 +163,8 @@ const errors: ErrorTexts = {
   "loan.noModel": () => "游戏当前没有进行中的自有租借可供参照。请在游戏中过一天后再试。",
   "move.sellOn": () => "请输入 1 到 50 之间的百分比。",
   "move.sellOnLayout": () => "此游戏版本不支持下次出售分成。",
+  "move.profitShare": () => "请输入 1 到 50 之间的利润分成百分比。",
+  "move.profitShareLayout": () => "此游戏版本不支持下次出售的利润分成。",
   "move.outOfRange": (p) => `${p.value} 不是有效的${field(p.field)}；取值范围为 ${p.min}–${p.max}。`,
   "export.failed": (p) => `无法写入文件：${p.reason}`,
   "export.notAllowed": (p) =>
@@ -2343,6 +2345,10 @@ export const zhCN: Strings = {
     sellOnTip: "球员再次出售时，原俱乐部将获得转会费的这一比例。",
     sellOnSummary: (percent: number) => `下次转会费的 ${percent}%`,
     sellOnInvalid: "请输入 1 到 50 之间的百分比。",
+    profitShare: "下次出售利润百分比",
+    profitShareTip: "如果下次转会费高于本次，原俱乐部将按这一比例分得差额。",
+    profitShareSummary: (percent: number) => `下次出售利润的 ${percent}%`,
+    profitShareInvalid: "请输入 1 到 50 之间的利润分成百分比。",
     arrangeFee: (amount: string) => `转会费 ${amount}，当天由游戏支付`,
     arrangeContract: (wage: string, expires: string) => `合同：周薪 ${wage}，到期日 ${expires}`,
     arrangeDoes: [

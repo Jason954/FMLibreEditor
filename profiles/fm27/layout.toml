@@ -740,6 +740,9 @@ offer_payment = 0xA8      # pointer to how the fee is paid; null pays it at once
 # Read and tested on Game Pass 0.9.2562.0, in a save of June 2032: the game pays the selling club this share on the next sale.
 payment_size = 0xD0
 payment_next_sale = 0xC4  # u8 percentage of the next sale
+# In the same save, Cherki moved from Man City to Real Madrid for £10M with 50 here and 0 at +0xC4.
+# Madrid sold him to Bayern for £30M and City got £10M of the £20M profit, plus £450,000 solidarity.
+payment_profit = 0xC5     # u8 percentage of the profit on the next sale
 entry_size = 0x48
 entry_one = 0x00          # u32 1
 entry_contract = 0x10     # pointer to the contract

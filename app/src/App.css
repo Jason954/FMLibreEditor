@@ -4129,6 +4129,14 @@ button.destroy[aria-disabled="true"]:hover {
   gap: 12px 28px;
 }
 
+.move-shares {
+  max-width: 100%;
+}
+
+.move-shares .move-term {
+  flex: 1 1 9rem;
+}
+
 .move-term {
   display: grid;
   gap: 4px;

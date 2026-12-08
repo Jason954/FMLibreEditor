@@ -362,6 +362,8 @@ const errors: ErrorTexts = {
   "loan.noModel": () => "Le jeu n'a pas de prêt à lui en cours sur lequel modeler celui-ci. Réessayez après un jour de jeu.",
   "move.sellOn": () => "Saisissez un pourcentage de 1 à 50.",
   "move.sellOnLayout": () => "Cette version du jeu ne gère pas la clause de revente.",
+  "move.profitShare": () => "Saisissez une part du profit de 1 à 50 %.",
+  "move.profitShareLayout": () => "Cette version du jeu ne gère pas le partage du profit de la revente.",
   "move.outOfRange": (p) =>
     `${p.value} n'est pas une valeur valide pour ${quoted(p.field)}\u00a0: ce champ accepte de ${p.min} à ${p.max}.`,
   "move.changed": () => `Le jeu a modifié cette mémoire entre-temps\u00a0; ${reload}.`,
@@ -2255,6 +2257,10 @@ export const fr: Strings = {
     sellOnTip: "Le club vendeur reçoit cette part de l’indemnité à la prochaine vente.",
     sellOnSummary: (percent: number) => `${percent} % de la prochaine vente`,
     sellOnInvalid: "Saisissez un pourcentage de 1 à 50.",
+    profitShare: "Pourcentage du profit de la revente",
+    profitShareTip: "Le club vendeur reçoit cette part de la différence si le prix de revente dépasse le prix payé aujourd’hui.",
+    profitShareSummary: (percent: number) => `${percent} % du profit de la revente`,
+    profitShareInvalid: "Saisissez une part du profit de 1 à 50 %.",
     arrangeFee: (amount) => `Montant\u00a0: ${amount}, payé par le jeu ce jour-là`,
     arrangeContract: (wage, expires) => `Contrat\u00a0: ${wage} par semaine jusqu'au ${expires}`,
     arrangeDoes: [

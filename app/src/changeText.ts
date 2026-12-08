@@ -81,6 +81,9 @@ function notesOf(change: LoggedChange): string[] {
   if (moved?.sellOn !== undefined) {
     notes.push(moveText.sellOnSummary(moved.sellOn));
   }
+  if (moved?.profitShare !== undefined) {
+    notes.push(moveText.profitShareSummary(moved.profitShare));
+  }
   if (moved?.arranged !== undefined) {
     const day = formatDate(dateFromNumber(moved.arranged));
     notes.push(

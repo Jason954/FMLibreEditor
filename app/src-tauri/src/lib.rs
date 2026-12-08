@@ -24,7 +24,7 @@ use fmlibre_core::{
     RuleUnavailable, SCOUT_POSITIONS, SENIOR_KIND, ScoutError, ScoutPosition, ScoutRequest, Scouted, SearchIndex,
     Season, Session, SessionError, Skipped, Sponsorship, SponsorshipReadError, SponsorshipUnavailable, SquadMember,
     SquadReport, SquadRule, StadiumName, StadiumRename, StaffChange, StaffDetails, StaffFilter, StaffIndex, StaffOrder,
-    StaffPlan, StaffSummary, Subject, TacticsSet, Target, Tie, TieTarget, Timeline, competition_prizes,
+    StaffPlan, StaffSummary, Subject, TacticsSet, Target, Tie, TieTarget, Timeline, TransferShares, competition_prizes,
     diagnostics_report, find_game, nations, sort_players, sort_staff, timeline_values,
 };
 use fmlibre_mem::{Process, find_processes, is_current_process_elevated, list_modules};
@@ -1822,6 +1822,7 @@ impl Connection {
             arranges_transfers: self.session.arranges_transfers(),
             arranges_loans: self.session.arranges_loans(),
             arranges_sell_on: self.session.arranges_sell_on(),
+            arranges_profit_share: self.session.arranges_profit_share(),
             health: Health::clone(&self.session.health()),
             refrozen: None,
         }
@@ -2271,6 +2272,7 @@ impl Connection {
                 fee: None,
                 arranged: None,
                 sell_on: None,
+                profit_share: None,
                 loan_until: None,
             }),
             undo: Some(Undo::Staff(LoggedStaff { done, club, club_uid, job, contract_expires })),
@@ -2313,11 +2315,11 @@ impl Connection {
         club: u32,
         terms: MoveTerms,
         fee: i64,
-        sell_on: Option<u8>,
+        shares: TransferShares,
     ) -> Result<ArrangedPlan, Failure> {
         let player = self.players.get(uid).ok_or_else(|| not_found(Entity::Player, uid))?;
         let to = self.clubs.get(club).ok_or_else(|| not_found(Entity::Club, club))?;
-        Ok(self.session.plan_arranged_transfer(player, to, terms, fee, sell_on, &self.human_clubs)?)
+        Ok(self.session.plan_arranged_transfer(player, to, terms, fee, shares, &self.human_clubs)?)
     }
 
     /// Works out arranging the loan of the player `uid` to the club `club` from the next day, on the terms `loan`, for
@@ -2357,6 +2359,7 @@ impl Connection {
             fee: (plan.fee > 0).then_some(plan.fee),
             arranged: Some(plan.move_day.to_number()),
             sell_on: done.sell_on,
+            profit_share: done.profit_share,
             loan_until: plan.loan.map(|loan| loan.until),
         };
         let change = Change {
@@ -2670,6 +2673,7 @@ impl Connection {
                 fee,
                 arranged: None,
                 sell_on: None,
+                profit_share: None,
                 loan_until: None,
             }),
             undo: Some(Undo::Move(before)),
@@ -2702,6 +2706,7 @@ impl Connection {
             fee: None,
             arranged: None,
             sell_on: None,
+            profit_share: None,
             loan_until: None,
         };
         let entry = self.entry(change, self.player_name(done.player), None);
@@ -3429,6 +3434,9 @@ struct MovedClubs {
     /// The share of the next sale read from the arranged transfer offer.
     #[serde(rename = "sellOn", default, skip_serializing_if = "Option::is_none")]
     sell_on: Option<u8>,
+    /// The share of the profit on the next sale read from the arranged transfer offer.
+    #[serde(rename = "profitShare", default, skip_serializing_if = "Option::is_none")]
+    profit_share: Option<u8>,
     /// For a loan arranged for the game to make: its last day, as a number like 20280629.
     #[serde(rename = "loanUntil", default, skip_serializing_if = "Option::is_none")]
     loan_until: Option<i64>,
@@ -3488,6 +3496,8 @@ struct ArrangedPreview {
     fee: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     sell_on: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    profit_share: Option<u8>,
     /// The day the game makes the move, as a number like 20261019.
     move_day: i64,
     contract: NewContract,
@@ -3815,6 +3825,7 @@ struct ConnectionInfo {
     /// Whether a loan can be arranged the same way: the layout places the game's loan offers too.
     arranges_loans: bool,
     arranges_sell_on: bool,
+    arranges_profit_share: bool,
     /// What the checks the editor makes before it writes found on this game.
     health: Health,
     /// Only from `connect`: what it froze again of what was frozen in this save before, when there was any.
@@ -5360,18 +5371,21 @@ async fn plan_arranged_transfer(
     terms: MoveTerms,
     fee: Option<i64>,
     sell_on: Option<u8>,
+    profit_share: Option<u8>,
 ) -> Result<ArrangedPreview, Failure> {
     tauri::async_runtime::spawn_blocking(move || -> Result<ArrangedPreview, Failure> {
         let state = app.state::<AppState>();
         let guard = state.0.lock()?;
         let connection = guard.as_ref().ok_or_else(not_connected)?;
-        let plan = connection.plan_arranged(uid, club, terms, fee.unwrap_or(0), sell_on)?;
+        let plan =
+            connection.plan_arranged(uid, club, terms, fee.unwrap_or(0), TransferShares { sell_on, profit_share })?;
         let name = |uid: u32| ClubName { uid, name: connection.club_name(uid) };
         Ok(ArrangedPreview {
             from: name(plan.from_club),
             to: name(plan.to_club),
             fee: plan.fee,
             sell_on: plan.sell_on,
+            profit_share: plan.profit_share,
             move_day: plan.move_day.to_number(),
             contract: plan.terms,
         })
@@ -5390,12 +5404,14 @@ async fn arrange_transfer(
     terms: MoveTerms,
     fee: Option<i64>,
     sell_on: Option<u8>,
+    profit_share: Option<u8>,
 ) -> Result<LoggedChange, Failure> {
     tauri::async_runtime::spawn_blocking(move || -> Result<LoggedChange, Failure> {
         let state = app.state::<AppState>();
         let mut guard = state.0.lock()?;
         let connection = guard.as_mut().ok_or_else(not_connected)?;
-        let plan = connection.plan_arranged(uid, club, terms, fee.unwrap_or(0), sell_on)?;
+        let plan =
+            connection.plan_arranged(uid, club, terms, fee.unwrap_or(0), TransferShares { sell_on, profit_share })?;
         let done = connection.session.apply_arranged_transfer(&plan)?;
         Ok(connection.log_arranged(done, &plan))
     })
@@ -7447,6 +7463,7 @@ mod tests {
             fee: None,
             arranged: None,
             sell_on: None,
+            profit_share: None,
             loan_until: None,
         });
         second.add(&HistoryLine::Change(Box::new(moved)));

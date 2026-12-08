@@ -103,6 +103,7 @@ export interface ConnectionInfo {
   arrangesLoans: boolean;
   /** Whether an arranged transfer can include a share of the next sale. */
   arrangesSellOn: boolean;
+  arrangesProfitShare: boolean;
   /** What the checks the editor makes before it writes found on this game. */
   health: Health;
   /** Only from `connect`: what it froze again of what was frozen in this save before, when there was any. */
@@ -1223,6 +1224,7 @@ export interface LoggedChange {
     /** For a loan arranged for the game to make (`arrange_loan`): its last day, as a number like 20280629. */
     loanUntil?: number;
     sellOn?: number;
+    profitShare?: number;
   };
   /**
    * Set for a change to a player's ties, which is logged as a change of his field `tie.nationality`,
@@ -1447,6 +1449,7 @@ export interface MovePreview {
 /** A transfer the game is to make the next day, as the plan has it (`plan_arranged_transfer`). */
 export interface ArrangedPreview {
   sellOn?: number;
+  profitShare?: number;
   from: ClubName;
   to: ClubName;
   /** Pounds; the game pays it on the day. */
