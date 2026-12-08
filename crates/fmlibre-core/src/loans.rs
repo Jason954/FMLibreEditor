@@ -13,6 +13,7 @@
 use fmlibre_mem::is_user_pointer;
 use serde::Serialize;
 
+use crate::clubs::ClubSummary;
 use crate::date::FmDate;
 use crate::players::PlayerSummary;
 use crate::rtti;
@@ -27,11 +28,6 @@ pub struct LastClub {
     pub name: Option<String>,
     pub left: Option<FmDate>,
 }
-
-/// How long before a loan's first day a move counts as one of the season's, for the warning a loan plan gives: a
-/// player plays official matches for at most two clubs in a season, and in a transfer window the game calls off a
-/// loan that would make his new club the third (docs/recon/fm27-loans.md, "Loans the game calls off").
-pub const SEASON_DAYS: i64 = 365;
 
 /// Where a player is on loan, as his loan contract says, and the club he belongs to.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -147,14 +143,18 @@ impl Session {
         Some(LastClub { uid, name, left: FmDate::from_raw(raw as u16, (raw >> 16) as u16) })
     }
 
-    /// The club a loan of `player` to the club `to`, made on `day`, would follow in a season: the one he left in the
-    /// `SEASON_DAYS` before it, unless the loan takes him back there. `None` where there is none, or the editor cannot
-    /// tell.
-    pub fn moved_this_season(&self, player: &PlayerSummary, to: u32, day: FmDate) -> Option<LastClub> {
+    /// The club a loan of `player` to the club `to`, made on `day`, would follow in a season: the one he left after
+    /// the season of `to`'s nation began (its `season_update_day` last passed before `day`), unless the loan takes him
+    /// back there. A player plays official matches for at most two clubs in a season, and in a transfer window the game
+    /// calls off a loan that would make his new club the third (docs/recon/fm27-loans.md, "Loans the game calls off").
+    /// `None` where there is none, or the editor cannot tell.
+    pub fn moved_this_season(&self, player: &PlayerSummary, to: &ClubSummary, day: FmDate) -> Option<LastClub> {
         let last = self.last_club(player)?;
         let left = last.left?;
-        let since = day.plus_days(-SEASON_DAYS);
-        (last.uid != to && left > since && left <= day).then_some(last)
+        let (month, turn) = self.season_turn_of_club(to.address)?;
+        let year = if (day.month, day.day) >= (month, turn) { day.year } else { day.year - 1 };
+        let begun = FmDate::from_number(i64::from(year) * 10_000 + i64::from(month) * 100 + i64::from(turn))?;
+        (last.uid != to.uid && left > begun && left <= day).then_some(last)
     }
 
     /// Whether the editor can find loan contracts in this game: the layout places them and the game names their class.

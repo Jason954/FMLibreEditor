@@ -2182,7 +2182,7 @@ export const es: Strings = {
     loanMonthlyFee: (money: string) => `Cuota mensual ${money}`,
     loanOption: (money: string) => `Opción de compra por ${money}`,
     loanThirdClub: (club: string, date: string) =>
-      `Dejó ${club} el ${date}. En un mercado de fichajes el juego anula una cesión a un tercer club en la misma temporada; una vuelta a ${club} sí sale.`,
+      `Dejó ${club} el ${date}. Si jugó allí esta temporada, el juego puede anular en un mercado una cesión a un tercer club; una vuelta a ${club} sí sale.`,
     loanDoes: [
       "Acordada ahora: el juego hace la cesión cuando llega a su próximo día",
       "Su historial recoge la cesión, y vuelve a su club el día siguiente al último",

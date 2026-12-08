@@ -2126,7 +2126,7 @@ export const ko: Strings = {
     loanMonthlyFee: (money: string) => `월 임대료 ${money}`,
     loanOption: (money: string) => `완전 이적 옵션 ${money}`,
     loanThirdClub: (club: string, date: string) =>
-      `${date}에 ${club}을(를) 떠났습니다. 이적 시장 기간에는 한 시즌의 세 번째 클럽으로 가는 임대를 게임이 취소합니다. ${club}(으)로 돌아가는 임대는 성사됩니다.`,
+      `${date}에 ${club}을(를) 떠났습니다. 이번 시즌 그곳에서 뛰었다면 이적 시장 기간의 세 번째 클럽 임대를 게임이 취소할 수 있습니다. ${club}(으)로 돌아가는 임대는 성사됩니다.`,
     loanDoes: [
       "지금 합의: 게임이 다음 날이 되면 임대를 진행합니다",
       "선수 기록에 임대가 남고, 마지막 날 다음 날 원래 구단으로 복귀합니다",

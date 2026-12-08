@@ -5413,14 +5413,15 @@ async fn plan_arranged_loan(
         let loan = LoanDeal::from(loan);
         let plan = connection.plan_loan(uid, club, loan)?;
         let name = |uid: u32| ClubName { uid, name: connection.club_name(uid) };
-        let moved_from = connection.players.get(uid).and_then(|player| {
-            let last = connection.session.moved_this_season(player, plan.to_club, plan.move_day)?;
-            Some(MovedFrom {
-                uid: last.uid,
-                name: last.name.unwrap_or_else(|| connection.club_name(last.uid)),
-                left: last.left.map_or(0, FmDate::to_number),
-            })
-        });
+        let moved_from =
+            connection.players.get(uid).zip(connection.clubs.get(plan.to_club)).and_then(|(player, to)| {
+                let last = connection.session.moved_this_season(player, to, plan.move_day)?;
+                Some(MovedFrom {
+                    uid: last.uid,
+                    name: last.name.unwrap_or_else(|| connection.club_name(last.uid)),
+                    left: last.left.map_or(0, FmDate::to_number),
+                })
+            });
         Ok(LoanPreview {
             from: name(plan.from_club),
             to: name(plan.to_club),

@@ -86,7 +86,7 @@ it connects again and puts it back. A value you write yourself during the boost 
   to buy, which that club may take up when the loan ends; the game makes the loan the next
   day, in a transfer window or out of one, and his history shows it, as it does for its own.
   When he moved earlier in the season, the loan's preview names the club he left: in a transfer
-  window the game calls off a loan to a third club in one season, but not one back there.
+  window the game may call off a loan to a third club in one season, but not one back there.
 
 ## Clubs, money and rules
 

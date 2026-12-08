@@ -2446,7 +2446,7 @@ export const ptBR: Strings = {
     loanMonthlyFee: (money: string) => `Taxa mensal ${money}`,
     loanOption: (money: string) => `Opção de compra por ${money}`,
     loanThirdClub: (club: string, date: string) =>
-      `Ele saiu do ${club} em ${date}. Na janela de transferências o jogo cancela um empréstimo para um terceiro clube na mesma temporada; a volta ao ${club} dá certo.`,
+      `Ele saiu do ${club} em ${date}. Se jogou por eles nesta temporada, o jogo pode cancelar na janela um empréstimo para um terceiro clube; a volta ao ${club} dá certo.`,
     loanDoes: [
       "Combinado agora: o jogo faz o empréstimo quando chegar ao dia seguinte",
       "O histórico dele lista o empréstimo, e ele volta ao próprio clube no dia depois do último dia",

@@ -2207,7 +2207,7 @@ export const it: Strings = {
     loanMonthlyFee: (money: string) => `Canone mensile ${money}`,
     loanOption: (money: string) => `Opzione d'acquisto a ${money}`,
     loanThirdClub: (club: string, date: string) =>
-      `Ha lasciato ${club} il ${date}. In una finestra di mercato il gioco annulla un prestito a un terzo club nella stessa stagione; uno di ritorno al ${club} va.`,
+      `Ha lasciato ${club} il ${date}. Se ci ha giocato in questa stagione, il gioco può annullare in una finestra di mercato un prestito a un terzo club; uno di ritorno al ${club} va.`,
     loanDoes: [
       "Concordato ora: il gioco fa il prestito quando arriva al giorno successivo",
       "La sua storia riporta il prestito, e il giorno dopo l'ultimo torna al suo club",

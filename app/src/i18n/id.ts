@@ -2081,7 +2081,7 @@ export const id: Strings = {
     loanMonthlyFee: (money: string) => `Biaya bulanan ${money}`,
     loanOption: (money: string) => `Opsi beli seharga ${money}`,
     loanThirdClub: (club: string, date: string) =>
-      `Ia meninggalkan ${club} pada ${date}. Di jendela transfer, game membatalkan pinjaman ke klub ketiga dalam satu musim; kembali ke ${club} tetap jalan.`,
+      `Ia meninggalkan ${club} pada ${date}. Jika ia bermain di sana musim ini, game bisa membatalkan pinjaman ke klub ketiga di jendela transfer; kembali ke ${club} tetap jalan.`,
     loanDoes: [
       "Disepakati sekarang: game melakukan peminjaman saat mencapai hari berikutnya",
       "Riwayatnya mencatat peminjaman, dan ia kembali ke klubnya sehari setelah hari terakhir",
