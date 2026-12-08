@@ -936,7 +936,7 @@ impl Session {
 
     /// Where an object of `size` bytes of the class `model` is one of goes (see [`Placement`]). The model may be in no
     /// pool: one the editor put in a block of the heap when its pool was full, as the offer of a transfer it arranged
-    /// before, which can be the best model.
+    /// before, which can be the best model, or the contract a player has once the game has made such a move.
     fn placement(&self, model: u64, size: u64, pools: &crate::profile::PoolLayout) -> Result<Placement, MoveError> {
         let pool = match self.pool_holding(model, size) {
             Err(MoveError::NoPool) => self.pool_of_class(model, size)?,

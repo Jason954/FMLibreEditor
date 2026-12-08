@@ -313,6 +313,13 @@ the offer and the contract of Josh Coburn's arranged move (Millwall to Hull City
 blocks of the heap. That offer then ranked first as the model of the next arrangement, Rob Apter's (Charlton Athletic
 to Bristol City, £1,000,000, 30 % of the profit), which was refused until the pool was looked for by the model's class.
 
+The game made both moves on 19 July: Millwall's Players Sold rose by £1,500,000 and Bristol City's Transfer
+Expenditure by £1,000,000. Each player's contract was then the one the editor had made, still in its block of the
+heap, so the next arrangement of either has a model in no pool. Both were sold on through the app for 21 July, with
+the pools then holding free slots: Coburn to Watford for £5,000,000, Apter to Blackburn Rovers for £3,000,000. On the
+21st Millwall's Players Sold rose by £1,000,000, the 20 % share, which Hull City paid on top of its own sale; Charlton's
+rose by £600,000, 30 % of Bristol City's £2,000,000 profit, which Bristol City paid.
+
 ## Still to find
 
 - What the amount and the flags of the 48-byte records mean.
