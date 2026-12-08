@@ -4636,8 +4636,8 @@ fn national_squad(state: State<'_, AppState>, uid: u32, kind: Option<u8>) -> Res
         index: squad.index,
         kind: squad.kind,
         age_limit: squad.age_limit,
-        captain: None,
-        vice_captain: None,
+        captain: squad.captain,
+        vice_captain: squad.vice_captain,
         human_club: false,
         players: squad
             .players

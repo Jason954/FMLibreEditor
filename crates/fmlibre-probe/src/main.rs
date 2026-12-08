@@ -7587,11 +7587,14 @@ fn national_teams(session: &Session, text: Option<&str>, limit: usize, report: N
         let players = PlayerIndex::new(session.players()?);
         let team_squad = session.national_squad(team, kind, &players)?;
         println!();
+        let role = |uid: Option<u32>| uid.map_or_else(|| "none".to_owned(), |uid| uid.to_string());
         println!(
-            "Team of kind {} of {}: {} players the game lists",
+            "Team of kind {} of {}: {} players the game lists; captain {}, vice-captain {}",
             team_squad.kind,
             team.name,
-            team_squad.players.len()
+            team_squad.players.len(),
+            role(team_squad.captain),
+            role(team_squad.vice_captain)
         );
         for member in &team_squad.players {
             if let Some(player) = players.get(member.uid) {
