@@ -1846,6 +1846,13 @@ mod tests {
         assert_eq!(mac.club.nation, windows.club.nation);
         assert_eq!(mac.team.competition, windows.team.competition);
         assert_eq!(mac.club_finance.end(), windows.club_finance.end());
+        // So are a club's relations, its attendance and its income and expenditure by item.
+        let club_details = |l: &Layout| {
+            let c = &l.club;
+            (c.relations, c.attendance_record, c.attendance, c.min_attendance, c.max_attendance, l.club_finance.periods)
+        };
+        assert!(club_details(&windows).0.is_some() && club_details(&windows).5.is_some());
+        assert_eq!(club_details(&mac), club_details(&windows));
         assert_eq!(
             (mac.ban.list, mac.ban.started, mac.ban.marker, mac.ban.matches),
             (windows.ban.list, windows.ban.started, windows.ban.marker, windows.ban.matches)

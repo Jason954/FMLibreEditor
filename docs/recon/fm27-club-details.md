@@ -66,7 +66,18 @@ and `+0xC0` among the income (Arsenal). The game's unnamed rows are League Fines
 and Affiliate Club under expenditure, Investments, Fund Raising and Affiliate Club under income; the editor shows what is
 at those places as one "other items" row, so each side still adds up to the page's total.
 
+## On the Mac
+
+The three are laid out as on Windows. Read on Steam build 26797085 (Apple silicon, the Arsenal save of 18 July 2027),
+with nothing written:
+
+- Arsenal's attendance record reads 62,473, the least 45,000 and the most 95,000.
+- Its relations list holds 38 entries, five of them rivals: Tottenham Hotspur 100, Manchester United 90, Chelsea 85,
+  Liverpool 75 and West Ham United 60.
+- Its four blocks hold what a season and its months make: this season's season tickets, 68,114,928 pounds, are this
+  month's 171,677 and last month's 67,943,251 together, and its sponsorship is last month's; last season's TV revenue
+  is 125,574,245 and its prize money 147,116,458.
+
 ## Not done
 
-- The Mac layout does not place the three yet.
 - A rivalry's strength and a club's derbies are read only.
