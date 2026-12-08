@@ -690,7 +690,13 @@ impl Session {
 
     /// Reads the full profile of `member`; `None` when its object has changed. Only reads memory.
     pub fn staff_details(&self, member: &StaffSummary) -> Result<Option<StaffDetails>, SessionError> {
-        Ok(read_staff_details(&self.process, &self.layout, member)?)
+        let Some(mut details) = read_staff_details(&self.process, &self.layout, member)? else {
+            return Ok(None);
+        };
+        if let Ok(date) = self.planned_staff_retirement(member) {
+            (details.retirement_known, details.retires) = (true, date);
+        }
+        Ok(Some(details))
     }
 
     /// Reads the full profile of `player`; `None` when its object has changed since the

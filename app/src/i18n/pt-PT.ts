@@ -727,6 +727,7 @@ export const ptPT: Strings = {
     noRetirement: "O jogo não planeou a reforma dele",
     keepPlaying: "Impedir reforma",
     keepingPlaying: "A impedir…",
+    keepWorkingTitle: "Cancela a reforma planeada. O jogo pode planear outra mais tarde.",
     keepPlayingTitle: "Cancela a reforma planeada e dá-lhe o traço “Vai jogar futebol o máximo de tempo possível”",
 
     // Medical (the group's heading is `medical`, below; the names of its values are in `fields`)

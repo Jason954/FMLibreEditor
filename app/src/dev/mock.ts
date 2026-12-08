@@ -1055,6 +1055,45 @@ function addReleaseClause(uid: number, amount: number): LoggedChange {
 
 /** The fixture players kept from retiring through the editor, by UID, while it is not undone. */
 const keptPlayers = new Set<number>();
+/** The fixture staff the editor kept from retiring. */
+const keptStaff = new Set<number>();
+
+/** The day the game plans a fixture member of staff to retire on: one in seven of them, at the end of next season. */
+function staffRetiresOf(uid: number): FmDate | null {
+  if (uid % 7 !== 3 || keptStaff.has(uid)) {
+    return null;
+  }
+  return { year: GAME_DATE.year + 1, month: 6, day: 30 };
+}
+
+/** `keep_working`: the fixture member of staff's retirement is taken out of the plans, logged as a change of his `retirement`. */
+function keepWorking(uid: number): LoggedChange {
+  const member = staff.find((s) => s.uid === uid);
+  if (!member) {
+    throw notFound("staff", uid);
+  }
+  const retires = staffRetiresOf(uid);
+  if (retires === null) {
+    throw failure("retirement.none", "the game has not planned the retirement");
+  }
+  keptStaff.add(uid);
+  const logged: LoggedChange = {
+    id: changes.length + 1,
+    at: Date.now(),
+    name: member.name,
+    entity: "staff",
+    uid,
+    field: "retirement",
+    old: retires.year * 10000 + retires.month * 100 + retires.day,
+    new: 0,
+    undoneAt: null,
+    earlier: false,
+    undoable: true,
+    batch: null,
+  };
+  changes.push(logged);
+  return { ...logged };
+}
 
 /** The retirement the game plans for a fixture player: every seventh one retires on 30 June next year, until kept. */
 function retiresOf(uid: number): FmDate | null {
@@ -1205,6 +1244,8 @@ function staffDetails(member: StaffSummary): StaffDetails {
           },
     // Only the human manager has the game's No Sacking; the fixture's starts without it.
     unsackable: member.isHuman ? false : null,
+    retirementKnown: true,
+    retires: staffRetiresOf(member.uid),
   });
 }
 
@@ -2283,7 +2324,7 @@ function undoChange(id: number): LoggedChange {
     return { ...entry };
   }
   if (entry.field === "retirement") {
-    keptPlayers.delete(entry.uid);
+    (entry.entity === "staff" ? keptStaff : keptPlayers).delete(entry.uid);
     entry.undoneAt = Date.now();
     return { ...entry };
   }
@@ -5423,6 +5464,8 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return addReleaseClause(Number(args?.uid), Number(args?.amount)) as T;
     case "keep_playing":
       return keepPlaying(Number(args?.uid)) as T;
+    case "keep_working":
+      return keepWorking(Number(args?.uid)) as T;
     case "change_tie":
       return changeTie(
         Number(args?.uid),

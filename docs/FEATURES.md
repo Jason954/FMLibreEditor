@@ -55,6 +55,8 @@ The game shows a change once you press **Continue** in FM.
 
 - Heal injuries, lift bans, remove unhappiness, prevent retirement, raise morale and fitness,
   max out attributes, set captains, for one player or a whole team.
+- Prevent the retirement the game plans for a member of staff, a manager included, from his
+  profile. Staff have no trait to play on, so the game may plan one again later.
 - **Team at its best** heals, inspires and refreshes a whole team and takes its cohesion and
   tactic to the top in one press. **Destroy**, after a question, does the other way round.
   One Undo takes either back.

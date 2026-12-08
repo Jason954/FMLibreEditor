@@ -727,6 +727,7 @@ export const ptBR: Strings = {
     noRetirement: "O jogo não planejou a aposentadoria dele",
     keepPlaying: "Impedir aposentadoria",
     keepingPlaying: "Impedindo…",
+    keepWorkingTitle: "Cancela a aposentadoria planejada. O jogo pode planejar outra mais tarde.",
     keepPlayingTitle: "Cancela a aposentadoria planejada e dá a ele o traço “Vai jogar futebol pelo maior tempo possível”",
 
     // Medical (the group's heading is `medical`, below; the names of its values are in `fields`)

@@ -2035,6 +2035,20 @@ impl Connection {
         self.push_log(LoggedChange { undo: Some(Undo::Retirement(done)), ..entry })
     }
 
+    /// Logs keeping a member of staff from retiring just written, as a change of his `retirement` from the day he was
+    /// to retire on to none, undone as a player's is.
+    fn log_staff_retirement(&mut self, done: RetirementSet) -> LoggedChange {
+        let change = Change {
+            entity: Entity::Staff,
+            uid: done.player,
+            field: "retirement".to_owned(),
+            old: done.date.map_or(0, FmDate::to_number),
+            new: 0,
+        };
+        let entry = self.entry(change, self.staff_name(done.player), None);
+        self.push_log(LoggedChange { undo: Some(Undo::Retirement(done)), ..entry })
+    }
+
     /// Logs a change to a player's ties just written, as a change of his field `tie.nationality`,
     /// `tie.trainedInNation`, `tie.trainedAtClub` or `tie.workPermit` from one nation's or club's UID to the other's
     /// (0 for none).
@@ -5797,6 +5811,19 @@ fn keep_playing(state: State<'_, AppState>, uid: u32) -> Result<LoggedChange, Fa
     Ok(connection.log_retirement(done, None))
 }
 
+/// Keeps the member of staff `uid` from retiring: the retirement the game has planned for him is taken out of its plans
+/// (staff have no trait that keeps them working, so the game may plan one again later). Logged as one change of his
+/// `retirement` to none, and undone as one.
+#[tauri::command]
+fn keep_working(state: State<'_, AppState>, uid: u32) -> Result<LoggedChange, Failure> {
+    let mut guard = state.0.lock()?;
+    let connection = guard.as_mut().ok_or_else(not_connected)?;
+    let member = connection.staff.get(uid).ok_or_else(|| not_found(Entity::Staff, uid))?;
+    let plan = connection.session.plan_keep_working(member)?;
+    let done = connection.session.apply_retirement(&plan)?;
+    Ok(connection.log_staff_retirement(done))
+}
+
 /// Points the tie `index` of the player `uid` at the nation `nation` or the club `club` (by UID), and gives a
 /// training the homegrown rule `rule`; what is left out stays. Logged and undone like any change.
 #[tauri::command]
@@ -7068,6 +7095,7 @@ pub fn run() {
             heal_player,
             lift_bans,
             keep_playing,
+            keep_working,
             change_tie,
             remove_tie,
             add_tie,
