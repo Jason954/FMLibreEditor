@@ -359,9 +359,10 @@ pub(crate) const FINANCE_BLOCK: usize = LAST_INCOME as usize + 4;
 /// The items of one period from the bytes of its block: those named, then `unnamed` with the rest of each side,
 /// where it is not 0.
 pub fn finance_period(period: &'static str, block: &[u8]) -> FinancePeriod {
+    // A block read short leaves what it lacks at 0.
     let at = |offset: u64| {
-        let bytes = block[offset as usize..offset as usize + 4].try_into().expect("4 bytes");
-        i64::from(i32::from_le_bytes(bytes))
+        let bytes = block.get(offset as usize..offset as usize + 4).and_then(|bytes| bytes.try_into().ok());
+        bytes.map_or(0, |bytes| i64::from(i32::from_le_bytes(bytes)))
     };
     let (mut income, mut expenditure) = (Vec::new(), Vec::new());
     let mut named = BTreeSet::new();
@@ -576,13 +577,24 @@ fn read_rivals(process: &Process, layout: &Layout, club: u64) -> Vec<Rival> {
         return Vec::new();
     };
     let r = &layout.relation;
-    let (Ok(begin), Ok(end), Ok(class)) =
-        (process.read_u64(club + at), process.read_u64(club + at + 8), process.read_u64(club))
-    else {
+    // Every place an entry is read at must lie inside the entry.
+    let size = r.size;
+    if size == 0 || [r.target + 8, r.target_kind + 1, r.relation + 1, r.value + 1].iter().any(|&end| end > size) {
+        return Vec::new();
+    }
+    let (Ok(header), Ok(class)) = (process.read_bytes(club + at, 24), process.read_u64(club)) else {
         return Vec::new();
     };
-    let size = r.size.max(1);
-    if !is_user_pointer(begin) || end <= begin || (end - begin) % size != 0 || (end - begin) / size > 4096 {
+    let word = |n: usize| u64::from_le_bytes(header[n * 8..n * 8 + 8].try_into().expect("8 bytes"));
+    let (begin, end, capacity) = (word(0), word(1), word(2));
+    // A list as the game keeps one: its entries within its room, whole entries, and not more than a club has.
+    if !is_user_pointer(begin)
+        || end <= begin
+        || capacity < end
+        || (end - begin) % size != 0
+        || (capacity - begin) % size != 0
+        || (end - begin) / size > 4096
+    {
         return Vec::new();
     }
     let Ok(bytes) = process.read_bytes(begin, (end - begin) as usize) else {

@@ -415,24 +415,37 @@ function StadiumGroup({
           <Fact label={text.expansion}>
             <EditableValue field="stadium.expansion">{formatNumber(stadium.expansion)}</EditableValue>
           </Fact>
-          {attendance && (
-            <>
-              <Fact label={fieldLabel("club", "attendance")} title={text.attendanceTitle}>
-                <EditableValue field="attendance">{formatNumber(attendance.average)}</EditableValue>
-              </Fact>
-              <Fact label={fieldLabel("club", "min_attendance")}>
-                <EditableValue field="min_attendance">{formatNumber(attendance.minimum)}</EditableValue>
-              </Fact>
-              <Fact label={fieldLabel("club", "max_attendance")}>
-                <EditableValue field="max_attendance">{formatNumber(attendance.maximum)}</EditableValue>
-              </Fact>
-            </>
-          )}
+          {attendance && <AttendanceFacts attendance={attendance} />}
         </dl>
       ) : (
-        <p className="note">{text.noStadium}</p>
+        <>
+          <p className="note">{text.noStadium}</p>
+          {/* The club keeps its attendance apart from the stadium, so it shows even where the stadium is not read. */}
+          {attendance && (
+            <dl className="stats">
+              <AttendanceFacts attendance={attendance} />
+            </dl>
+          )}
+        </>
       )}
     </section>
+  );
+}
+
+/** The club's attendance and the least and most the game lets come, inputs while the club is edited. */
+function AttendanceFacts({ attendance }: { attendance: Attendance }) {
+  return (
+    <>
+      <Fact label={fieldLabel("club", "attendance")} title={text.attendanceTitle}>
+        <EditableValue field="attendance">{formatNumber(attendance.average)}</EditableValue>
+      </Fact>
+      <Fact label={fieldLabel("club", "min_attendance")}>
+        <EditableValue field="min_attendance">{formatNumber(attendance.minimum)}</EditableValue>
+      </Fact>
+      <Fact label={fieldLabel("club", "max_attendance")}>
+        <EditableValue field="max_attendance">{formatNumber(attendance.maximum)}</EditableValue>
+      </Fact>
+    </>
   );
 }
 

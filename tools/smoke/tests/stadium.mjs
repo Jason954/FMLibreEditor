@@ -78,7 +78,7 @@ async function attendance({ app, report, probe }) {
     written.max_attendance === most && written.attendance === before.average && written.min_attendance === before.minimum,
     JSON.stringify(written));
   const shown = (await app.must("club_details", { uid: club.uid })).attendance;
-  report.check("the profile shows it", shown.maximum === most, `${shown.maximum}`);
+  report.check("the app reads it back for the profile", shown.maximum === most, `${shown.maximum}`);
   for (const change of applied.applied) await app.must("undo_change", { id: change.id });
   const undone = probe.get("club", club.uid, fields);
   report.check("Undo puts it back", undone.max_attendance === before.maximum, JSON.stringify(undone));

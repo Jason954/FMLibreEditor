@@ -644,8 +644,8 @@ fn club_fields(layout: &Layout) -> Vec<Field> {
     if c.attendance_record.is_some() {
         let crowd = |key: &str, offset: Option<u64>| {
             offset.map(|offset| {
-                field(key, offset, Kind::U32, 0..=1_000_000, Place::ClubContainerRecord)
-                    .plausible(0..=i64::from(i32::MAX))
+                // As a national team's: a value past 10,000,000 is not one the game keeps, and nothing is written over it.
+                field(key, offset, Kind::U32, 0..=1_000_000, Place::ClubContainerRecord).plausible(0..=10_000_000)
             })
         };
         fields.extend(

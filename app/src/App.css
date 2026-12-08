@@ -8428,6 +8428,14 @@ kbd {
   font-size: 13px;
 }
 
+.finance-side dt {
+  overflow-wrap: anywhere;
+}
+
+.finance-side dd {
+  white-space: nowrap;
+}
+
 .finance-side h4 {
   margin: 0 0 2px;
 }
