@@ -581,6 +581,9 @@ fn staff_fields(layout: &Layout) -> Vec<Field> {
         field("reputation.current", s.current_reputation, Kind::U16, 0..=10_000),
         field("reputation.world", s.world_reputation, Kind::U16, 0..=10_000),
         field("nation", s.nation, Kind::Pointer, POINTERS).single(),
+        // As for players: any birth date from 1940 to 2020; the age follows from it. In the person block, which the human
+        // manager's shift moves.
+        field("date_of_birth", s.date_of_birth, Kind::Date, 19400101..=20201231).plausible(19000101..=21001231),
     ];
     out.extend(crate::STAFF_ATTRIBUTE_GROUPS.iter().flat_map(|(_, keys)| keys.iter()).filter_map(|key| {
         if let Some(&offset) = s.attributes.get(*key) {
@@ -728,9 +731,16 @@ impl StaffSummary {
             "current_ability" => self.current_ability = value as u16,
             "potential_ability" => self.potential_ability = value as i16,
             "contract.expires" => self.contract_expires = FmDate::from_number(value),
+            // The age follows from the game's date, which the caller has (see `note_birth`).
+            "date_of_birth" => self.date_of_birth = FmDate::from_number(value),
             "nation" => self.nation_address = value as u64,
             _ => {}
         }
+    }
+
+    /// Works the age out again on `today`, the game's date, after the birth date changed.
+    pub fn note_birth(&mut self, today: Option<FmDate>) {
+        self.age = self.date_of_birth.zip(today).and_then(|(born, today)| born.age_on(today));
     }
 }
 
@@ -1738,7 +1748,7 @@ mod tests {
         let staff = fields(&layout, Entity::Staff);
         let staff_attributes = layout.staff.attributes.len() + layout.staff.ratings.len();
         let unsackable = usize::from(layout.staff.unsackable.is_some());
-        assert_eq!(staff.len(), 6 + staff_attributes + PERSONALITY.len() + 2 + unsackable);
+        assert_eq!(staff.len(), 7 + staff_attributes + PERSONALITY.len() + 2 + unsackable);
         if let Some(offset) = layout.staff.unsackable {
             // In the human manager's own block, which his shift does not move: one bit of its byte, one manager at a time.
             let field = key(&staff, UNSACKABLE);
@@ -1778,6 +1788,30 @@ mod tests {
         let adaptability = key(&players, "personality.adaptability");
         assert_eq!(adaptability.address(target.address, &target), 0x1000 + layout.player.personality + 0xF8);
         assert_eq!(key(&players, "contract.wage").address(0x9000, &target), 0x9000 + layout.contract.wage);
+    }
+
+    #[test]
+    fn a_member_of_staff_s_birth_date_is_written_like_a_player_s() {
+        // The layout of the platform the tests run on: CI runs them on Windows and on macOS.
+        let layout = crate::layout_for(27).expect("FM27 layout");
+        let born = fields(&layout, Entity::Staff).into_iter().find(|f| f.key == "date_of_birth").expect("field");
+        let player = fields(&layout, Entity::Player).into_iter().find(|f| f.key == "date_of_birth").expect("field");
+        // The player field's ranges; set or moved by years in a mass edit as well.
+        assert!(born.kind == Kind::Date && born.place == Place::Object && born.mass);
+        assert_eq!((born.min, born.max, &born.plausible), (19400101, 20201231, &(19000101..=21001231)));
+        assert_eq!((born.min, born.max, &born.plausible), (player.min, player.max, &player.plausible));
+        assert!(born.takes(19400101) && born.takes(20201231) && born.takes(19581103));
+        assert!(!born.takes(19391231) && !born.takes(20210101) && !born.takes(0));
+        assert!(born.is_plausible(19000101) && born.is_plausible(21001231) && !born.is_plausible(18991231));
+        // In the person block: a plain member of staff has it at its offset, the human manager 0x340 further.
+        assert!(born.offset >= layout.staff.person_block && born.shifted);
+        let plain = Target { entity: Entity::Staff, uid: 1, address: 0x1000, shift: 0 };
+        assert_eq!(born.address(plain.address, &plain), 0x1000 + layout.staff.date_of_birth);
+        assert!(layout.staff.person_block_shifts.contains(&0x340));
+        let human = Target { entity: Entity::Staff, uid: 2, address: 0x1000, shift: 0x340 };
+        assert_eq!(born.address(human.address, &human), 0x1000 + layout.staff.date_of_birth + 0x340);
+        // Where the staff list reads it (see `crate::staff`).
+        assert_eq!(born.address(human.address, &human), 0x1000 + layout.staff.at(layout.staff.date_of_birth, 0x340));
     }
 
     #[test]
@@ -1832,6 +1866,40 @@ mod tests {
         assert_eq!(player.contract_expires, Some(FmDate { year: 2029, month: 6, day: 30 }));
         player.note_change("position.st", 10);
         assert_eq!(player.positions, ["dc"]);
+
+        let today = Some(FmDate { year: 2026, month: 12, day: 7 });
+        let mut member = StaffSummary {
+            uid: 2,
+            name: "B".to_owned(),
+            full_name: None,
+            date_of_birth: Some(FmDate { year: 1958, month: 3, day: 4 }),
+            age: Some(68),
+            nation: None,
+            nation_uid: None,
+            nation_address: 0,
+            club: None,
+            club_uid: None,
+            job: None,
+            current_ability: 100,
+            potential_ability: 120,
+            is_human: true,
+            attributes: vec![10; crate::STAFF_ATTRIBUTE_GROUPS.iter().map(|(_, keys)| keys.len()).sum()],
+            contract_expires: None,
+            woman: None,
+            address: 0,
+            shift: 0x340,
+        };
+        // Born on the game's date 40 years before: 40 that day.
+        member.note_change("date_of_birth", 19861207);
+        member.note_birth(today);
+        assert_eq!((member.date_of_birth, member.age), (Some(FmDate { year: 1986, month: 12, day: 7 }), Some(40)));
+        // A day later: 39 until his birthday.
+        member.note_change("date_of_birth", 19861208);
+        member.note_birth(today);
+        assert_eq!(member.age, Some(39));
+        // Without the game's date the age is not known.
+        member.note_birth(None);
+        assert_eq!(member.age, None);
     }
 
     #[test]
