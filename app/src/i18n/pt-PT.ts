@@ -139,6 +139,10 @@ const errors: ErrorTexts = {
   "edit.implausible": (p) => `${field(p.field)} mostra ${p.value}, um valor que não pode ter; foi mantido como está por segurança.`,
   "edit.notApplied": (p) => `${field(p.field)}: foi gravado ${p.wrote}, mas a leitura devolveu ${p.read}.`,
   "edit.conflict": (p) => `${field(p.field)} é agora ${p.found}, e não ${p.expected}: o jogo alterou-o depois.`,
+  "move.sellOn": () => "Introduza uma percentagem entre 1 e 50.",
+  "move.sellOnLayout": () => "Esta versão do jogo não permite dar uma parte da próxima venda.",
+  "move.profitShare": () => "Introduza uma percentagem do lucro entre 1 e 50.",
+  "move.profitShareLayout": () => "Esta versão do jogo não permite partilhar o lucro da próxima transferência.",
   "move.outOfRange": (p) => `${p.value} não é um valor válido para ${field(p.field)}: aceita de ${p.min} a ${p.max}.`,
   "loan.end": (p) => `O empréstimo tem de terminar depois da chegada dele e, no máximo, junto com o contrato: de ${dayText(p.earliest)} a ${dayText(p.latest)}.`,
   "loan.noModel": () =>
@@ -2492,6 +2496,14 @@ export const ptPT: Strings = {
     // A transfer the game makes the next day
     arrangeChecking: "A verificar a transferência… à primeira vez, encontrar as transferências do jogo demora alguns segundos.",
     movesOn: (date: string) => `O jogo faz a transferência em ${date}`,
+    sellOn: "Percentagem da Próxima Transferência",
+    sellOnTip: "O clube que o vende recebe esta parte da verba quando o jogador voltar a ser vendido.",
+    sellOnSummary: (percent: number) => `${percent}% da próxima transferência`,
+    sellOnInvalid: "Introduza uma percentagem entre 1 e 50.",
+    profitShare: "Percentagem do Lucro da Próxima Transferência",
+    profitShareTip: "Se a próxima transferência render mais do que a atual, o clube vendedor recebe esta parte da diferença.",
+    profitShareSummary: (percent: number) => `${percent}% do lucro da próxima transferência`,
+    profitShareInvalid: "Introduza uma percentagem do lucro entre 1 e 50.",
     arrangeFee: (amount: string) => `Valor ${amount}, pago pelo jogo no dia`,
     arrangeContract: (wage: string, expires: string) => `Contrato: ${wage} por semana, até ${expires}`,
     arrangeDoes: [

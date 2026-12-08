@@ -193,6 +193,13 @@ pub struct TransfersLayout {
     /// contract (entries of kind 7), 1 most loans.
     pub offer_kind: u64,
     pub offer_payment: u64,
+    /// Size of the payment record and offsets of its next-sale percentage bytes.
+    #[serde(default)]
+    pub payment_size: Option<u64>,
+    #[serde(default)]
+    pub payment_next_sale: Option<u64>,
+    #[serde(default)]
+    pub payment_profit: Option<u64>,
     /// An entry of a contract not yet in force: its size and fields.
     pub entry_size: u64,
     pub entry_one: u64,
@@ -1837,8 +1844,11 @@ mod tests {
         assert_eq!(mac.names, windows.names);
 
         // The transfers are laid out alike, but for the player's records, which sit in the person, 0x40 earlier as
-        // his other fields there, and which take 24 bytes on the Mac.
+        // his other fields there, and which take 24 bytes on the Mac. The payment record keeps its shares at the same
+        // places; the game's own records sit 0xC8 bytes apart on the Mac.
         let (w, m) = (windows.transfers.as_ref().expect("transfers"), mac.transfers.as_ref().expect("transfers"));
+        assert_eq!((w.payment_size, w.payment_next_sale, w.payment_profit), (Some(0xD0), Some(0xC4), Some(0xC5)));
+        assert_eq!((m.payment_size, m.payment_next_sale, m.payment_profit), (Some(0xC8), Some(0xC4), Some(0xC5)));
         assert_eq!(
             (m.player_offer_numbers, m.player_entries),
             (w.player_offer_numbers - 0x40, w.player_entries - 0x40)
@@ -1849,6 +1859,9 @@ mod tests {
             player_offer_numbers: 0,
             player_entries: 0,
             record_size: 0,
+            payment_size: None,
+            payment_next_sale: None,
+            payment_profit: None,
             ..t.clone()
         };
         assert_eq!(shared(m), shared(w));

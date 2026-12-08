@@ -256,6 +256,32 @@ half as large again, as the game grows its own.
 with a fee, 8 for a free move at the end of a contract and 1 for most loans, as its entry's kind (`+0x41`) is 2, 7 or 1.
 So the model is a transfer with a fee, agreed or made, before an agreed free move, and the editor writes 2 there.
 
+### A share of the next sale
+
+On Windows Game Pass FM 27.1.1 (0.9.2562.0), in a save from June 2032,
+the `FULL_TRANSFER_OFFER` pointer at `+0xA8` leads to a 0xD0-byte payment record on the game's heap.
+The game rule `IS_SELL_ON_CLAUSE_PRESENT_IN_TRANSFER_OFFER` reads two u8 fields.
+The byte at +0xC4 gives the percentage of the next sale. The byte at +0xC5 gives the percentage of the profit on that sale.
+One free transfer's payment record contained only zeros apart from 30 at +0xC4.
+Of 3,236 offers in the save, 140 had a share, ranging from 5% to 30%.
+
+In a live test, the editor arranged Elliot Anderson's £30M transfer from Manchester City to Real Madrid
+with 25 at +0xC4 in an otherwise zeroed payment record. The game made the move the next day and kept
+the payment record on the made offer. When the editor then arranged his £40M move to Bayern with no
+payment record, Manchester City's players sold rose by £10,000,000, Real Madrid's transfer expenditure
+rose by £12M (£10M for the share and £2M for solidarity), and Bayern paid £40M. The obligation stayed
+on the made offer and Anderson's contract gained no clause.
+
+The same through the editor's own code (`arrange 18106083 1736 --fee 20000000 --sell-on 20`, which the Transfer
+dialog runs): Jérémy Doku from Manchester City to Real Madrid for £20M with 20 %, then on to Bayern for £30M. Real
+Madrid's Transfer Expenditure rose by £7.5M, the share of £6M and £1.5M of solidarity; Manchester City's Players Sold
+by £6.45M, the share and £450,000 of that solidarity for the three seasons he spent there between 21 and 23.
+
+In the June 2032 Game Pass save, Rayan Cherki’s £10M transfer from Manchester City to Real Madrid had
+50 at +0xC5 and 0 at +0xC4. The game made the move and kept the payment record. When Real Madrid sold
+him to Bayern for £30M, Manchester City received £10M, half of the £20M profit, plus £450,000 in solidarity.
+The game’s own offers can hold either share or both.
+
 ### On the Mac
 
 Read on Steam build 26620374, Apple silicon, on the Arsenal save of 16 July 2027, which the game had just loaded:
@@ -278,6 +304,21 @@ Read on Steam build 26620374, Apple silicon, on the Arsenal save of 16 July 2027
 The probe's `arrange 28108494 1736 --fee 60000000 --restore --hold 25` (Phil Foden from Manchester City to Real
 Madrid) wrote the offer (8,411, agreed, kind 2), the contract, the entry, the move due for 17 July and the flag, grew
 the list of offers into a block of 12,616 and the moves due into one of 43, both malloc's, and took it all back.
+
+On Steam build 26797085 (Apple silicon, the Arsenal save of 18 July 2027), 752 of the game's 7,246 offers point at a
+payment record. The records sit 0xC8 bytes apart, in none of the plugin's pools, and keep the shares where Windows
+does: 236 have one, 5 to 40 % of the next sale (50 offers) or 15 to 50 % of the profit on it (186). The pools of offers
+and of contracts had no slot free (7,246 offers and 51,172 contracts, each pool one chunk, all used), so the editor put
+the offer and the contract of Josh Coburn's arranged move (Millwall to Hull City, £1,500,000, 20 % of the next sale) in
+blocks of the heap. That offer then ranked first as the model of the next arrangement, Rob Apter's (Charlton Athletic
+to Bristol City, £1,000,000, 30 % of the profit), which was refused until the pool was looked for by the model's class.
+
+The game made both moves on 19 July: Millwall's Players Sold rose by £1,500,000 and Bristol City's Transfer
+Expenditure by £1,000,000. Each player's contract was then the one the editor had made, still in its block of the
+heap, so the next arrangement of either has a model in no pool. Both were sold on through the app for 21 July, with
+the pools then holding free slots: Coburn to Watford for £5,000,000, Apter to Blackburn Rovers for £3,000,000. On the
+21st Millwall's Players Sold rose by £1,000,000, the 20 % share, which Hull City paid on top of its own sale; Charlton's
+rose by £600,000, 30 % of Bristol City's £2,000,000 profit, which Bristol City paid.
 
 ## Still to find
 

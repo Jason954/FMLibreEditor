@@ -4133,6 +4133,14 @@ button.destroy[aria-disabled="true"]:hover {
   gap: 12px 28px;
 }
 
+.move-shares {
+  max-width: 100%;
+}
+
+.move-shares .move-term {
+  flex: 1 1 9rem;
+}
+
 .move-term {
   display: grid;
   gap: 4px;
@@ -4174,6 +4182,10 @@ button.destroy[aria-disabled="true"]:hover {
 .move-input[type="number"] {
   width: 9rem;
   appearance: textfield;
+}
+
+.move-input.move-sell-on[type="number"] {
+  width: 4rem;
 }
 
 .move-input[type="number"]::-webkit-inner-spin-button,

@@ -31,6 +31,9 @@ const MOST_CHUNKS: u64 = 4096;
 /// The largest slot a pool is taken to have.
 const LARGEST_SLOT: u32 = 1 << 20;
 
+/// How many slots of a pool are looked at for the class of its objects.
+const CLASS_SLOTS: u64 = 64;
+
 /// One of the game's pools, as read from `at`, where it keeps its list of chunks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ObjectPool {
@@ -102,6 +105,11 @@ impl Statics {
     }
 }
 
+/// Whether one of the slots of `size` bytes in `bytes` starts with `vtable` (see [`ObjectPool::holds_class`]).
+fn holds_vtable(bytes: &[u8], size: usize, vtable: u64) -> bool {
+    size >= 8 && bytes.chunks_exact(size).any(|slot| slot[..8] == vtable.to_le_bytes())
+}
+
 /// A slot of a pool, planned to be taken: where it is, what it holds now (the pointer to the next free slot, then
 /// whatever its last object left), and the write to the pool that takes it.
 #[derive(Debug, Clone)]
@@ -150,6 +158,18 @@ impl ObjectPool {
         })
     }
 
+    /// Whether it keeps objects of the class whose vtable is `vtable`: one of the first slots of its first chunk holds
+    /// one. A slot in use starts with its object's vtable, a free one with the next free slot or nothing.
+    fn holds_class(&self, process: &Process, vtable: u64) -> bool {
+        let (Some(&chunk), size) = (self.chunks.first(), u64::from(self.slot_size)) else {
+            return false;
+        };
+        let slots = self.slots_of(0).min(CLASS_SLOTS);
+        process
+            .read_bytes(chunk, (slots * size) as usize)
+            .is_ok_and(|bytes| holds_vtable(&bytes, size as usize, vtable))
+    }
+
     /// Plans taking its first free slot as the game does (see the module's notes). Refused when none is free, or when
     /// the slot is not one of the pool's or does not point at another, or at nothing when it is the last.
     pub(crate) fn take(&self, process: &Process, layout: &PoolLayout) -> Result<TakenSlot, MoveError> {
@@ -192,11 +212,24 @@ impl Session {
             .collect()
     }
 
-    /// The pool whose slots of `size` bytes hold the object at `object`: where one was found before, if it still does,
-    /// or else found by searching the plugin's writable data.
+    /// The pool whose slots of `size` bytes hold the object at `object` (see [`Session::find_pool`]).
     pub(crate) fn pool_holding(&self, object: u64, size: u64) -> Result<ObjectPool, MoveError> {
+        self.find_pool(size, |pool| pool.is_slot(object))
+    }
+
+    /// The pool whose slots of `size` bytes hold objects of the class of the one at `object`, which is in none: one
+    /// the editor put in a block of the game's heap when the pool had no slot free (see `arranged.rs`). Its class is
+    /// its first word, the vtable, which the objects in a pool's slots in use start with.
+    pub(crate) fn pool_of_class(&self, object: u64, size: u64) -> Result<ObjectPool, MoveError> {
+        let vtable = self.process.read_u64(object)?;
+        self.find_pool(size, |pool| pool.holds_class(&self.process, vtable))
+    }
+
+    /// The pool whose slots are of `size` bytes that `holds` says is the one: where one was found before, if it still
+    /// is, or else found by searching the plugin's writable data.
+    fn find_pool(&self, size: u64, holds: impl Fn(&ObjectPool) -> bool) -> Result<ObjectPool, MoveError> {
         let layout = self.layout.pool.as_ref().ok_or(MoveError::NoPool)?;
-        let holds = |pool: &ObjectPool| u64::from(pool.slot_size) == size && pool.is_slot(object);
+        let holds = |pool: &ObjectPool| u64::from(pool.slot_size) == size && holds(pool);
         let mut found = self.pools_found.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         for &at in found.iter() {
             if let Some(pool) = ObjectPool::read(&self.process, layout, at)?.filter(holds) {
@@ -331,5 +364,18 @@ mod tests {
         assert!(pool.is_slot(0x20_0000 + 1023 * 200));
         assert!(!pool.is_slot(0x20_0000 + 1024 * 200));
         assert!(!pool.is_slot(0x0f_ffff));
+    }
+
+    #[test]
+    fn knows_the_class_of_its_objects_by_a_slot_in_use() {
+        // Three slots of 16 bytes: a free one, pointing at the next free slot, then two in use.
+        let vtable = 0x1_638e_4460_u64;
+        let bytes: Vec<u8> =
+            [0x10_0030_u64, 0, vtable, 7, vtable, 9].iter().flat_map(|word| word.to_le_bytes()).collect();
+        assert!(holds_vtable(&bytes, 16, vtable));
+        assert!(!holds_vtable(&bytes, 16, vtable + 0x10));
+        // Only the free slot, and slots of another size, which the vtables do not start.
+        assert!(!holds_vtable(&bytes[..16], 16, vtable));
+        assert!(!holds_vtable(&bytes, 24, vtable));
     }
 }
