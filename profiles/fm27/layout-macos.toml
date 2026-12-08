@@ -596,6 +596,10 @@ competition = 0x70
 stage_settings = 0xF0
 future_settings = 0x90
 by_position = 0x1E0
+# Substitution rules, as on Windows (see layout.toml): on Steam build 26797085 (Apple silicon, the Arsenal save of
+# 18 July 2027) the Premier League's settings hold 58 and Serie A's 73, and the Premier League's stage is a 'leag'.
+stage_id = 0x48
+subs_rule = 0x146
 win = 0x148
 win_again = 0x14C
 draw = 0x150
@@ -792,3 +796,9 @@ class = "sicomps::FIXTURE"
 home = 0x08                   # pointer to the home team (db::TEAM)
 away = 0x10                   # pointer to the away team
 day = 0x4C                    # the day it is played on: [u16 day of the year, flags above its 9 bits][u16 year]
+# Each match's copy of its substitution rule, and the entry that leads to its competition, as on Windows (see
+# layout.toml). Read on Steam build 26797085 (Apple silicon, the Arsenal save of 18 July 2027): the save's 16,297 copies
+# lead to 118 competitions, and every copy of one competition holds its rule: the Premier League's 382 hold 58.
+subs_rule = 0x3E              # u8, the rule's number
+competition_entry = 0x20      # pointer to the match's entry
+entry_competition = 0x18      # in the entry: pointer to the competition (db::COMP)

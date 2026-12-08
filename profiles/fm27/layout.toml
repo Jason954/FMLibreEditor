@@ -663,6 +663,9 @@ competition = 0x70        # in either stage: pointer to its competition
 stage_settings = 0xF0     # in a league stage: pointer to its settings
 future_settings = 0x90    # in a stage that has not started yet: pointer to its settings, of whichever class
 by_position = 0x1E0       # in the settings: (begin, end, capacity) of u32 pounds, the first place first
+# Substitution rules read on Game Pass 0.9.2562.0 (a save of June 2032): Premier League 58, Serie A 73.
+stage_id = 0x48           # u32 four-character id in a started stage: 'leag' for a league, 'NULL' for a placeholder
+subs_rule = 0x146         # u8 rule number in the settings
 win = 0x148               # u32 pounds per win
 win_again = 0x14C         # u32, the same as `win` in every settings seen
 draw = 0x150              # u32 pounds per draw
@@ -878,3 +881,11 @@ class = "sicomps::FIXTURE"
 home = 0x08                   # pointer to the home team (db::TEAM)
 away = 0x10                   # pointer to the away team
 day = 0x4C                    # the day it is played on: [u16 day of the year, flags above its 9 bits][u16 year]
+# Each match keeps the substitution rule it is played under (see substitutes.rs and #275), and the game keeps several
+# copies of a match's object: read on Game Pass 0.9.2562.0 (a save of June 2032), Charlotte v Atlanta United (MLS, rule
+# 58) had six. With rule 19 (no substitute) written into all six, the game's fixture panel dropped its line on
+# substitutes and both sides played the match through with their eleven; Toronto v Cincinnati, the same day and left
+# alone, made its substitutions. A match leads to its competition through an entry of 0x50 bytes of the game's.
+subs_rule = 0x3E              # u8, the rule's number
+competition_entry = 0x20      # pointer to the match's entry
+entry_competition = 0x18      # in the entry: pointer to the competition (db::COMP), Major League Soccer's for that match

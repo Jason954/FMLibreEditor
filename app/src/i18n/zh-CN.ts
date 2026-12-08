@@ -136,6 +136,9 @@ const STAFF_DEPARTMENTS: Partial<Record<string, string>> = {
 
 /** 按错误代码显示中文提示；参数由命令返回。 */
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "无法读取换人规则。",
+  "subs.notOffered": () => "无法选择此换人规则。",
+  "subs.noSettings": () => "该赛事没有已开始且设有换人规则的阶段。",
   "team.nobodyInjured": () => "这支球队没有受伤球员。",
   "team.noCohesion": () => "无法读取这支球队的凝聚力：此游戏版本尚未验证该功能，或球员都没有与俱乐部的凝聚力记录。",
   "boost.noDate": () =>
@@ -1602,6 +1605,13 @@ export const zhCN: Strings = {
   },
 
   competitions: {
+    substitutes: "替补",
+    substitutesNote: "此规则立即适用于联赛比赛，下赛季的阶段将根据游戏文件重新设置。",
+    substitutesUnavailable: "无法读取换人规则。",
+    substitutesMixed: "各阶段的换人规则不同。",
+    substitutesCounts: (n: string, u: string) => `替补名单${n}人，可换${u}人`,
+    substitutesWindows: (w: string) => `，限${w}次换人机会`,
+    substitutesExtraTime: (e: string) => `，加时赛可多换${e}人`,
     nav: "赛事",
     search: "按名称、国家/地区或 UID 搜索赛事",
     summary: (total: number, shown: number) =>

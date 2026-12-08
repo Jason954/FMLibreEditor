@@ -121,6 +121,9 @@ const checkName = (key: string | undefined) => {
 
 /** The commands' own English is kept where it names no field. */
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Substitution rules are unavailable.",
+  "subs.notOffered": () => "This substitution rule cannot be selected.",
+  "subs.noSettings": () => "This competition has no started stage with substitution settings.",
   "team.nobodyInjured": () => "Nobody in this team is injured.",
   "team.noCohesion": () =>
     "The editor cannot read this team's cohesion: this version of the game has not been checked for it, or none of its players has an entry for the club.",
@@ -1630,6 +1633,16 @@ export const en = {
    * pick. While the game can be written to, the counts can be changed.
    */
   competitions: {
+    /** The label of the competition's substitution rule (the game's own word), and its hover note while it can be changed. */
+    substitutes: "Substitutes",
+    substitutesNote: "The game uses it for this season's league matches; next season's stage takes its rule from the game's files again.",
+    /** In place of the rule, where the editor cannot read it, or the competition's stages hold different ones. */
+    substitutesUnavailable: "Substitution rules are unavailable.",
+    substitutesMixed: "Stages use different rules.",
+    /** A rule, in parts: "9 named, 5 used", then ", in 3 windows" where it limits the stoppages, and ", 3 more in extra time". */
+    substitutesCounts: (n: string, u: string) => `${n} named, ${u} used`,
+    substitutesWindows: (w: string) => `, in ${w} windows`,
+    substitutesExtraTime: (e: string) => `, ${e} more in extra time`,
     /** The tab in the masthead, and the palette's command to go there. */
     nav: "Competitions",
     search: "Search competitions by name, nation or UID",

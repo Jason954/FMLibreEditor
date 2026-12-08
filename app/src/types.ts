@@ -417,6 +417,39 @@ export interface ClubSponsorships {
   deals: Sponsorship[];
 }
 
+/**
+ * One of the game's substitution rules (docs/recon/fm27-league-rules.md, "Substitutes on the bench"): how many
+ * substitutes a team may name, how many may come on, in how many stoppages where the rule limits them, and how many
+ * more in extra time where it allows some.
+ */
+export interface SubstitutionRule {
+  named: number;
+  used: number;
+  windows: number | null;
+  extraTime: number | null;
+}
+
+/** A substitution rule with its number in the game's table (0 to 91). */
+export interface SubstitutionOption extends SubstitutionRule {
+  number: number;
+}
+
+/**
+ * The substitution rule of each competition being played, as its league stages' settings hold it
+ * (`competition_substitutes`), and the rules the editor offers, sorted by how many are named, then used. `unavailable`
+ * says why none was read: "layout" (the build's layout does not place them), "build" or "unreadable" (as for prize
+ * money). A competition's own `unavailable`: "mixed" (its stages hold different rules), "unreadable" (a number past the
+ * game's table), "noSettings" (no league stage of it has started).
+ */
+export interface SubstitutesRead {
+  unavailable: "layout" | "build" | "unreadable" | null;
+  competitions: Record<
+    number,
+    { rule: SubstitutionOption | null; unavailable: "mixed" | "unreadable" | "noSettings" | null }
+  >;
+  options: SubstitutionOption[];
+}
+
 /** What the league of a club pays, or why this version of the game shows none (`league_prizes`). */
 export interface LeaguePrizes {
   unavailable: PrizeUnavailable | null;
@@ -1251,6 +1284,8 @@ export interface LoggedChange {
    * `prize.draw` or `prize.loss` in pounds: the league, and how many of its settings were changed alike.
    */
   prize?: { league: string; leagueUid: number; settings: number };
+  /** The rules before and after a competition's substitution change, as the log describes them. */
+  substitutes?: { from: SubstitutionRule | null; to: SubstitutionRule | null };
   /**
    * For a squad rule of a competition, logged as a change of the competition's `rule.current.N` or `rule.next.N` (N the
    * game's name for the kind of rule, or `kindK` by its number) from one count of players to the other: the rule.

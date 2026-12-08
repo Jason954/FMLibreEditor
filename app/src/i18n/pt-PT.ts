@@ -114,6 +114,9 @@ const checkName = (key: string | undefined) => {
 
 /** Messages for the commands' failures, in Portuguese. */
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "As regras de substituição não estão disponíveis.",
+  "subs.notOffered": () => "Esta regra de substituição não pode ser escolhida.",
+  "subs.noSettings": () => "Nenhuma fase iniciada desta competição tem regras de substituição.",
   "team.nobodyInjured": () => "Ninguém nesta equipa está lesionado.",
   "team.noCohesion": () =>
     "O editor não consegue ler o coesão desta equipa: esta versão do jogo ainda não foi verificada para isso, ou nenhum jogador tem registo no clube.",
@@ -1594,6 +1597,13 @@ export const ptPT: Strings = {
    * While the game can be written to, the counts can be changed.
    */
   competitions: {
+    substitutes: "Suplentes",
+    substitutesNote: "O jogo usa-a nos jogos desta época ainda por disputar; a fase da próxima época volta a tirar a regra dos ficheiros do jogo.",
+    substitutesUnavailable: "As regras de substituição não estão disponíveis.",
+    substitutesMixed: "As fases usam regras diferentes.",
+    substitutesCounts: (n: string, u: string) => `${n} suplentes, ${u} substituições`,
+    substitutesWindows: (w: string) => `, em ${w} paragens`,
+    substitutesExtraTime: (e: string) => `, mais ${e} no prolongamento`,
     /** The tab in the masthead, and the palette's command to go there. */
     nav: "Competições",
     search: "Pesquisar competições por nome, país ou UID",

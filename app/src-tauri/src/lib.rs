@@ -28,6 +28,10 @@ use fmlibre_core::{
     StaffIndex, StaffOrder, StaffPlan, StaffSummary, Subject, TacticsSet, Target, Tie, TieTarget, Timeline,
     competition_prizes, diagnostics_report, find_game, nations, sort_players, sort_staff, timeline_values,
 };
+use fmlibre_core::{
+    CompetitionSubstitutes, SUBSTITUTION_RULES, SubstitutionChange, SubstitutionError, SubstitutionRule, offered,
+    substitution_rule,
+};
 use fmlibre_mem::{Process, find_processes, is_current_process_elevated, list_modules};
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, State};
@@ -93,6 +97,7 @@ struct Connection {
     /// Every league's settings and what they pay, read the first time a club's finances show its league's prize
     /// money (see `league_prizes`), and kept up to date as the editor changes them.
     prizes: Option<Vec<PrizeMoney>>,
+    substitutes: Option<BTreeMap<u32, CompetitionSubstitutes>>,
     /// The squad rules of every competition the game is playing, read the first time the Competitions tab shows them
     /// (see `competition_rules`), and kept up to date as the editor changes them.
     rules: Option<Vec<CompetitionRules>>,
@@ -587,6 +592,7 @@ impl StoredChange {
     /// The change as the log lists it: numbered `id`, in its mass edit `batch` as the log numbers them, written before
     /// this connection. Undo may take it back only if it was plain, as `Connection::check_earlier` works out further.
     fn into_logged(self, id: usize, batch: Option<u32>) -> LoggedChange {
+        let substitutes = SubstitutionNote::of(&self.change);
         LoggedChange {
             id,
             at: self.at,
@@ -607,6 +613,7 @@ impl StoredChange {
             objects: self.objects,
             prize: self.prize,
             rule: self.rule,
+            substitutes,
             stored: Some(StoredKey { session: self.session, id: self.id }),
             undo: self.option.map(Undo::Recall),
         }
@@ -923,6 +930,7 @@ impl Connection {
             clubs_seen,
             people,
             prizes: None,
+            substitutes: None,
             rules: None,
             boosts_over: Vec::new(),
             fixtures: None,
@@ -1886,6 +1894,7 @@ impl Connection {
             objects: None,
             prize: None,
             rule: None,
+            substitutes: None,
             stored: None,
             undo: None,
         }
@@ -2822,6 +2831,10 @@ impl Connection {
                     done.note(found, true);
                 }
             }
+            Some(Undo::Substitutes(done)) => {
+                self.session.undo_substitution_change(&done)?;
+                self.substitutes = None;
+            }
             Some(Undo::Rule(done, held)) => match (self.session.undo_rule_change(&done), &held) {
                 (Ok(()), _) => {
                     if let Some(found) = &mut self.rules {
@@ -3125,6 +3138,8 @@ struct LoggedChange {
     /// `rule.next.N` (see `rule_field`) from one count of players to the other: the rule.
     #[serde(skip_serializing_if = "Option::is_none")]
     rule: Option<RuleNote>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    substitutes: Option<SubstitutionNote>,
     /// For an earlier change: what the history file calls it.
     #[serde(skip)]
     stored: Option<StoredKey>,
@@ -3242,6 +3257,7 @@ enum Undo {
     Staff(LoggedStaff),
     /// Prize money a league pays: the amounts it wrote, which the undo writes back.
     Prize(PrizeChange),
+    Substitutes(SubstitutionChange),
     /// A squad rule of a competition: what it wrote to the season's list and to the nation's rules, which the undo
     /// writes back; and, for a rule the editor holds from then on (see `Frozen::rules`), which rule that is.
     Rule(RuleChange, Option<RuleKey>),
@@ -3935,7 +3951,17 @@ macro_rules! coded_failures {
     )*};
 }
 
-coded_failures!(EditError, MoveError, PrizeError, RecipeError, RuleError, ScoutError, SessionError, fmlibre_mem::Error);
+coded_failures!(
+    EditError,
+    MoveError,
+    PrizeError,
+    RecipeError,
+    RuleError,
+    ScoutError,
+    SessionError,
+    SubstitutionError,
+    fmlibre_mem::Error
+);
 
 impl<T> From<std::sync::PoisonError<T>> for Failure {
     fn from(err: std::sync::PoisonError<T>) -> Self {
@@ -4220,6 +4246,7 @@ async fn league_prizes(app: tauri::AppHandle, club: u32, again: bool) -> Result<
             return Ok(LeaguePrizes { unavailable: None, league: None });
         };
         if again || connection.prizes.is_none() {
+            connection.substitutes = None;
             connection.prizes = match connection.session.checked_prize_money() {
                 Ok(found) => Some(found),
                 Err(PrizeReadError::Unavailable(reason)) => {
@@ -4231,6 +4258,145 @@ async fn league_prizes(app: tauri::AppHandle, club: u32, again: bool) -> Result<
         Ok(LeaguePrizes { unavailable: None, league: connection.league_prizes(league_uid) })
     })
     .await?
+}
+
+#[derive(Clone, Serialize)]
+struct SubstitutionNote {
+    from: Option<SubstitutionRule>,
+    to: Option<SubstitutionRule>,
+}
+
+impl SubstitutionNote {
+    fn of(change: &Change) -> Option<Self> {
+        let rule = |value| u8::try_from(value).ok().and_then(substitution_rule).copied();
+        (change.field == "substitutes").then(|| Self { from: rule(change.old), to: rule(change.new) })
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SubstitutionOption {
+    number: u8,
+    #[serde(flatten)]
+    rule: SubstitutionRule,
+}
+
+#[derive(Serialize)]
+struct SubstitutesRead {
+    unavailable: Option<&'static str>,
+    competitions: BTreeMap<u32, CompetitionSubstitutionView>,
+    options: Vec<SubstitutionOption>,
+}
+
+#[derive(Serialize)]
+struct CompetitionSubstitutionView {
+    rule: Option<SubstitutionOption>,
+    unavailable: Option<&'static str>,
+}
+
+impl SubstitutionOption {
+    fn of(number: u8) -> Option<Self> {
+        substitution_rule(number).map(|&rule| Self { number, rule })
+    }
+}
+
+#[tauri::command]
+async fn competition_substitutes(app: tauri::AppHandle, again: bool) -> Result<SubstitutesRead, Failure> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let mut guard = state.0.lock()?;
+        let connection = guard.as_mut().ok_or_else(not_connected)?;
+        let unavailable = |reason| {
+            Ok(SubstitutesRead { unavailable: Some(reason), competitions: BTreeMap::new(), options: Vec::new() })
+        };
+        if !connection.session.places_substitution_rules() {
+            return unavailable("layout");
+        }
+        if again {
+            connection.substitutes = None;
+            connection.prizes = None;
+        }
+        if connection.prizes.is_none() {
+            connection.prizes = Some(match connection.session.checked_prize_money() {
+                Ok(found) => found,
+                Err(PrizeReadError::Unavailable(PrizeUnavailable::Build)) => return unavailable("build"),
+                Err(PrizeReadError::Unavailable(PrizeUnavailable::Unreadable)) => return unavailable("unreadable"),
+                Err(PrizeReadError::Memory(err)) => return Err(err.into()),
+            });
+        }
+        let found = connection.prizes.as_deref().unwrap_or_default();
+        if connection.substitutes.is_none() {
+            connection.substitutes = Some(connection.session.competition_substitutes(found)?);
+        }
+        let mut competitions: BTreeMap<_, _> = connection
+            .substitutes
+            .iter()
+            .flatten()
+            .map(|(&uid, entry)| {
+                let rule = entry.rule.and_then(SubstitutionOption::of);
+                let unavailable = if rule.is_some() {
+                    None
+                } else if entry.rule.is_none() {
+                    Some("mixed")
+                } else {
+                    Some("unreadable")
+                };
+                (uid, CompetitionSubstitutionView { rule, unavailable })
+            })
+            .collect();
+        for uid in found
+            .iter()
+            .filter_map(|prize| prize.competition.as_ref().map(|c| c.uid))
+            .chain(connection.rules.iter().flatten().map(|rules| rules.competition.uid))
+        {
+            competitions
+                .entry(uid)
+                .or_insert(CompetitionSubstitutionView { rule: None, unavailable: Some("noSettings") });
+        }
+        let mut options: Vec<_> = (0..SUBSTITUTION_RULES.len() as u8)
+            .filter(|&number| offered(number))
+            .filter_map(SubstitutionOption::of)
+            .collect();
+        options.sort_by_key(|option| (option.rule.named, option.rule.used, option.rule.windows));
+        Ok(SubstitutesRead { unavailable: None, competitions, options })
+    })
+    .await?
+}
+
+#[tauri::command]
+fn set_competition_substitutes(
+    state: State<'_, AppState>,
+    uid: u32,
+    rule: u8,
+) -> Result<Option<LoggedChange>, Failure> {
+    let mut guard = state.0.lock()?;
+    let connection = guard.as_mut().ok_or_else(not_connected)?;
+    connection.refuse_after_load()?;
+    if !connection.session.profile.as_ref().is_some_and(|profile| profile.prize_money) {
+        return Err(SubstitutionError::NotInLayout.into());
+    }
+    let found = connection.prizes.as_deref().unwrap_or_default();
+    let plan = connection.session.plan_substitution_change(found, uid, rule)?;
+    if plan.is_empty() {
+        return Ok(None);
+    }
+    let name = found
+        .iter()
+        .filter_map(|prize| prize.competition.as_ref())
+        .find(|competition| competition.uid == uid)
+        .map_or_else(|| uid.to_string(), |c| c.name.clone());
+    connection.session.apply_substitution_change(&plan)?;
+    connection.substitutes = None;
+    let change = Change {
+        entity: Entity::Competition,
+        uid,
+        field: "substitutes".to_owned(),
+        old: plan.from.map_or(-1, i64::from),
+        new: i64::from(rule),
+    };
+    let substitutes = SubstitutionNote::of(&change);
+    let entry = connection.entry(change, name, None);
+    Ok(Some(connection.push_log(LoggedChange { substitutes, undo: Some(Undo::Substitutes(plan)), ..entry })))
 }
 
 /// The sponsorship deals the club `club` holds, as its Sponsorship screen lists them and the ones that have ended too; or
@@ -7096,6 +7262,8 @@ pub fn run() {
             league_prizes,
             club_sponsorships,
             set_league_prizes,
+            competition_substitutes,
+            set_competition_substitutes,
             competition_rules,
             set_competition_rules,
             national_status,
@@ -7396,6 +7564,7 @@ mod tests {
             objects: None,
             prize: None,
             rule: None,
+            substitutes: None,
             stored: None,
             undo: None,
         }

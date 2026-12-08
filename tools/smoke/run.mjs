@@ -33,6 +33,7 @@ import * as move from "./tests/move.mjs";
 import * as moveall from "./tests/moveall.mjs";
 import * as palette from "./tests/palette.mjs";
 import * as prizes from "./tests/prizes.mjs";
+import * as substitutes from "./tests/substitutes.mjs";
 import * as progress from "./tests/progress.mjs";
 import * as recipes from "./tests/recipes.mjs";
 import * as recipesapply from "./tests/recipesapply.mjs";
@@ -51,7 +52,7 @@ import * as whatsnew from "./tests/whatsnew.mjs";
 
 /** In the order they run: the ones that only read first. */
 const TESTS = [
-  connect, home, dialog, palette, scouting, clubs, nationals, prizes, rules, recipes, whatsnew, progress, ability, edit, history, mass, changes,
+  connect, home, dialog, palette, scouting, clubs, nationals, prizes, rules, recipes, whatsnew, progress, ability, substitutes, edit, history, mass, changes,
   contract, move, arrange, lend, sign, medical, recipesapply, loan, stadium, names, staffnames, unsackable, ties,
   staff, release, moveall, tactics, best, destroy, freeze, boost, unknown,
 ];

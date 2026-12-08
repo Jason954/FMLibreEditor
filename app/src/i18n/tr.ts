@@ -120,6 +120,9 @@ const checkName = (key: string | undefined) => {
 const jobName = (code: string | undefined) => (tr.jobs as Partial<Record<number, string>>)[Number(code)] ?? code;
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Yedek kuralları okunamıyor.",
+  "subs.notOffered": () => "Bu yedek kuralı seçilemez.",
+  "subs.noSettings": () => "Bu organizasyonun başlamış aşamalarında yedek ayarı bulunamadı.",
   "team.nobodyInjured": () => "Bu takımda sakat oyuncu yok.",
   "team.noCohesion": () =>
     "Editör bu takımın uyumunu okuyamıyor: oyunun bu sürümü bunun için kontrol edilmedi ya da oyuncuların hiçbirinin " +
@@ -1494,6 +1497,13 @@ export const tr: Strings = {
   },
 
   competitions: {
+    substitutes: "Yedekler",
+    substitutesNote: "Oyun bunu bu sezonun lig maçlarında kullanır; gelecek sezonun aşaması kuralını yine oyunun dosyalarından alır.",
+    substitutesUnavailable: "Yedek kuralları okunamıyor.",
+    substitutesMixed: "Aşamaların yedek kuralları farklı.",
+    substitutesCounts: (n: string, u: string) => `${n} yedek, ${u} oyuncu girebilir`,
+    substitutesWindows: (w: string) => `, en fazla ${w} duraklamada`,
+    substitutesExtraTime: (e: string) => `, uzatmada ${e} ek değişiklik`,
     nav: "Organizasyonlar",
     search: "Organizasyonları ad, ülke ya da UID ile ara",
     summary: (total, shown) =>

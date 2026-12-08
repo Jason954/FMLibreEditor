@@ -106,6 +106,15 @@ pub struct FixtureLayout {
     pub away: u64,
     /// The day it is played on, as FM keeps a date: `[u16 day of the year][u16 year]`.
     pub day: u64,
+    /// The match's own substitution rule, a `u8` (see `substitutes.rs`), and the way to its competition: a pointer
+    /// to an entry of the game's whose `entry_competition` points at the competition (`db::COMP`). `None` where the
+    /// layout does not place them.
+    #[serde(default)]
+    pub subs_rule: Option<u64>,
+    #[serde(default)]
+    pub competition_entry: Option<u64>,
+    #[serde(default)]
+    pub entry_competition: Option<u64>,
 }
 
 /// Where the game keeps the rules a competition's squads are registered under (see `rules.rs` and
@@ -459,6 +468,12 @@ pub struct PrizeMoneyLayout {
     /// In a stage played as a league, and in one that has not started yet: the pointer to its settings.
     pub stage_settings: u64,
     pub future_settings: u64,
+    /// In a started stage: its four-character id.
+    #[serde(default)]
+    pub stage_id: Option<u64>,
+    /// In the settings: the substitution rule number.
+    #[serde(default)]
+    pub subs_rule: Option<u64>,
     /// In the settings: a list `(begin, end, capacity)` of `u32` amounts in pounds by final position, the first
     /// place first.
     pub by_position: u64,
@@ -2336,6 +2351,23 @@ mod tests {
             };
             assert_eq!(&as_twin, twin, "{} keeps otherwise than {}", epic.name, twin.name);
         }
+    }
+
+    #[test]
+    fn substitution_rule_offsets() {
+        let windows: Layout = parse(WINDOWS);
+        let mac: Layout = parse(MACOS);
+        let windows = windows.prize_money.unwrap();
+        let mac = mac.prize_money.unwrap();
+        assert_eq!((windows.stage_id, windows.subs_rule), (Some(0x48), Some(0x146)));
+        assert_eq!((mac.stage_id, mac.subs_rule), (windows.stage_id, windows.subs_rule));
+        // A match keeps its copy of the rule, and leads to its competition, at the same places on both systems.
+        let fixture = |l: &Layout| {
+            let f = l.fixture.as_ref().expect("fixtures");
+            (f.subs_rule, f.competition_entry, f.entry_competition)
+        };
+        assert_eq!(fixture(&parse(WINDOWS)), (Some(0x3E), Some(0x20), Some(0x18)));
+        assert_eq!(fixture(&parse(MACOS)), fixture(&parse(WINDOWS)));
     }
 
     /// The app shows the prize money only on the builds it was read and checked on (#123): no others until someone has.

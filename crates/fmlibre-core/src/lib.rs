@@ -56,6 +56,7 @@ mod squad_report;
 mod stadium_name;
 mod staff;
 mod staff_move;
+mod substitutes;
 mod tactical_areas;
 mod text;
 mod timeline;
@@ -157,6 +158,10 @@ pub use staff::{
 };
 pub use staff_move::{
     DIRECTOR_OF_FOOTBALL, Department, MANAGER, NewStaffContract, Post, STAFF_JOBS, StaffChange, StaffPlan, post_of,
+};
+pub use substitutes::{
+    CompetitionSubstitutes, SUBSTITUTION_RULES, SubstitutionChange, SubstitutionError, SubstitutionRule, offered,
+    substitution_rule,
 };
 pub use tactical_areas::area_options;
 pub use text::{fold, is_name_like, read_fm_string, read_name_entry};

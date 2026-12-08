@@ -258,6 +258,9 @@ const checkName = (key: string | undefined) => {
 const jobName = (code: string | undefined) => (de.jobs as Partial<Record<number, string>>)[Number(code)] ?? code;
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Die Wechselregeln sind nicht verfügbar.",
+  "subs.notOffered": () => "Diese Wechselregel kann nicht ausgewählt werden.",
+  "subs.noSettings": () => "Für diesen Wettbewerb sind keine Wechselregeln laufender Phasen verfügbar.",
   "team.nobodyInjured": () => "Niemand in dieser Mannschaft ist verletzt.",
   "team.noCohesion": () =>
     "Der Editor kann das Teambuilding dieser Mannschaft nicht lesen: Diese Version des Spiels wurde dafür nicht " +
@@ -1582,6 +1585,13 @@ export const de: Strings = {
   },
 
   competitions: {
+    substitutes: "Ersatzbank",
+    substitutesNote: "Die Änderung gilt ab sofort für Ligaspiele. Die nächste Saison wird aus den Spieldateien eingerichtet.",
+    substitutesUnavailable: "Die Wechselregeln sind nicht verfügbar.",
+    substitutesMixed: "Die Phasen haben unterschiedliche Wechselregeln.",
+    substitutesCounts: (n: string, u: string) => `${n} auf der Bank, ${u} Wechsel`,
+    substitutesWindows: (w: string) => `, in ${w} Wechselfenstern`,
+    substitutesExtraTime: (e: string) => `, ${e} zusätzlich in der Verlängerung`,
     nav: "Wettbewerbe",
     search: "Wettbewerbe nach Name, Land oder UID suchen",
     summary: (total, shown) =>

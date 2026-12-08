@@ -232,6 +232,9 @@ const checkName = (key: string | undefined) => {
 const jobName = (code: string | undefined) => (es.jobs as Partial<Record<number, string>>)[Number(code)] ?? code;
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Las reglas de sustitución no están disponibles.",
+  "subs.notOffered": () => "No se puede seleccionar esta regla de sustitución.",
+  "subs.noSettings": () => "Ninguna fase iniciada de esta competición tiene reglas de sustitución.",
   "team.nobodyInjured": () => "Nadie en este equipo está lesionado.",
   "team.noCohesion": () =>
     "El editor no puede leer la cohesión de este equipo: esta versión del juego no se ha comprobado, o ninguno de " +
@@ -1514,6 +1517,13 @@ export const es: Strings = {
   },
 
   competitions: {
+    substitutes: "Suplentes",
+    substitutesNote: "Se aplica desde ahora a los partidos de liga. La fase de la próxima temporada se configura con los archivos del juego.",
+    substitutesUnavailable: "Las reglas de sustitución no están disponibles.",
+    substitutesMixed: "Las fases tienen reglas distintas.",
+    substitutesCounts: (n: string, u: string) => `${n} en el banquillo, ${u} cambios`,
+    substitutesWindows: (w: string) => `, en ${w} ventanas`,
+    substitutesExtraTime: (e: string) => `, ${e} más en la prórroga`,
     nav: "Competiciones",
     search: "Buscar competiciones por nombre, país o UID",
     summary: (total, shown) =>

@@ -111,6 +111,9 @@ const STAFF_DEPARTMENTS: Partial<Record<string, string>> = {
 };
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "交代ルールを読み込めません。",
+  "subs.notOffered": () => "この交代ルールは選択できません。",
+  "subs.noSettings": () => "この大会には交代設定のある開始済みステージがありません。",
   "team.nobodyInjured": () => "このチームに負傷者はいません。",
   "team.noCohesion": () => "エディターはこのチームの連携を読み取れません：このバージョンのゲームで未確認か、どの選手にもクラブとの連携の記録がありません。",
   "boost.noDate": () =>
@@ -1482,6 +1485,13 @@ export const ja: Strings = {
   },
 
   competitions: {
+    substitutes: "控え選手",
+    substitutesNote: "今後のリーグ戦に適用され、来季のステージはゲームファイルに基づいて設定されます。",
+    substitutesUnavailable: "交代ルールを読み込めません。",
+    substitutesMixed: "ステージごとに交代ルールが異なります。",
+    substitutesCounts: (n: string, u: string) => `ベンチ入り${n}人、交代${u}人`,
+    substitutesWindows: (w: string) => `、交代機会${w}回`,
+    substitutesExtraTime: (e: string) => `、延長戦で${e}人追加`,
     nav: "大会",
     search: "名前、国、UIDで大会を検索",
     summary: (total: number, shown: number) =>

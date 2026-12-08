@@ -278,6 +278,9 @@ const checkName = (key: string | undefined) => {
 const jobName = (code: string | undefined) => (fr.jobs as Partial<Record<number, string>>)[Number(code)] ?? code;
 
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Les règles de remplacement sont indisponibles.",
+  "subs.notOffered": () => "Cette règle de remplacement ne peut pas être sélectionnée.",
+  "subs.noSettings": () => "Aucune phase commencée de cette compétition ne définit de règle de remplacement.",
   "team.nobodyInjured": () => "Personne n'est blessé dans cette équipe.",
   "team.noCohesion": () =>
     "L'éditeur ne peut pas lire la cohésion de cette équipe\u00a0: cette version du jeu n'a pas été vérifiée pour " +
@@ -1603,6 +1606,13 @@ export const fr: Strings = {
   },
 
   competitions: {
+    substitutes: "Remplaçants",
+    substitutesNote: "La règle s’applique dès maintenant aux matchs de championnat. La saison suivante est configurée à partir des fichiers du jeu.",
+    substitutesUnavailable: "Les règles de remplacement sont indisponibles.",
+    substitutesMixed: "Les phases ont des règles différentes.",
+    substitutesCounts: (n: string, u: string) => `${n} sur le banc, ${u} changements`,
+    substitutesWindows: (w: string) => `, en ${w} fenêtres`,
+    substitutesExtraTime: (e: string) => `, ${e} de plus en prolongation`,
     nav: "Compétitions",
     search: "Rechercher des compétitions par nom, pays ou UID",
     summary: (total, shown) =>
