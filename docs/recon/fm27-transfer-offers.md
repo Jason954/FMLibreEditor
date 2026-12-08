@@ -195,7 +195,11 @@ Madrid to Bayern for £40,000,000, an ordinary arranged sale: Manchester City's 
 Real Madrid's Transfer Expenditure by £12,000,000 (that share and £2,000,000, 5 % for solidarity) beside the fee it got,
 and Bayern paid £40,000,000. So a share given to an arranged transfer is paid by the game itself on the next sale, which
 is how the Transfer dialog sets one (#310). Haaland's 15 % clause paid nothing because his move to Barcelona came with
-the database, through no offer the game keeps. The percentage of the profit (`+0xC5`) was not tried.
+the database, through no offer the game keeps.
+
+The percentage of the profit (`+0xC5`), tried on 25 June: Rayan Cherki arranged from Manchester City to Real Madrid
+for £10,000,000 with a record whose `+0xC5` was 50, then sold on to Bayern for £30,000,000. Manchester City received
+£10,000,000, half of the £20,000,000 over the fee Real Madrid had paid (and £450,000 of solidarity).
 
 `db::EXTRA_TRANSFER_PAYMENT_INFO` was read later on the same build (a save of 5 June 2032): each object's list points at
 16-byte entries, a pointer to a club, a `u32` player UID and a `u32` amount in pounds; 4,407 entries in the 1,073 lists,
