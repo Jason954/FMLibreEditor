@@ -1800,10 +1800,11 @@ mod tests {
         assert_eq!(mac.names, windows.names);
 
         // The transfers are laid out alike, but for the player's records, which sit in the person, 0x40 earlier as
-        // his other fields there, and which take 24 bytes on the Mac. The payment record was read only on Windows.
+        // his other fields there, and which take 24 bytes on the Mac. The payment record keeps its shares at the same
+        // places; the game's own records sit 0xC8 bytes apart on the Mac.
         let (w, m) = (windows.transfers.as_ref().expect("transfers"), mac.transfers.as_ref().expect("transfers"));
         assert_eq!((w.payment_size, w.payment_next_sale, w.payment_profit), (Some(0xD0), Some(0xC4), Some(0xC5)));
-        assert_eq!((m.payment_size, m.payment_next_sale, m.payment_profit), (None, None, None));
+        assert_eq!((m.payment_size, m.payment_next_sale, m.payment_profit), (Some(0xC8), Some(0xC4), Some(0xC5)));
         assert_eq!(
             (m.player_offer_numbers, m.player_entries),
             (w.player_offer_numbers - 0x40, w.player_entries - 0x40)

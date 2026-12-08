@@ -669,6 +669,12 @@ offer_later = 0x80
 offer_state = 0x8D
 offer_kind = 0x86
 offer_payment = 0xA8
+# The payment record (see layout.toml), read on Steam build 26797085 (Apple silicon, the Arsenal save of 18 July 2027):
+# 752 of the game's 7,246 offers have one, and 236 of those a share where Windows keeps it, 5 to 40 % of the next sale
+# (50 offers) or 15 to 50 % of the profit on it (186). The game's own records sit 0xC8 bytes apart.
+payment_size = 0xC8
+payment_next_sale = 0xC4  # u8 percentage of the next sale
+payment_profit = 0xC5     # u8 percentage of the profit on the next sale
 entry_size = 0x48
 entry_one = 0x00
 entry_contract = 0x10

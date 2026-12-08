@@ -81,8 +81,8 @@ it connects again and puts it back. A value you write yourself during the boost 
 - Arrange a transfer for the game to make on its next day (Windows, and Macs with Apple
   silicon): the game moves the player, pays the fee, and keeps the move in his career
   history, with this season's matches at his old club, as it does for its own transfers.
-  On supported Windows builds, the selling club can get a share of the next sale, a share
-  of the profit on that sale, or both. Each share can be 1% to 50%.
+  The selling club can get a share of the next sale, a share of the profit on that sale, or
+  both. Each share can be 1% to 50%.
 - Arrange a loan the same way (Windows, and Macs with Apple silicon): until the day you pick,
   with the share of his wage the other club pays, a monthly fee and, if you like, an option
   to buy, which that club may take up when the loan ends; the game makes the loan the next
