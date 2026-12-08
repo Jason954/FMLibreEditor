@@ -114,6 +114,9 @@ const checkName = (key: string | undefined) => {
 
 /** Messages for the commands' failures, in Portuguese. */
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "As regras de substituição não estão disponíveis.",
+  "subs.notOffered": () => "Esta regra de substituição não pode ser escolhida.",
+  "subs.noSettings": () => "Nenhuma fase iniciada desta competição tem regras de substituição.",
   "team.nobodyInjured": () => "Ninguém nesta equipa está lesionado.",
   "team.noCohesion": () =>
     "O editor não consegue ler o coesão desta equipa: esta versão do jogo ainda não foi verificada para isso, ou nenhum jogador tem registo no clube.",
@@ -139,9 +142,6 @@ const errors: ErrorTexts = {
   "edit.implausible": (p) => `${field(p.field)} mostra ${p.value}, um valor que não pode ter; foi mantido como está por segurança.`,
   "edit.notApplied": (p) => `${field(p.field)}: foi gravado ${p.wrote}, mas a leitura devolveu ${p.read}.`,
   "edit.conflict": (p) => `${field(p.field)} é agora ${p.found}, e não ${p.expected}: o jogo alterou-o depois.`,
-  "subs.notInLayout": () => "As regras de substituição não estão disponíveis.",
-  "subs.notOffered": () => "Esta regra de substituição não pode ser escolhida.",
-  "subs.noSettings": () => "Nenhuma fase iniciada desta competição tem regras de substituição.",
   "move.outOfRange": (p) => `${p.value} não é um valor válido para ${field(p.field)}: aceita de ${p.min} a ${p.max}.`,
   "loan.end": (p) => `O empréstimo tem de terminar depois da chegada dele e, no máximo, junto com o contrato: de ${dayText(p.earliest)} a ${dayText(p.latest)}.`,
   "loan.noModel": () =>
