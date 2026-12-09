@@ -107,9 +107,10 @@ else. The profiles that name them:
 Game Pass 0.9.2435.0, 0.9.2524.0, 0.9.2562.0 and 0.9.2667.0 and Steam builds 26577676, 26620374, 26797085 and
 27154886 on Windows, and Steam builds 26385295, 26620374, 26797085 and 27154886 on macOS, Apple silicon. For another
 build, find the two arrays as the recon note says (`fmlibre-probe instances db::NATION` leads to the nations, which
-point at the containers; the arrays are the two pairs of pointers to them that sit next to the clubs' array: on each of those
-builds 0xA8 and 0xC0 past the players' pair, which `fmlibre-probe column game_plugin.dll+<RVA> 0x0C` shows as 251
-UIDs each) and add them; the unit test `only_the_builds_read_place_the_national_teams` lists the builds that have them.
+point at the containers; the arrays are the two pairs of pointers to them that sit next to the clubs' array: on each
+of those builds 0xA8 and 0xC0 past the players' pair, which `fmlibre-probe column game_plugin.dll+<RVA> 0x0C` shows
+as 251 UIDs each) and add them; the unit test `only_the_builds_read_place_the_national_teams` lists the builds that
+have them.
 
 Each container lists the senior team and the youth teams, laid out as a club's teams (`[team]`). A national team's
 profile reads them all (`Session::national_sides`) and edits each one's reputation: `reputation` is the senior team's,
