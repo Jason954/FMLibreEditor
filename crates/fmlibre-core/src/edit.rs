@@ -1874,6 +1874,7 @@ mod tests {
             potential_ability: 150,
             position_ratings,
             nation_address: 0,
+            secondary_nations: Vec::new(),
             attributes: vec![10; crate::ATTRIBUTE_GROUPS.iter().map(|(_, keys)| keys.len()).sum()],
             transfer_listed: false,
             loan_listed: false,

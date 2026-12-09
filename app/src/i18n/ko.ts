@@ -1034,6 +1034,8 @@ export const ko: Strings = {
     filters: {
       toggle: "필터",
       toggleActive: (count) => `필터, ${count}개 적용 중`,
+      nationSecondary: "두 번째 국적도 일치",
+      nationSecondaryActive: "두 번째 국적 포함됨",
       clear: "지우기",
       any: "전체",
       position: "포지션",

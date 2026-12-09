@@ -1013,6 +1013,8 @@ export const tr: Strings = {
     filters: {
       toggle: "Filtreler",
       toggleActive: (count) => `Filtreler, ${count} etkin`,
+      nationSecondary: "İkinci uyruk da eşleşsin",
+      nationSecondaryActive: "İkinci uyruk dahil",
       clear: "Temizle",
       any: "Tümü",
       position: "Pozisyon",

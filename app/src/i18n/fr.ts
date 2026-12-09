@@ -1116,6 +1116,8 @@ export const fr: Strings = {
     filters: {
       toggle: "Filtres",
       toggleActive: (count) => `Filtres, ${count} actif${agree(count)}`,
+      nationSecondary: "Inclure aussi la nationalité secondaire",
+      nationSecondaryActive: "Nationalité secondaire incluse",
       clear: "Effacer",
       any: "Tous",
       position: "Poste",

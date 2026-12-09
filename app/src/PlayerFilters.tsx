@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { AttributeFilters, PLAYER_ATTRIBUTES } from "./AttributeFilters";
 import { toPounds } from "./currency";
 import {
@@ -33,6 +33,8 @@ export type Newgens = "" | "only" | "excluded";
 export interface PlayerFilterFields extends PersonFilterFields {
   /** A position key. */
   position: string;
+  /** Also match the secondary nationalities by the nation filter. */
+  nationSecondary: boolean;
   minValue: string;
   maxValue: string;
   freeAgents: boolean;
@@ -44,6 +46,7 @@ export interface PlayerFilterFields extends PersonFilterFields {
 export const NO_PLAYER_FILTERS: PlayerFilterFields = {
   ...NO_PERSON_FILTERS,
   position: "",
+  nationSecondary: false,
   minValue: "",
   maxValue: "",
   freeAgents: false,
@@ -62,6 +65,7 @@ export function toPlayerFilter(fields: PlayerFilterFields): PlayerFilter | undef
   const filter: PlayerFilter = {
     ...toPersonFilter(fields),
     position: fields.position || undefined,
+    nationSecondary: fields.nationSecondary || undefined,
     minValue: valueBound(fields.minValue),
     maxValue: valueBound(fields.maxValue),
     freeAgents: fields.freeAgents || undefined,
@@ -145,7 +149,11 @@ export function PlayerFilterBar({
       />
       <ValueInput label={text.minValue} {...input("minValue")} />
       <ValueInput label={text.maxValue} {...input("maxValue")} />
-      <TextInput label={text.nation} {...input("nation")} />
+      <NationInput
+        {...input("nation")}
+        secondary={fields.nationSecondary}
+        onSecondary={(value) => set("nationSecondary", value)}
+      />
       <TextInput label={text.club} {...input("club")} />
       <CheckInput label={text.freeAgentsOnly} {...input("freeAgents")} />
       <ContractEndInput {...input("contractExpiresBy")} />
@@ -171,6 +179,49 @@ export function PlayerFilterBar({
         onChange={(rows) => set("attributes", rows)}
       />
     </FilterBar>
+  );
+}
+
+/**
+ * The nation to match: part of the primary nation's name in the input, or, while the small "2" at its end is
+ * pressed, of a secondary nationality too.
+ */
+function NationInput({
+  value,
+  onChange,
+  secondary,
+  onSecondary,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  secondary: boolean;
+  onSecondary: (value: boolean) => void;
+}) {
+  const label = useId();
+  return (
+    <div className="filter-field nation-field-group" role="group" aria-labelledby={label}>
+      <span id={label}>{text.nation}</span>
+      <span className="nation-field">
+        <input
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label={text.nation}
+          value={value}
+          onChange={(e) => onChange(e.currentTarget.value)}
+        />
+        <button
+          type="button"
+          className="nation-toggle"
+          aria-pressed={secondary}
+          aria-label={text.nationSecondary}
+          title={secondary ? text.nationSecondaryActive : text.nationSecondary}
+          onClick={() => onSecondary(!secondary)}
+        >
+          2
+        </button>
+      </span>
+    </div>
   );
 }
 

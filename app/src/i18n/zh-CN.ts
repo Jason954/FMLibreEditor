@@ -1079,6 +1079,8 @@ export const zhCN: Strings = {
       toggle: "筛选",
       /** Its name for assistive technology while `count` of the filters are in effect. */
       toggleActive: (count: number) => `筛选，已启用 ${count} 项`,
+      nationSecondary: "同时匹配第二国籍",
+      nationSecondaryActive: "已包含第二国籍",
       clear: "清除",
       /** The entry of the position select that is no filter. */
       any: "不限",

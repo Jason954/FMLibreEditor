@@ -987,6 +987,8 @@ export const id: Strings = {
     filters: {
       toggle: "Filter",
       toggleActive: (count: number) => `Filter, ${count} aktif`,
+      nationSecondary: "Cocokkan juga kewarganegaraan kedua",
+      nationSecondaryActive: "Kewarganegaraan kedua disertakan",
       clear: "Hapus",
       any: "Apa pun",
       position: "Posisi",

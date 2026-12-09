@@ -4882,7 +4882,9 @@ function matchesPlayerFilter(p: PlayerSummary, f: PlayerFilter): boolean {
     (f.minPotentialAbility === undefined || p.potentialAbility >= f.minPotentialAbility) &&
     (f.minValue === undefined || (p.value !== null && p.value >= f.minValue)) &&
     (f.maxValue === undefined || (p.value !== null && p.value <= f.maxValue)) &&
-    contains(p.nation, f.nation) &&
+    (contains(p.nation, f.nation) ||
+      (f.nationSecondary === true &&
+        details(p).ties.some((tie) => tie.tie === "nationality" && contains(tie.name, f.nation)))) &&
     contains(p.club, f.club) &&
     (f.clubUid === undefined || p.clubUid === f.clubUid) &&
     (!f.freeAgents || p.club === null) &&

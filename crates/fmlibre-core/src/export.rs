@@ -1083,6 +1083,7 @@ mod tests {
             nation: Some("England".to_owned()),
             nation_uid: Some(765),
             nation_address: 0,
+            secondary_nations: Vec::new(),
             club: Some("Arsenal".to_owned()),
             club_uid: Some(602),
             positions: vec!["amr", "aml"],

@@ -978,6 +978,8 @@ export const ptBR: Strings = {
       toggle: "Filtros",
       /** Its name for assistive technology while `count` of the filters are in effect. */
       toggleActive: (count: number) => `Filtros ativos: ${count}`,
+      nationSecondary: "Combinar também a nacionalidade secundária",
+      nationSecondaryActive: "Nacionalidade secundária incluída",
       clear: "Limpar",
       /** The entry of the position select that is no filter. */
       any: "Qualquer",

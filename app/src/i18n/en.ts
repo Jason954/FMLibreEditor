@@ -998,6 +998,9 @@ export const en = {
       toggle: "Filters",
       /** Its name for assistive technology while `count` of the filters are in effect. */
       toggleActive: (count: number) => `Filters, ${count} active`,
+      /** The nation filter's small "2" button: its name, and its hover text while it is pressed. */
+      nationSecondary: "Also match secondary nationality",
+      nationSecondaryActive: "Secondary nationality included",
       clear: "Clear",
       /** The entry of the position select that is no filter. */
       any: "Any",

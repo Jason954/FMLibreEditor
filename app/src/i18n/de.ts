@@ -1091,6 +1091,8 @@ export const de: Strings = {
     filters: {
       toggle: "Filter",
       toggleActive: (count) => `Filter, ${count} aktiv`,
+      nationSecondary: "Auch zweite Staatsangehörigkeit berücksichtigen",
+      nationSecondaryActive: "Zweite Staatsangehörigkeit einbezogen",
       clear: "Zurücksetzen",
       any: "Alle",
       position: "Position",

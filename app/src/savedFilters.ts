@@ -90,6 +90,7 @@ export function readFields(value: unknown): PlayerFilterFields {
     transferListed: typeof given.transferListed === "boolean" ? given.transferListed : none.transferListed,
     loanListed: typeof given.loanListed === "boolean" ? given.loanListed : none.loanListed,
     newgens: given.newgens === "only" || given.newgens === "excluded" ? given.newgens : none.newgens,
+    nationSecondary: typeof given.nationSecondary === "boolean" ? given.nationSecondary : none.nationSecondary,
   };
 }
 

@@ -1071,6 +1071,8 @@ export const it: Strings = {
     filters: {
       toggle: "Filtri",
       toggleActive: (count) => `Filtri, ${count} attiv${masculine(count)}`,
+      nationSecondary: "Considera anche la seconda nazionalità",
+      nationSecondaryActive: "Seconda nazionalità inclusa",
       clear: "Azzera",
       any: "Qualsiasi",
       position: "Ruolo",
