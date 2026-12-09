@@ -307,12 +307,25 @@ players, Filippo Distefano (50 % to Fiorentina) and Stiven Shpendi (30 % to Cese
 and whom the page words as shares of the next fee. The page's other entries, add-ons and instalments of transfers and a
 player's own sell-on clause (contract kinds 8 and 9), are kept elsewhere. A slot the game frees keeps the object's bytes
 after its first word, which then points at the next free slot: eight objects that read 0 at `+0x20` were freed that way
-while the game stood on the same day.
+while the game stood on the same day. Steam build 26797085, the same FM 27.1.1, lays them out the same way: the same
+save, loaded there, read the same 3,884, and its Clauses page listed the same five.
 
-Not known yet: whether a share of the profit still counts once the player has moved on for less than its fee, or for
-none. Of the save's 1,357 owed shares of the profit, 209 belong to players whose last fee (player `+0x244`) is below it.
-Some of those have not moved since (their last club is the one owed, which they left on 13 July 2026, with a fee below
-the share's), and one left Brentford for no fee on the day the save was read. The editor shows every owed share. The
+A share of the profit stays owed when the player moves on for no fee, but the Clauses page no longer lists it: on the
+issue's save (Steam 27.1.1, RB Salzburg in 2048) it left out three players who had moved on so. Léandre Kuavita is one
+on the Empoli save: SK Beveren sold him to Club Brugge for €2.2M with 20 % of the profit, and on 1 July 2032 he moved on
+to Al-Wehda, which his career page shows as Free; the share still reads `0xFF`. The player's last club (player
+`+0x390`) and what his last move cost (player `+0x244`, 0 for a move for no fee) tell such a share, and a loan leaves
+both as they were: 25 of the 27 players on loan that day who carry a share still have the club owed as their last club.
+Each of the save's 169 owed shares whose player left a club other than the one owed for no fee belongs to a player who
+signed a new contract on or after that day, or who has no club; none came back from a loan. So the editor leaves out an
+owed share of the profit once the player's last fee reads 0 and his last club is neither the club owed nor linked to it
+as a B team is (R. Madrid B to R. Madrid): 68 of the save's 1,357 owed shares of the profit.
+
+The issue's rule, a share listed while the player's last fee is at least `+0x18`, gives the same five on Empoli's page
+once `0xFFFFFFFF` counts as the whole fee, but it would also drop 111 owed shares of the profit whose player's last club
+is still the club owed, such as Gonzalo Guzman's 15 % to Corinthians (a last fee of £795,021 against £1,113,028), who is
+on loan from Chelsea at Colo Colo. Not known yet: whether the page also drops a share of the whole fee once the player
+has moved on for no fee, and one of the profit once he has moved on for less than its fee; the editor shows both. The
 buyout fee the Clauses page offers for some of them is not stored: the game works it out each time it shows the page.
 
 ### On the Mac

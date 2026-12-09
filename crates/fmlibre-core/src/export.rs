@@ -120,7 +120,7 @@ impl Session {
     ) -> io::Result<Exported> {
         let mut exported = Exported::default();
         // The shares of the players' next sales, read once for them all (see `next_sale.rs`).
-        let shares = self.owed_sale_shares();
+        let shares = self.owed_sale_shares(players);
         let details =
             players.iter().filter_map(|player| match read_player_details(&self.process, &self.layout, player) {
                 Ok(Some(mut details)) => {

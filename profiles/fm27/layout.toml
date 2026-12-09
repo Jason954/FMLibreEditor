@@ -44,6 +44,13 @@ city_of_birth = 0x308
 # player of that save of June 2032.
 last_club = 0x390          # club pointer
 left_last_club = 0x3A4     # u16 day of year (low 9 bits) + u16 year
+# u32 pounds: what his last move cost, as the game keeps it; 0 once he moved for no fee (#334, see
+# crates/fmlibre-core/src/next_sale.rs). Read on Game Pass 0.9.2562.0 and Steam build 26797085 in the Empoli save of
+# 1 July 2032: 0 for Léandre Kuavita, whose career page shows his move from Club Brugge to Al-Wehda that day as Free;
+# 7,576,040 for Edoardo Biondini, whom Empoli sold to Juventus for €7M (£5,943,657) and appearance money. A loan leaves
+# it and the last club as they were (25 of the 27 players on loan that day who carry a share). 0xFFFFFFFF or 0xFFFFFFFE
+# on some the database brought.
+last_fee = 0x244
 
 height = 0x22E            # u16, centimetres
 # Live values, 0..10000 (100.00%). Checked against the game's own words on the test save:
@@ -893,11 +900,12 @@ entry_competition = 0x18      # in the entry: pointer to the competition (db::CO
 # The shares of a player's next sale that clubs are owed, the sell-on clauses of the game's Finances > Clauses page (see
 # crates/fmlibre-core/src/next_sale.rs and docs/recon/fm27-transfers.md): an object of this class for each player and
 # club owed, kept for years after the offer that made it is gone, in the slots of one of the game's pools. Read on Game
-# Pass 0.9.2562.0 (FM 27.1.1), in the Empoli save of 1 July 2032: 3,884 of them, 3,235 owed. The five owed that concern
-# Empoli are what its Clauses page lists as sell-on clauses: Biondini (Juventus) 20% of the profit over £5,943,657, which
-# the page words as "Signed for €7M", Popov (Raków) 20% over £652,937, Bicchierini (Parma) 5% of the next fee, and its
-# own Distefano (50% to Fiorentina) and Shpendi (30% to Cesena), both 0xFFFFFFFF at +0x18 and worded as shares of the
-# next fee. Not known: +0x1C (u32, 0 on most), +0x23 (u8, on some no longer owed), what the state's other values tell.
+# Pass 0.9.2562.0 and Steam build 26797085 (FM 27.1.1), in the Empoli save of 1 July 2032: 3,884 of them, 3,235 owed,
+# alike on both. The five owed that concern Empoli are what its Clauses page lists as sell-on clauses on both: Biondini
+# (Juventus) 20% of the profit over £5,943,657, which the page words as "Signed for €7M", Popov (Raków) 20% over
+# £652,937, Bicchierini (Parma) 5% of the next fee, and its own Distefano (50% to Fiorentina) and Shpendi (30% to
+# Cesena), both 0xFFFFFFFF at +0x18 and worded as shares of the next fee. Not known: +0x1C (u32, 0 on most), +0x23 (u8,
+# on some no longer owed), what the state's other values tell.
 [next_sale]
 class = "db::NEXT_SALE_PERCENTAGE_INFO"
 size = 0x28                   # slots of the game's pool of them

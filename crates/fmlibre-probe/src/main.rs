@@ -6292,7 +6292,9 @@ fn next_sale(session: &Session, uid: Option<u32>, club: Option<u32>) -> Result<(
             || "? (not a club)".to_owned(),
             |o| format!("{} ({})", o.club.unwrap_or_default(), o.club_uid),
         );
+        let moved_on = players.get(share.player).is_some_and(|player| session.moved_on_for_nothing(share, player));
         let state = match share.state {
+            fmlibre_core::OWED if moved_on => "owed, but he moved on for no fee".to_owned(),
             fmlibre_core::OWED => "owed".to_owned(),
             fmlibre_core::PAID => "paid (62)".to_owned(),
             other => format!("over ({other})"),
@@ -6310,9 +6312,7 @@ fn next_sale(session: &Session, uid: Option<u32>, club: Option<u32>) -> Result<(
     if let Some(club) = club {
         let all = session.clubs()?;
         let summary = all.iter().find(|c| c.uid == club).with_context(|| format!("no club with UID {club}"))?;
-        let squad: std::collections::HashSet<u32> =
-            players.iter().filter(|p| p.club_uid == Some(club)).map(|p| p.uid).collect();
-        let found = session.club_sale_shares(summary, &squad).map_err(|err| anyhow!("{err}"))?;
+        let found = session.club_sale_shares(summary, &players).map_err(|err| anyhow!("{err}"))?;
         println!(
             "{} ({club}): owed {}, carried by its players {}",
             summary.name,
@@ -6362,6 +6362,17 @@ fn next_sale(session: &Session, uid: Option<u32>, club: Option<u32>) -> Result<(
     println!("By state (255 owed, 62 paid): {}", list(&states, ""));
     println!("Owed: {whole} of the next fee with 0, {none} with 0xFFFFFFFF, {profit} of the profit");
     println!("Owed, by percentage: {}", list(&percentages, "%"));
+    // Owed, but left out as the game's Clauses page leaves them: the player has moved on for no fee since.
+    let started = Instant::now();
+    let moved_on = shares
+        .iter()
+        .filter(|share| share.owed())
+        .filter(|share| players.get(share.player).is_some_and(|player| session.moved_on_for_nothing(share, player)))
+        .count();
+    println!(
+        "Owed shares of the profit whose player moved on for no fee since, not shown: {moved_on} (told in {:.2} s)",
+        started.elapsed().as_secs_f64()
+    );
     Ok(())
 }
 

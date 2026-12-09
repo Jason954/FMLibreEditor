@@ -902,6 +902,10 @@ pub struct PlayerLayout {
     pub last_club: Option<u64>,
     #[serde(default)]
     pub left_last_club: Option<u64>,
+    /// `u32` pounds: what his last move cost, as the game keeps it; 0 once he moved for no fee. A loan leaves it as it
+    /// was. Unset where the layout has not placed it.
+    #[serde(default)]
+    pub last_fee: Option<u64>,
     pub height: u64,
     /// `i32` pounds: his transfer value, which the game shows in the player's currency as a range starting at it
     /// while his club's scouts do not know him well; 300,000,000 when he is not for sale. Unset where the layout has
@@ -978,7 +982,12 @@ impl PlayerLayout {
         ];
         let single_bytes =
             self.attributes.values().chain(&self.gender).chain(&self.made_by_game).map(|offset| offset + 1);
-        let value = self.transfer_value.map(|offset| offset + 4).into_iter().chain(self.city_of_birth.map(|o| o + 8));
+        let value = self
+            .transfer_value
+            .map(|offset| offset + 4)
+            .into_iter()
+            .chain(self.city_of_birth.map(|o| o + 8))
+            .chain(self.last_fee.map(|o| o + 4));
         fields.into_iter().chain(single_bytes).chain(value).max().unwrap_or(0)
     }
 
@@ -2417,6 +2426,9 @@ mod tests {
         // Not read on a Mac yet: placed as on Windows, for the editor to check what it reads there.
         let mac: Layout = parse(MACOS);
         assert_eq!(mac.next_sale, Some(windows));
+        // A player's last fee, which tells a share of one who has moved on for no fee: placed on Windows only.
+        assert_eq!(parse::<Layout>(WINDOWS).player.last_fee, Some(0x244));
+        assert_eq!(mac.player.last_fee, None);
     }
 
     /// The app shows the prize money only on the builds it was read and checked on (#123): no others until someone has.

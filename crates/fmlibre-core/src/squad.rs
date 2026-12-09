@@ -203,6 +203,24 @@ impl Session {
         }
     }
 
+    /// Whether one of the clubs at `a` and `b` runs a team of the other among its linked teams, as a club runs its B
+    /// team's: R. Madrid B is a club of its own to the game. False where the layout has not placed the lists.
+    pub(crate) fn clubs_linked(&self, a: u64, b: u64) -> bool {
+        let Some(offset) = self.layout.club.linked_teams else {
+            return false;
+        };
+        let runs = |club: u64, other: u64| match PointerList::read(&self.process, club + offset) {
+            Ok(Some(list)) if list.len() <= MOST_TEAMS => list.elements(&self.process).is_ok_and(|teams| {
+                teams.iter().any(|&team| {
+                    is_user_pointer(team)
+                        && self.process.read_u64(team + self.layout.team.club).is_ok_and(|owner| owner == other)
+                })
+            }),
+            _ => false,
+        };
+        runs(a, b) || runs(b, a)
+    }
+
     /// The team at `index` in the list of `club`'s teams with its players, read now (see [`Session::club_teams`]).
     pub fn club_team_at(&self, club: &ClubSummary, index: usize, players: &PlayerIndex) -> Result<ClubTeam, MoveError> {
         let team = self.team_object(club, index)?;

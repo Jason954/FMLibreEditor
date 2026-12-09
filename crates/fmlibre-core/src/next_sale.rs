@@ -6,20 +6,22 @@
 //! percent and, for a share of the profit, the fee it is measured from. It keeps the object for years after the offer is
 //! gone, in the slots of one of its pools (see `object_pool.rs`), which the editor finds by the class's vtable and reads
 //! a chunk at a time, with no scan of the game's memory. An object holds [`OWED`] in its state while the share is owed,
-//! and another value once it is over: [`PAID`] once the share was paid on a sale. The game's Clauses page lists the owed
-//! ones that concern its club, those it is owed and those its players carry; the editor shows each owed one, in the
-//! player's profile, in his club's and in the export. Only reads memory.
+//! and another value once it is over: [`PAID`] once the share was paid on a sale. A share of the profit stays owed when
+//! the player moves on for no fee, and the game's Clauses page then no longer lists it (see
+//! [`Session::moved_on_for_nothing`]).
+//! The page lists the owed ones that concern its club, those it is owed and those its players carry; the editor shows
+//! the same, in the player's profile, in his club's and in the export. Only reads memory.
 //!
 //! [`NextSaleLayout`]: crate::profile::NextSaleLayout
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fmt;
 
 use fmlibre_mem::is_user_pointer;
 use serde::Serialize;
 
 use crate::clubs::ClubSummary;
-use crate::players::PlayerSummary;
+use crate::players::{PlayerIndex, PlayerSummary};
 use crate::profile::NextSaleLayout;
 use crate::rtti;
 use crate::session::Session;
@@ -147,10 +149,8 @@ impl Session {
             return Err(NextSaleError::Unread);
         }
         // A layout that is not this build's reads another word as the club: it leads to no club.
-        let club = rtti::mangled("db::CLUB");
-        let is_club = |at: u64| rtti::class_of(&self.process, &self.plugin, at).is_some_and(|class| class == club);
         let checked: Vec<bool> =
-            shares.iter().filter(|share| share.owed()).take(CHECKED).map(|share| is_club(share.club)).collect();
+            shares.iter().filter(|share| share.owed()).take(CHECKED).map(|share| self.is_club(share.club)).collect();
         if checked.iter().filter(|&&club| club).count() * 2 < checked.len() {
             return Err(NextSaleError::Unread);
         }
@@ -164,9 +164,34 @@ impl Session {
         Some(SaleShare { player_uid: share.player, club_uid, club, percentage: share.percentage, over: share.over() })
     }
 
+    /// Whether what is at `at` is a club: a `db::CLUB`.
+    fn is_club(&self, at: u64) -> bool {
+        rtti::class_of(&self.process, &self.plugin, at).as_deref() == Some(rtti::mangled("db::CLUB").as_str())
+    }
+
+    /// Whether `share` is a share of the profit on the next sale of `player`, who has moved on for no fee since the sale
+    /// that made it: his last club is not the club owed, nor one linked to it as a B team is, and his last fee reads 0.
+    /// The game leaves such a share owed, and its Clauses page no longer lists it: on the issue's save, three players who
+    /// had moved on for no fee; on the Empoli save, Léandre Kuavita, whom SK Beveren sold to Club Brugge for €2.2M with
+    /// 20% of the profit, and who moved on to Al-Wehda for no fee on 1 July 2032. A loan leaves his last club and fee as
+    /// they were. False for a share of the whole fee, which no page has shown to go so, and where the layout does not
+    /// place the player's last club and fee.
+    pub fn moved_on_for_nothing(&self, share: &NextSale, player: &PlayerSummary) -> bool {
+        let p = &self.layout.player;
+        let (Some(last_club), Some(last_fee)) = (p.last_club, p.last_fee) else {
+            return false;
+        };
+        if share.over().is_none() {
+            return false;
+        }
+        let club = self.process.read_u64(player.address + p.at(last_club, player.shift)).ok();
+        let fee = self.process.read_u32(player.address + p.at(last_fee, player.shift)).ok();
+        moved_on(club, fee, share.club, |last| self.is_club(last) && !self.clubs_linked(share.club, last))
+    }
+
     /// The UID and name of the club at `club`; none where it is not a `db::CLUB`.
     fn club_owed(&self, club: u64) -> Option<(u32, Option<String>)> {
-        if rtti::class_of(&self.process, &self.plugin, club).as_deref() != Some(rtti::mangled("db::CLUB").as_str()) {
+        if !self.is_club(club) {
             return None;
         }
         let uid = self.process.read_u32(club + self.layout.club.uid).ok()?;
@@ -178,50 +203,66 @@ impl Session {
         Some((uid, name))
     }
 
-    /// The owed shares of the next sale of `player`, in the order the game keeps them; none where they cannot be read
-    /// (see [`Session::next_sales`]).
+    /// The owed shares of the next sale of `player`, in the order the game keeps them, but those he has moved on from
+    /// for no fee (see [`Session::moved_on_for_nothing`]); none where they cannot be read (see [`Session::next_sales`]).
     pub fn player_sale_shares(&self, player: &PlayerSummary) -> Option<Vec<SaleShare>> {
         let shares = self.next_sales().ok()?;
         let mut clubs = OwedClubs::default();
-        let his = shares.iter().filter(|share| share.owed() && share.player == player.uid);
+        let his = shares
+            .iter()
+            .filter(|share| share.owed() && share.player == player.uid && !self.moved_on_for_nothing(share, player));
         Some(his.filter_map(|share| self.sale_share(share, &mut clubs)).collect())
     }
 
-    /// The owed shares that concern `club`: those it is owed, and those that `players`, the UIDs of its players, carry
-    /// to other clubs.
-    pub fn club_sale_shares(
-        &self,
-        club: &ClubSummary,
-        players: &HashSet<u32>,
-    ) -> Result<ClubSaleShares, NextSaleError> {
+    /// The owed shares that concern `club`: those it is owed, and those its players, as `players` has them, carry to
+    /// other clubs; but those whose player has moved on from them for no fee (see [`Session::moved_on_for_nothing`]).
+    pub fn club_sale_shares(&self, club: &ClubSummary, players: &PlayerIndex) -> Result<ClubSaleShares, NextSaleError> {
         let shares = self.next_sales()?;
         let mut clubs = OwedClubs::default();
         let mut found = ClubSaleShares::default();
         for share in shares.iter().filter(|share| share.owed()) {
+            let player = players.get(share.player);
             let list = if share.club == club.address {
                 &mut found.owed
-            } else if players.contains(&share.player) {
+            } else if player.is_some_and(|player| player.club_uid == Some(club.uid)) {
                 &mut found.carried
             } else {
                 continue;
             };
+            if player.is_some_and(|player| self.moved_on_for_nothing(share, player)) {
+                continue;
+            }
             list.extend(self.sale_share(share, &mut clubs));
         }
         Ok(found)
     }
 
-    /// Every owed share, by the UID of the player whose next sale it is a share of; none where they cannot be read.
-    pub fn owed_sale_shares(&self) -> Option<HashMap<u32, Vec<SaleShare>>> {
+    /// The owed shares of the next sales of `players`, by their UIDs, but those a player has moved on from for no fee
+    /// (see [`Session::moved_on_for_nothing`]); none where they cannot be read.
+    pub fn owed_sale_shares(&self, players: &[&PlayerSummary]) -> Option<HashMap<u32, Vec<SaleShare>>> {
         let shares = self.next_sales().ok()?;
+        let by_uid: HashMap<u32, &PlayerSummary> = players.iter().map(|&player| (player.uid, player)).collect();
         let mut clubs = OwedClubs::default();
         let mut found: HashMap<u32, Vec<SaleShare>> = HashMap::new();
         for share in shares.iter().filter(|share| share.owed()) {
+            let Some(player) = by_uid.get(&share.player) else {
+                continue;
+            };
+            if self.moved_on_for_nothing(share, player) {
+                continue;
+            }
             if let Some(share) = self.sale_share(share, &mut clubs) {
                 found.entry(share.player_uid).or_default().push(share);
             }
         }
         Some(found)
     }
+}
+
+/// Whether a player whose last club is at `last_club` and whose last fee is `last_fee` has moved on for no fee from
+/// the club owed, at `owed`: he left a club other than it for nothing, one `elsewhere` tells is a club apart from it.
+fn moved_on(last_club: Option<u64>, last_fee: Option<u32>, owed: u64, elsewhere: impl FnOnce(u64) -> bool) -> bool {
+    matches!((last_club, last_fee), (Some(last), Some(0)) if last != owed && is_user_pointer(last) && elsewhere(last))
 }
 
 /// The share whose object at `address` starts with `bytes`, laid out as `layout` says; none where the player's UID is
@@ -290,6 +331,27 @@ mod tests {
             read_share(0, &object(28127254, CITY, 0, OWED, 25), &layout()).map(|share| share.over()),
             Some(None)
         );
+    }
+
+    #[test]
+    fn a_share_is_left_once_the_player_moved_on_for_no_fee() {
+        const BEVEREN: u64 = 0x01f1_6280_18b0;
+        const BRUGGE: u64 = 0x01f1_627d_4710;
+        let apart = |_: u64| true;
+        // Léandre Kuavita: sold by SK Beveren to Club Brugge for €2.2M, free to Al-Wehda on 1 July 2032.
+        assert!(moved_on(Some(BRUGGE), Some(0), BEVEREN, apart));
+        // Edoardo Biondini, at Juventus since Empoli sold him: his last club is the club owed.
+        assert!(!moved_on(Some(BEVEREN), Some(7_576_040), BEVEREN, apart));
+        // Free from the club owed itself, or from a club linked to it, as R. Madrid B is to R. Madrid.
+        assert!(!moved_on(Some(BEVEREN), Some(0), BEVEREN, apart));
+        assert!(!moved_on(Some(BRUGGE), Some(0), BEVEREN, |_| false));
+        // Sold on for a fee; and the fee of none that some players of the database have.
+        assert!(!moved_on(Some(BRUGGE), Some(2_000_000), BEVEREN, apart));
+        assert!(!moved_on(Some(BRUGGE), Some(u32::MAX), BEVEREN, apart));
+        // Not known, or no club.
+        assert!(!moved_on(None, Some(0), BEVEREN, apart));
+        assert!(!moved_on(Some(BRUGGE), None, BEVEREN, apart));
+        assert!(!moved_on(Some(0), Some(0), BEVEREN, apart));
     }
 
     #[test]

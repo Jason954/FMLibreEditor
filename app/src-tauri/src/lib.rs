@@ -4425,9 +4425,7 @@ fn club_sale_shares(state: State<'_, AppState>, club: u32) -> Result<ClubSaleSha
     let guard = state.0.lock()?;
     let connection = guard.as_ref().ok_or_else(not_connected)?;
     let summary = connection.clubs.get(club).ok_or_else(|| not_found(Entity::Club, club))?;
-    let squad: HashSet<u32> =
-        connection.players.iter().filter(|player| player.club_uid == Some(club)).map(|player| player.uid).collect();
-    let found = match connection.session.club_sale_shares(summary, &squad) {
+    let found = match connection.session.club_sale_shares(summary, &connection.players) {
         Ok(found) => found,
         Err(NextSaleError::Memory(err)) => return Err(err.into()),
         Err(NextSaleError::Unknown | NextSaleError::Unread) => return Ok(ClubSaleShares::default()),
