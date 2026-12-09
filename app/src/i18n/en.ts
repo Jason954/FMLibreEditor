@@ -152,6 +152,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "This game build does not support a share of the next sale.",
   "move.profitShare": () => "Enter a profit share from 1% to 50%.",
   "move.profitShareLayout": () => "This game build does not support a share of the profit on the next sale.",
+  "move.bothShares": () => "The game pays one share of the next sale: give a share of the fee or of the profit, not both.",
   "move.outOfRange": (p) => `${p.value} is not a valid ${field(p.field)}: it takes ${p.min} to ${p.max}.`,
   "loan.end": (p) => `The loan must end after he joins, and no later than his contract: from ${dayText(p.earliest)} to ${dayText(p.latest)}.`,
   "loan.noModel": () =>
@@ -2584,6 +2585,8 @@ export const en = {
     profitShareTip: "The selling club gets this share of the amount by which the next fee exceeds this one.",
     profitShareSummary: (percent: number) => `${percent}% of the profit on the next sale`,
     profitShareInvalid: "Enter a profit share from 1% to 50%.",
+    /** On a share's input while the other share holds a percentage: the game pays one of the two. */
+    oneShare: "The game pays one of the two shares: clear the other to use this one.",
     /** The fee in the plan: the game pays it on the day. */
     arrangeFee: (amount: string) => `Fee ${amount}, paid by the game on the day`,
     /** The contract in the plan: the wage per week and the end date, written out. */

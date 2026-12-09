@@ -186,6 +186,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "Oyunun bu sürümü sonraki satıştan payı desteklemiyor.",
   "move.profitShare": () => "Kâr payı için 1 ile 50 arasında bir yüzde girin.",
   "move.profitShareLayout": () => "Oyunun bu sürümü sonraki satış kârından payı desteklemiyor.",
+  "move.bothShares": () => "Oyun sonraki satıştan yalnızca bir pay öder: bedelden ya da kârdan pay verin, ikisini birden değil.",
   "move.outOfRange": (p) => `${field(p.field)} için ${p.value} geçersiz: ${p.min} ile ${p.max} arasında olmalı.`,
   "move.changed": () => `Oyun bu belleği o zamandan beri değiştirmiş; ${reload}.`,
   "move.notApplied": () => "Belleğe yazıldı ama geri okunan farklı çıktı.",
@@ -2224,6 +2225,7 @@ export const tr: Strings = {
     profitShareTip: "Eski kulüp, sonraki bonservis bedelinin bugünkü bedeli aşan kısmından bu payı alır.",
     profitShareSummary: (percent: number) => `%${percent} sonraki satış kârı payı`,
     profitShareInvalid: "Kâr payı için 1 ile 50 arasında bir yüzde girin.",
+    oneShare: "Oyun iki paydan yalnızca birini öder: bunu kullanmak için diğerini boşaltın.",
     arrangeFee: (amount) => `Bonservis bedeli ${amount}, o gün oyun tarafından ödenir`,
     arrangeContract: (wage, expires) => `Sözleşme: haftalık ${wage}, ${expires} tarihine kadar`,
     arrangeDoes: [

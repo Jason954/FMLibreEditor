@@ -168,6 +168,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "此游戏版本不支持下次出售分成。",
   "move.profitShare": () => "请输入 1 到 50 之间的利润分成百分比。",
   "move.profitShareLayout": () => "此游戏版本不支持下次出售的利润分成。",
+  "move.bothShares": () => "游戏只会支付一种下次出售分成：请填写下次出售的百分比或利润百分比，不要两者都填。",
   "move.outOfRange": (p) => `${p.value} 不是有效的${field(p.field)}；取值范围为 ${p.min}–${p.max}。`,
   "export.failed": (p) => `无法写入文件：${p.reason}`,
   "export.notAllowed": (p) =>
@@ -2441,6 +2442,7 @@ export const zhCN: Strings = {
     profitShareTip: "如果下次转会费高于本次，原俱乐部将按这一比例分得差额。",
     profitShareSummary: (percent: number) => `下次出售利润的 ${percent}%`,
     profitShareInvalid: "请输入 1 到 50 之间的利润分成百分比。",
+    oneShare: "游戏只会支付两种分成中的一种：清空另一项后才能填写此项。",
     arrangeFee: (amount: string) => `转会费 ${amount}，当天由游戏支付`,
     arrangeContract: (wage: string, expires: string) => `合同：周薪 ${wage}，到期日 ${expires}`,
     arrangeDoes: [

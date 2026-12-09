@@ -2739,6 +2739,9 @@ function planArranged(
   sellOn?: number,
   profitShare?: number,
 ): ArrangedPreview {
+  if (sellOn !== undefined && profitShare !== undefined) {
+    throw failure("move.bothShares", "The game pays one share of the next sale: give a share of the fee or of the profit, not both.");
+  }
   if (sellOn !== undefined && (!Number.isInteger(sellOn) || sellOn < 1 || sellOn > 50)) {
     throw failure("move.sellOn", "Enter a percentage from 1 to 50.");
   }

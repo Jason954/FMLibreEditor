@@ -313,6 +313,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "Esta versión del juego no admite un porcentaje de la próxima venta.",
   "move.profitShare": () => "Introduce un porcentaje de beneficio del 1 al 50.",
   "move.profitShareLayout": () => "Esta versión del juego no admite un porcentaje del beneficio de la reventa.",
+  "move.bothShares": () => "El juego paga un solo porcentaje de la próxima venta: indica el de la venta o el de los beneficios, no ambos.",
   "move.outOfRange": (p) => `${p.value} no es un valor válido para ${field(p.field)}: admite de ${p.min} a ${p.max}.`,
   "move.changed": () => `El juego ha cambiado esa memoria desde entonces; ${reload}.`,
   "move.notApplied": () => "Se escribió en la memoria, pero al releerla dio otra cosa.",
@@ -2262,6 +2263,7 @@ export const es: Strings = {
     profitShareTip: "El club vendedor recibe esta parte de la diferencia si el próximo traspaso supera el precio actual.",
     profitShareSummary: (percent: number) => `${percent} % del beneficio del próximo traspaso`,
     profitShareInvalid: "Introduce un porcentaje de beneficio del 1 al 50.",
+    oneShare: "El juego paga solo uno de los dos porcentajes: vacía el otro para usar este.",
     arrangeFee: (amount) => `Precio ${amount}, que paga el juego ese día`,
     arrangeContract: (wage, expires) => `Contrato: ${wage} a la semana hasta el ${expires}`,
     arrangeDoes: [

@@ -277,6 +277,13 @@ dialog runs): Jérémy Doku from Manchester City to Real Madrid for £20M with 2
 Madrid's Transfer Expenditure rose by £7.5M, the share of £6M and £1.5M of solidarity; Manchester City's Players Sold
 by £6.45M, the share and £450,000 of that solidarity for the three seasons he spent there between 21 and 23.
 
+Both shares in one arranged offer are paid as one. On Game Pass 0.9.2667.0 (FM 27.2.0, a save of August 2032), Phil
+Foden's £40M move from Manchester City to Real Madrid was arranged with 20 at +0xC4 and 30 at +0xC5. The game made the
+move, and when Real Madrid sold him on to Bayern for £50M, Manchester City received £3.75M, as much as Real Madrid's
+Transfer Expenditure rose: 30 % of the £10M profit and £750,000 of solidarity, as for Doku, but nothing of the 20 % of
+the fee (£10M). So the editor gives one of the two: a plan with both is refused (`move.bothShares`), and the Transfer
+dialog turns one input off while the other holds a percentage.
+
 In the June 2032 Game Pass save, Rayan Cherki’s £10M transfer from Manchester City to Real Madrid had
 50 at +0xC5 and 0 at +0xC4. The game made the move and kept the payment record. When Real Madrid sold
 him to Bayern for £30M, Manchester City received £10M, half of the £20M profit, plus £450,000 in solidarity.

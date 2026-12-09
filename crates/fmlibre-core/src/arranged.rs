@@ -623,6 +623,12 @@ impl Session {
         let move_day = today.plus_days(1);
         match deal {
             Deal::Transfer { terms, fee, shares } => {
+                // An offer with both makes the game keep, and pay, the share of the profit alone: on Game Pass
+                // 0.9.2667.0 a move with 20% of the next sale and 30% of the profit left one obligation, of the
+                // profit, and the onward sale paid nothing of the 20% (docs/recon/fm27-transfers.md).
+                if shares.sell_on.is_some() && shares.profit_share.is_some() {
+                    return Err(MoveError::BothShares);
+                }
                 if let Some(percent) = shares.sell_on {
                     if !(1..=50).contains(&percent) {
                         return Err(MoveError::SellOn { percent });

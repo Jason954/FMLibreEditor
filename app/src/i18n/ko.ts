@@ -327,6 +327,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "이 게임 버전에서는 재이적료 배분을 지원하지 않습니다.",
   "move.profitShare": () => "수익 배분 비율은 1~50%로 입력하세요.",
   "move.profitShareLayout": () => "이 게임 버전에서는 재이적 수익 배분을 지원하지 않습니다.",
+  "move.bothShares": () => "게임은 재이적 시 한 가지 몫만 지급합니다. 재이적시 일부 지급과 수익 일부 지급 중 하나만 입력하세요.",
   "move.outOfRange": (p) =>
     `${p.value}: ${field(p.field)}에 쓸 수 없는 값입니다. ${p.min}에서 ${p.max}까지 입력할 수 있습니다.`,
   "move.changed": () => `그사이 게임이 해당 메모리를 바꿨습니다. ${reload}.`,
@@ -2205,6 +2206,7 @@ export const ko: Strings = {
     profitShareTip: "다음 이적료가 이번 이적료를 넘으면 기존 구단은 그 차액의 이 비율만큼 받습니다.",
     profitShareSummary: (percent: number) => `재이적 수익의 ${percent}%`,
     profitShareInvalid: "수익 배분 비율은 1~50%로 입력하세요.",
+    oneShare: "게임은 두 몫 중 하나만 지급합니다. 이 칸을 쓰려면 다른 칸을 비우세요.",
     arrangeFee: (amount) => `이적료 ${amount}, 당일 게임이 지불`,
     arrangeContract: (wage, expires) => `계약: 주급 ${wage}, ${expires}까지`,
     arrangeDoes: [
