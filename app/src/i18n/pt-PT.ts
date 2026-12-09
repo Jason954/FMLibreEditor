@@ -3884,6 +3884,40 @@ export const ptPT: Strings = {
     link: "Novidades",
     command: "Novidades desta versão",
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "A atualização de 9 de dezembro é reconhecida no Game Pass, no Steam e no Mac, e tudo funciona nela como antes.",
+        },
+        {
+          title: "Velocidade de evolução.",
+          text: "Escolha ×2, ×3, ×5 ou ×10 para um jogador no separador Evolução, para uma equipa no separador Plantel ou para os jogadores de um país no perfil da sua seleção: enquanto a aplicação estiver aberta, cada subida da habilidade deles conta esse número de vezes.",
+        },
+        {
+          title: "Cláusulas de venda.",
+          text: "O contrato de um jogador mostra as percentagens da próxima transferência devidas a outros clubes, e as finanças de um clube as que tem a receber e as que os seus jogadores têm. Ao preparar uma transferência, pode dar ao clube vendedor uma percentagem da próxima transferência ou do lucro.",
+        },
+        {
+          title: "Detalhes do clube.",
+          text: "O perfil de um clube mostra a assistência, que pode alterar, as rivalidades e as receitas e despesas rubrica a rubrica.",
+        },
+        {
+          title: "Equipa técnica.",
+          text: "Impeça a reforma que o jogo planeia para um membro da equipa técnica, dê-lhe um cargo numa das equipas de formação do clube ou altere a data de nascimento. Os nomes no separador Equipa técnica de um clube abrem o perfil, e a Edição em massa aí abrange toda a equipa técnica.",
+        },
+        {
+          title: "Lista de jogadores.",
+          text: "Um filtro pronto de Prodígios, um filtro de jogadores gerados, o valor como coluna para ordenar e filtrar e um filtro de país que também pode procurar a segunda nacionalidade. O perfil de um jogador mostra a personalidade que o jogo lhe dá.",
+        },
+        {
+          title: "Mais novidades.",
+          text: "Altere a regra de substituições de uma liga no separador Competições, veja o ranking mundial e os capitães das seleções e use a aplicação em português europeu. A Observação conhece todas as funções do ecrã de táticas.",
+        },
+        {
+          title: "Correções.",
+          text: "A margem salarial da Observação é o orçamento salarial que resta ao clube no jogo, as avaliações usam o separador decimal do seu idioma e a janela de transferência avisa quando um empréstimo levaria um jogador ao terceiro clube da época, o que o jogo cancela.",
+        },
+      ],
       "0.5.6": [
         {
           title: "Imune a despedimento.",

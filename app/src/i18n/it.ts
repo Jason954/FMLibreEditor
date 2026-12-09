@@ -3655,6 +3655,40 @@ export const it: Strings = {
     link: "Novità",
     command: "Novità di questa versione",
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "L'aggiornamento del 9 dicembre è riconosciuto su Game Pass, Steam e Mac, e tutto funziona come prima.",
+        },
+        {
+          title: "Ritmo di sviluppo.",
+          text: "Scegli ×2, ×3, ×5 o ×10 per un giocatore nella sua scheda Sviluppo, per una squadra nella scheda Rosa o per i giocatori di una nazione nel profilo della sua nazionale: finché l'app è aperta, ogni aumento della loro abilità conta altrettante volte.",
+        },
+        {
+          title: "Percentuali sulla prossima cessione.",
+          text: "Il contratto di un giocatore mostra le percentuali della sua prossima cessione dovute ad altri club, e le finanze di un club quelle che gli spettano e quelle che portano i suoi giocatori. Quando organizzi un trasferimento, puoi dare al club che vende una percentuale sulla prossima cessione o sul guadagno.",
+        },
+        {
+          title: "Dettagli del club.",
+          text: "Il profilo di un club mostra gli spettatori, che puoi modificare, le rivalità e gli incassi e le spese voce per voce.",
+        },
+        {
+          title: "Staff.",
+          text: "Evita il ritiro che il gioco prevede per un membro dello staff, dagli un incarico in una delle squadre giovanili del suo club o cambia la sua data di nascita. I nomi nella scheda Staff di un club aprono il profilo, e la Modifica multipla da lì riguarda tutto lo staff.",
+        },
+        {
+          title: "Lista giocatori.",
+          text: "Un filtro Wonderkid pronto, un filtro dei giocatori generati, il valore come colonna da ordinare e filtrare e un filtro per nazione che può includere la seconda nazionalità. Il profilo di un giocatore mostra la personalità che gli dà il gioco.",
+        },
+        {
+          title: "Altre novità.",
+          text: "Cambia la regola delle sostituzioni di un campionato nella scheda Competizioni, guarda la classifica mondiale e i capitani delle nazionali e usa l'app in portoghese europeo. Gli osservatori conoscono tutti i ruoli della schermata tattica.",
+        },
+        {
+          title: "Correzioni.",
+          text: "Il margine stipendi degli Osservatori è il budget stipendi che resta al club nel gioco, le valutazioni usano il separatore decimale della tua lingua, e la finestra di trasferimento avvisa quando un prestito porterebbe un giocatore al terzo club della stagione, cosa che il gioco annulla.",
+        },
+      ],
       "0.5.6": [
         {
           title: "Non licenziabile.",

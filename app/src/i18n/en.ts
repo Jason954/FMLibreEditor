@@ -4191,6 +4191,40 @@ export const en = {
      * the dialog shows it in English. A release adds its version here (see docs/DEVELOPING.md).
      */
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "The update of 9 December is known on Game Pass, Steam and Mac, and everything works on it as before.",
+        },
+        {
+          title: "Development speed.",
+          text: "Pick ×2, ×3, ×5 or ×10 for a player in his Development tab, for a team in its Squad tab, or for a nation's players in its national team's profile: while the app is open, each rise of their ability counts that many times.",
+        },
+        {
+          title: "Sell-on clauses.",
+          text: "A player's contract shows the shares of his next sale that clubs are owed, and a club's finances those it is owed and those its players carry. When you arrange a transfer, you can give the selling club a share of the next sale or of its profit.",
+        },
+        {
+          title: "Club details.",
+          text: "A club's profile shows its attendance, which you can change, its rivalries, and its income and expenditure item by item.",
+        },
+        {
+          title: "Staff.",
+          text: "Prevent the retirement the game plans for a member of staff, give him a job at one of his club's youth teams, or change his date of birth. Names in a club's Staff tab open profiles, and Mass edit there covers the whole staff.",
+        },
+        {
+          title: "Player list.",
+          text: "A ready-made Wonderkids filter, a Newgens filter, the value as a column you can sort and filter by, and a nation filter that can match second nationalities. A player's profile shows the personality the game gives him.",
+        },
+        {
+          title: "Also new.",
+          text: "Change a league's substitution rule in the Competitions tab, see national teams' world ranking and captains, and use the app in European Portuguese. Scouting knows every role of the tactics screen.",
+        },
+        {
+          title: "Fixes.",
+          text: "Scouting's wage room is the wage budget the game has left, its ratings use your language's decimal separator, and the Transfer dialog says when a loan would take a player to his third club of the season, which the game calls off.",
+        },
+      ],
       "0.5.6": [
         {
           title: "Unsackable.",

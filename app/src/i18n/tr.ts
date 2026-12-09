@@ -3558,6 +3558,40 @@ export const tr: Strings = {
     link: "Yenilikler",
     command: "Bu sürümdeki yenilikler",
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "9 Aralık güncellemesi Game Pass, Steam ve Mac'te tanınıyor; her şey onda da eskisi gibi çalışıyor.",
+        },
+        {
+          title: "Gelişim hızı.",
+          text: "Bir oyuncu için Gelişim sekmesinde, bir takım için Kadro sekmesinde ya da bir ülkenin oyuncuları için milli takım profilinde ×2, ×3, ×5 veya ×10 seç: uygulama açıkken yeteneklerindeki her artış o kadar kat sayılıyor.",
+        },
+        {
+          title: "Satıştan yüzde maddeleri.",
+          text: "Bir oyuncunun sözleşmesi, sonraki satışından kulüplere borçlu olunan payları; bir kulübün finansları da kulübe borçlu olunanları ve oyuncularının taşıdıklarını gösteriyor. Bir transfer ayarlarken satan kulübe sonraki satıştan ya da kârdan pay verebilirsin.",
+        },
+        {
+          title: "Kulüp ayrıntıları.",
+          text: "Kulüp profili seyirci sayısını (değiştirebilirsin), ezeli rakiplerini ve gelir ile giderlerini kalem kalem gösteriyor.",
+        },
+        {
+          title: "Personel.",
+          text: "Oyunun bir personel için planladığı emekliliği engelle, ona kulübünün altyapı takımlarından birinde görev ver ya da doğum tarihini değiştir. Kulübün Personel sekmesindeki isimler profili açıyor; oradaki Toplu düzenleme bütün personeli kapsıyor.",
+        },
+        {
+          title: "Oyuncu listesi.",
+          text: "Hazır Geleceğin yıldızları filtresi, Newgen'ler filtresi, sıralanıp filtrelenebilen bir Değer sütunu ve ikinci uyruğu da eşleyebilen bir ülke filtresi. Oyuncu profili, oyunun ona verdiği kişiliği gösteriyor.",
+        },
+        {
+          title: "Diğer yenilikler.",
+          text: "Organizasyonlar sekmesinde bir ligin oyuncu değişikliği kuralını değiştir, milli takımların dünya sıralamasını ve kaptanlarını gör, uygulamayı Avrupa Portekizcesiyle kullan. Gözlem, taktik ekranındaki her rolü tanıyor.",
+        },
+        {
+          title: "Düzeltmeler.",
+          text: "Gözlem'deki maaş payı artık oyunun kalan maaş bütçesi; puanlar dilinin ondalık ayracını kullanıyor; Transfer penceresi de bir kiralığın oyuncuyu sezonun üçüncü kulübüne götüreceğini, oyunun da bunu iptal edeceğini söylüyor.",
+        },
+      ],
       "0.5.6": [
         {
           title: "Kovulamaz.",
