@@ -4905,6 +4905,69 @@ button.destroy[aria-disabled="true"]:hover {
   font-weight: 500;
 }
 
+/* Development speed: its words and a small select, after a squad's boxes, at the head of a player's Development tab and
+   in a national team's profile, the (i) after it. */
+.development-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.development-speed select {
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+}
+
+.development-speed select:focus-visible {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+}
+
+.development-speed select:disabled {
+  opacity: 0.6;
+}
+
+.development-speed select[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* The line it stands on in a player's Development tab and a national team's profile, and what went wrong under it. */
+.development-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 10px;
+}
+
+.development-line > .note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* The select and its (i), whose note opens under them in a small box, not across the line. */
+.development-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.development-pick .info-tip-note {
+  min-width: min(340px, 85vw);
+}
+
 /* The box that freezes a player's energy and sharpness, under them in the Medical group, and what it does while on. */
 .fitness-freeze {
   margin: 2px 0 10px;

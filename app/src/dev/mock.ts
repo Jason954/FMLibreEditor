@@ -3242,6 +3242,7 @@ function ownSquads(clubUid: number): ClubTeam[] {
         fitnessFrozen: frozenFitness.has(uid),
         positionsFrozen: frozenPositions.has(uid),
         boosted: boostedPlayers.has(uid),
+        developmentSpeed: developmentSpeeds.get(uid) ?? null,
       };
     }),
   }));
@@ -4254,6 +4255,7 @@ function nationalProfile(uid: number, kind: number | null): NationalProfile {
       fitnessFrozen: false,
       positionsFrozen: false,
       boosted: false,
+      developmentSpeed: developmentSpeeds.get(row.uid) ?? null,
     };
   });
   const teams: NationalSide[] = [
@@ -4951,6 +4953,39 @@ const frozenPositions = new Set<number>();
 /** The players boosted for the match of the day in this page, likewise. */
 const boostedPlayers = new Set<number>();
 
+/** The development speed of each player the page speeds up, by UID; the fixtures have no game days to speed up. */
+const developmentSpeeds = new Map<number, number>();
+
+/**
+ * `set_development_speed`: each of `uids` (those the fixtures have) at `speed`, 1 taking it away. Under `?failedchecks`
+ * the abilities do not check out, so it is refused, as the real command refuses it.
+ */
+function setDevelopmentSpeeds(uids: number[], speed: number): number {
+  if (speed !== 1 && ![2, 3, 5, 10].includes(speed)) {
+    throw failure("development.speed", `No development speed ${speed}.`, { speed });
+  }
+  if (speed !== 1 && failedChecks) {
+    throw failure(
+      "guard.failed",
+      "current_ability is left unchanged: players did not check out in this version of the game",
+      { field: "current_ability", check: "players" },
+    );
+  }
+  const known = uids.filter((uid) => players.some((player) => player.uid === uid));
+  for (const uid of known) {
+    if (speed === 1) {
+      developmentSpeeds.delete(uid);
+    } else {
+      developmentSpeeds.set(uid, speed);
+    }
+  }
+  return known.length;
+}
+
+/** The fixture players of the nation `nation`, the women or the men. */
+const nationPlayers = (nation: number, inWomen: boolean) =>
+  players.filter((player) => player.nationUid === nation && (isWoman(player.uid) ?? false) === inWomen).map((player) => player.uid);
+
 /** The players whose boost went back since the window last asked (see `boosts_over`). */
 let boostsOverNames: string[] = [];
 
@@ -5217,6 +5252,10 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       stadiumNames.set(clubs[0].uid, `${clubs[0].shortName} Arena`);
       // The game on the day of a boost: the third player's holds again; two others had theirs put back.
       boostedPlayers.add(players[2].uid);
+      // Two players developing five times as fast.
+      for (const player of players.slice(5, 7)) {
+        developmentSpeeds.set(player.uid, 5);
+      }
       const again: Refrozen = {
         players: players.slice(0, 2).map((p) => p.name),
         staff: staff.slice(0, 2).map((s) => s.name),
@@ -5226,6 +5265,7 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
         stadiums: [stadiumNameOf(clubs[0])],
         boosted: [players[2].name],
         putBack: players.slice(3, 5).map((p) => p.name),
+        development: players.slice(5, 7).map((p) => p.name),
         waiting: 1,
       };
       return { ...info, refrozen: again } as T;
@@ -5442,6 +5482,27 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return boostTeam(Number(args?.club), Number(args?.team), Boolean(args?.on)) as T;
     case "match_day":
       return matchDay(Number(args?.club), Number(args?.team)) as T;
+    case "development_speeds": {
+      const uids = (args?.uids as number[] | undefined) ?? [];
+      return Object.fromEntries(
+        uids.filter((uid) => developmentSpeeds.has(uid)).map((uid) => [uid, developmentSpeeds.get(uid)]),
+      ) as T;
+    }
+    case "set_development_speed":
+      return setDevelopmentSpeeds((args?.uids as number[] | undefined) ?? [], Number(args?.speed)) as T;
+    case "nation_development": {
+      const uids = nationPlayers(Number(args?.nation), Boolean(args?.women));
+      const speeds: Record<string, number> = {};
+      for (const uid of uids) {
+        const speed = developmentSpeeds.get(uid);
+        if (speed !== undefined) {
+          speeds[speed] = (speeds[speed] ?? 0) + 1;
+        }
+      }
+      return { players: uids.length, speeds } as T;
+    }
+    case "set_nation_development_speed":
+      return setDevelopmentSpeeds(nationPlayers(Number(args?.nation), Boolean(args?.women)), Number(args?.speed)) as T;
     case "boosts_over": {
       const over = boostsOverNames;
       boostsOverNames = [];

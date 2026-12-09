@@ -1682,6 +1682,7 @@ export const tr: Strings = {
       stadiums: (names) => `Stadyum adları: ${names}`,
       boosted: (names) => `Maç için güçlendirme: ${names}`,
       putBack: (names) => `Maç güçlendirmesi bitti: ${names}`,
+      development: (names) => `Gelişim hızı: ${names}`,
       putBackTitle: "Özellikler eski hâline döndü",
       more: (count) => `ve ${format(count)} tane daha`,
       waiting: (count) =>
@@ -3458,6 +3459,27 @@ export const tr: Strings = {
     offTitle: "Bu kariyerin gelişimi izlenmiyor",
     offText:
       "Uygulama gelişimi, sizin yönettiğiniz bir menajerin bulunduğu kariyerlerde ve verileri denetimlerinden geçen oyun sürümlerinde izler.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Gelişim hızı",
+    normal: "Normal",
+    times: (speed) => `×${speed}`,
+    mixed: "Karışık",
+    title: "Oyunun verdiği her MY artışı, PY'ye kadar bu kadar katına çıkar; uygulama açıkken çalışır",
+    info: {
+      label: "Gelişim hızı nasıl çalışır?",
+      note:
+        "Oyun bir oyuncunun mevcut yeteneğini artırdığında uygulama bu artışı hız kadar katlar, potansiyeline kadar. " +
+        "Oyun yeni yeteneği oyuncunun bir sonraki gelişim adımında, yaklaşık ayda bir, özelliklerine dağıtır. " +
+        "Uygulama açık ve oyuna bağlıyken çalışır; bu kayıt için hatırlanır.",
+    },
+    set: (count, speed) => `${format(count)} oyuncunun gelişim hızı ×${speed}`,
+    normalAgain: (count) => `${format(count)} oyuncu yeniden normal hızda gelişiyor`,
+    tagTitle: (speed) => `Uygulama açıkken ${speed} kat hızlı gelişir`,
+    nationLabel: "Oyuncularının gelişim hızı",
+    nationTitle: (count) => `Bu ülkenin oyundaki ${format(count)} oyuncusunu kapsar, nerede oynarlarsa oynasınlar`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */
