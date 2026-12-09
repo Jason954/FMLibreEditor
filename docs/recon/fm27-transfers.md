@@ -366,6 +366,16 @@ the pools then holding free slots: Coburn to Watford for £5,000,000, Apter to B
 21st Millwall's Players Sold rose by £1,000,000, the 20 % share, which Hull City paid on top of its own sale; Charlton's
 rose by £600,000, 30 % of Bristol City's £2,000,000 profit, which Bristol City paid.
 
+On Steam build 27154886 (FM 27.2.0, Apple silicon, the Arsenal save of 18 July 2027) the `db::NEXT_SALE_PERCENTAGE_INFO`
+objects read as on Windows: 1,913 of them, 1,818 owed, 666 of those shares of the profit. Arsenal is owed 14 (Aaron
+Ramsdale's 15 % of the profit over £18,000,000 at Southampton, Noni Madueke's 20 % over £38,752,122 at Liverpool) and
+its players carry 11 (Riccardo Calafiori's 10 % of the next fee to Bologna). A player's last fee sits 8 bytes earlier
+than on Windows, at `+0x23C`, as the asking price before it and the match sharpness after it do. Of the 60 shares of
+the profit that 17 of the best known clubs are owed by players who left them last, 23 read the share's own fee there
+(Ramsdale's £18,000,000, Cole Palmer's £40,000,000 from Manchester City to Chelsea) and the rest a fee near it. With it
+the editor leaves out one owed share: Panathinaikos's 30 % of the profit on Sotiris Alexandropoulos (over £3,436,127),
+whom Sporting let go to Le Mans for no fee on 1 July 2027.
+
 ## Still to find
 
 - What the amount and the flags of the 48-byte records mean.

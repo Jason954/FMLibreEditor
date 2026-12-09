@@ -2423,12 +2423,14 @@ mod tests {
         let places = (windows.size, windows.player, windows.club, windows.fee, windows.state, windows.percentage);
         assert_eq!(places, (0x28, 0x08, 0x10, 0x18, 0x20, 0x22));
         assert_eq!(windows.end(), 0x23);
-        // Not read on a Mac yet: placed as on Windows, for the editor to check what it reads there.
+        // Laid out on the Mac as on Windows (Steam build 27154886, Apple silicon).
         let mac: Layout = parse(MACOS);
         assert_eq!(mac.next_sale, Some(windows));
-        // A player's last fee, which tells a share of one who has moved on for no fee: placed on Windows only.
-        assert_eq!(parse::<Layout>(WINDOWS).player.last_fee, Some(0x244));
-        assert_eq!(mac.player.last_fee, None);
+        // A player's last fee, which tells a share of one who has moved on for no fee: 8 bytes earlier on the Mac, as
+        // the asking price before it and the match sharpness after it.
+        let windows_player = parse::<Layout>(WINDOWS).player;
+        assert_eq!((windows_player.last_fee, mac.player.last_fee), (Some(0x244), Some(0x23C)));
+        assert_eq!(windows_player.asking_price - mac.player.asking_price, 8);
     }
 
     /// The app shows the prize money only on the builds it was read and checked on (#123): no others until someone has.
