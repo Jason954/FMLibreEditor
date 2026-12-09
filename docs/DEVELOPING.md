@@ -104,7 +104,7 @@ of their `(begin, end)` pairs); how a container reads is the layout's `[national
 `[national_teams]`, or whose arrays do not read as the game's (a container must point at a nation that points back at
 it, with the kind it is in; nearly all of them must), shows a note saying why in place of the list, and reads nothing
 else. The profiles that name them:
-Game Pass 0.9.2435.0, 0.9.2524.0 and 0.9.2562.0 and Steam builds 26577676, 26620374 and 26797085 on Windows, and
+Game Pass 0.9.2435.0, 0.9.2524.0, 0.9.2562.0 and 0.9.2667.0 and Steam builds 26577676, 26620374 and 26797085 on Windows, and
 Steam builds 26385295, 26620374 and 26797085 on macOS, Apple silicon. For another build, find the two arrays as the
 recon note says (`fmlibre-probe instances db::NATION` leads to the nations, which point at the containers; the arrays
 are the two pairs of pointers to them that sit next to the clubs' array: on each of those builds 0xA8 and 0xC0 past
@@ -220,8 +220,9 @@ As the builds before keep the old places, the layout keeps them, and the profile
 are, in `[layout.<section>]` tables: a session reads its build's layout with those fields in place of the layout's
 (`layout_of`). The smoke tests `clubs` (finances) and `tactics` notice either change. The update of 24 November 2026
 (Game Pass 0.9.2562.0, and Steam build 26797085 on Windows and on the Mac) kept both changes, and its profiles the same
-tables. A build without a profile is read with the layout's own places, so until its profile is out, such a build
-shows no club's finances and no tactic in use.
+tables, as did the update of 9 December 2026 (FM 27.2.0, Game Pass 0.9.2667.0), which also moved a human manager's
+club in the training manager's object (see `familiarity.club` below). A build without a profile is read with the
+layout's own places, so until its profile is out, such a build shows no club's finances and no tactic in use.
 
 A build without a profile reads its objects as the newest build of its kind lays them out (`layout_lender` in
 `profile.rs`): with the `[layout.*]` tables of the newest built-in profile for the same kind of plugin (Windows' or
@@ -230,8 +231,10 @@ own, so that `FMLIBRE_IGNORE_PROFILES=1` rehearses an update. On Windows the new
 of the PE header; a Mac's UUID holds no time, so there it is the last one `BUILDS` lists, which a unit test keeps in
 the order of the Steam builds. An update is likelier to keep what the build before it moved than to move it back: the
 update of 24 November 2026 kept both places of 17 November, and Game Pass 0.9.2562.0, read without its profile, shows
-the same finances and the same tactics in use as with it. What an update moves itself stays unread until its profile
-says where, as on 17 November.
+the same finances and the same tactics in use as with it. So did the update of 9 December 2026: Game Pass 0.9.2667.0,
+new to the editor, read with 0.9.2562.0's places, found all 664 records of the full finance record's class real and
+the tactic in use of the human manager's club, though not how well his players know it, which that update moved. What
+an update moves itself stays unread until its profile says where, as on 17 November and 9 December.
 
 Nobody has read the borrowed fields on the new build, so every field a profile may override has to be one a check
 guards, which leaves it unread rather than read wrong. A unit test (`every_override_is_a_field_a_check_guards` in
@@ -252,6 +255,12 @@ guards, which leaves it unread rather than read wrong. A unit test (`every_overr
   list is that of a `simatch::PREPARED_TACTICS_CREATOR_ARRAY`, by its vtable 8 bytes before the list
   (`Session::tactic_in_use`): the team's tactics hold one, after the set-piece routines. The index of the tactic in use
   is that object's own, 0x18 after the list (a unit test keeps every layout and profile so), and must be within it.
+- `familiarity.club`. The training manager keeps an object for each human manager, which points at his club; the
+  editor takes the one whose pointer there is the club's own object (`training_keeper` in `familiarity.rs`), so a
+  wrong place finds none, and the players' familiarity with the tactic stays unread. The update of 9 December 2026
+  (FM 27.2.0) put two more maps of 16 bytes before the club in that object, which moved it from 0x78 to 0x98: on
+  Game Pass 0.9.2667.0 the probe's `profile` found the tactic in use of the human manager's club, but `training-history`
+  no history for it, and the smoke tests `tactics`, `best` and `destroy` no familiarity, until its profile said where.
 
 Where the borrowed places are wrong, the app shows what it showed before it borrowed them: in a club's profile "FM keeps
 finances only for clubs in the leagues being played." and no money to edit or freeze; in the Squad tab no tactical

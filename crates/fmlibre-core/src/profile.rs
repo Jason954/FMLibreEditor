@@ -2103,7 +2103,8 @@ mod tests {
         assert_eq!(update.layout, steam.layout);
         // The update of 9 December 2026 on Game Pass (0.9.2667.0, FM 27.2.0): the arrays and every static elsewhere,
         // the managers' statics not as far from the players pair as before (the probe found each by its pointer), the
-        // date and the national teams' arrays as far; the objects laid out as in 0.9.2524.0 and 0.9.2562.0.
+        // date and the national teams' arrays as far; the objects laid out as in 0.9.2524.0 and 0.9.2562.0 but for a
+        // human manager's club in the training manager's object, 0x20 further on.
         let fingerprint = PluginFingerprint::Pe { size_of_image: 0x1758_7000, link_timestamp: 0x6B13_23E5 };
         let fm272 = profile_for(fingerprint).expect("Game Pass 0.9.2667.0 profile");
         assert_eq!((fm272.storefront, fm272.package_version.as_deref()), (Storefront::GamePass, Some("0.9.2667.0")));
@@ -2120,7 +2121,9 @@ mod tests {
         let national = fm272.national_teams.expect("the national teams' arrays");
         assert_eq!((national.men, national.women), (fm272.arrays.players + 0xA8, fm272.arrays.players + 0xC0));
         assert_eq!((fm272.prize_money, fm272.sponsorships, fm272.squad_rules), (true, true, true));
-        assert_eq!(fm272.layout, profile.layout);
+        let mut moved = fm272.layout.clone();
+        assert_eq!(moved.0.remove("familiarity").and_then(|fields| fields.get("club").copied()), Some(0x98));
+        assert_eq!(moved, profile.layout);
         // The Windows layout walks MSVC's maps; the Mac's does not say, and walks libc++'s.
         let familiarity = layout.familiarity.as_ref().expect("the Windows layout places familiarity");
         assert_eq!((familiarity.tree, layout.tactics.as_ref().map(|t| t.tree)), (Tree::Msvc, Some(Tree::Msvc)));
@@ -2530,6 +2533,30 @@ mod tests {
                 "{}",
                 profile.name
             );
+            let (f, g) = (
+                laid.familiarity.as_ref().expect("the layout places familiarity"),
+                layout.familiarity.as_ref().expect("the layout places familiarity"),
+            );
+            assert_eq!(
+                (f.club, f.managers, f.players, f.person, f.history),
+                (at("familiarity", "club", g.club), g.managers, g.players, g.person, g.history),
+                "{}",
+                profile.name
+            );
+        }
+        // The update of 9 December 2026 moved a human manager's club in the training manager's object 0x20 on, past two
+        // more maps: only its profiles say so.
+        let familiarity_moved: Vec<String> = built_in_profiles()
+            .filter(|profile| profile.layout.0.get("familiarity").is_some_and(|fields| fields.contains_key("club")))
+            .map(|profile| profile.name)
+            .collect();
+        assert_eq!(familiarity_moved, ["FM27 0.9.2667.0 (Game Pass)"]);
+        #[cfg(windows)]
+        for name in &familiarity_moved {
+            let profile = built_in_profiles().find(|profile| &profile.name == name).expect("a profile");
+            let laid = layout_of(27, &profile.layout).expect("FM27 layout");
+            assert_eq!(laid.familiarity.map(|f| f.club), Some(0x98), "{name}");
+            assert_eq!(layout.familiarity.as_ref().map(|f| f.club), Some(0x78));
         }
         // On Windows: the new builds' places, 4 and 8 bytes past the old ones.
         #[cfg(windows)]
@@ -2636,7 +2663,7 @@ mod tests {
     #[test]
     fn every_override_is_a_field_a_check_guards() {
         // The field, and what keeps it from being read from the wrong place.
-        const GUARDED: [(&str, &str, &str); 3] = [
+        const GUARDED: [(&str, &str, &str); 4] = [
             ("club_finance", "corporate", "finances_look_real: the whole record looks real, corporate facilities 1-20"),
             (
                 "tactics",
@@ -2644,6 +2671,11 @@ mod tests {
                 "Session::tactic_in_use: the list of a PREPARED_TACTICS_CREATOR_ARRAY, by its vtable",
             ),
             ("tactics", "current", "Session::tactic_in_use: within that list, as far after it as the class keeps it"),
+            (
+                "familiarity",
+                "club",
+                "training_keeper: a human manager's entry is his club's only where it points at it",
+            ),
         ];
         for profile in built_in_profiles() {
             for (section, fields) in &profile.layout.0 {

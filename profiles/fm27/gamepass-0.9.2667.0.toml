@@ -68,3 +68,10 @@ corporate = 0x8AD
 [layout.tactics]
 tactics = 0x1018
 current = 0x1030
+
+# New with this build: the training manager's object for each human manager holds two more maps of 16 bytes before
+# his club, so its pointer to the club moved from 0x78 to 0x98 (his own block is at 0x90 now). The map of his players'
+# histories of training stays at 0x60: 44 players on the save. Read with 0x78, no human manager's club was found, and
+# no tactical familiarity read.
+[layout.familiarity]
+club = 0x98
