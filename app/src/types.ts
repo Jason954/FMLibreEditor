@@ -891,6 +891,8 @@ export interface PersonFilter {
 export interface PlayerFilter extends PersonFilter {
   /** A position key (gk, sw, dl, dc, dr, dm, ml, mc, mr, aml, amc, amr, st, wbl, wbr); rated 15+ there. */
   position?: string;
+  /** Also matches part of a secondary nationality's name; with no `nation` it changes nothing. */
+  nationSecondary?: boolean;
   /** Inclusive bounds on known transfer values, in pounds. */
   minValue?: number;
   maxValue?: number;

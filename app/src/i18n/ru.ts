@@ -1052,6 +1052,8 @@ export const ru: Strings = {
     filters: {
       toggle: "Фильтры",
       toggleActive: (count) => `Фильтры, активно: ${count}`,
+      nationSecondary: "Также совпадение по второму гражданству",
+      nationSecondaryActive: "Второе гражданство включено",
       clear: "Сбросить",
       any: "Любая",
       position: "Позиция",

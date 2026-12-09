@@ -1005,6 +1005,8 @@ export const ja: Strings = {
     filters: {
       toggle: "フィルター",
       toggleActive: (count: number) => `フィルター（${count}件有効）`,
+      nationSecondary: "第2国籍も一致させる",
+      nationSecondaryActive: "第2国籍を含んでいます",
       clear: "クリア",
       any: "すべて",
       position: "ポジション",

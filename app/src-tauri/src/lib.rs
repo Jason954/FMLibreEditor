@@ -26,7 +26,8 @@ use fmlibre_core::{
     SearchIndex, Season, Session, SessionError, Skipped, Sponsorship, SponsorshipReadError, SponsorshipUnavailable,
     SquadMember, SquadReport, SquadRule, StadiumName, StadiumRename, StaffChange, StaffDetails, StaffFilter,
     StaffIndex, StaffOrder, StaffPlan, StaffSummary, Subject, TacticsSet, Target, Tie, TieTarget, Timeline,
-    competition_prizes, diagnostics_report, find_game, nations, sort_players, sort_staff, timeline_values,
+    competition_prizes, diagnostics_report, fill_secondary_nations, find_game, nations, secondary_nation_names,
+    sort_players, sort_staff, timeline_values,
 };
 use fmlibre_core::{
     CompetitionSubstitutes, SUBSTITUTION_RULES, SubstitutionChange, SubstitutionError, SubstitutionRule, offered,
@@ -68,6 +69,8 @@ const EXPORTS_FOLDER: &str = "FMLIBRE_EXPORTS";
 struct Connection {
     session: Session,
     players: PlayerIndex,
+    /// Whether the players' secondary nationalities have been read into their summaries (see `read_secondaries`).
+    secondaries_read: bool,
     staff: StaffIndex,
     clubs: ClubIndex,
     /// The nations' men's and women's national teams, or why there are none to show on this build of the game.
@@ -876,6 +879,11 @@ struct PendingRecipe {
     plan: RecipePlan,
 }
 
+/// Whether a change of this tie can change the secondary nationalities the player filters match on.
+fn tie_changes_secondaries(tie: Tie) -> bool {
+    tie == Tie::Nationality
+}
+
 impl Connection {
     /// Reads every list. The change log is the one `kept` by a reload while the game has the same career, its own
     /// changes taken for earlier ones if the game has loaded a save meanwhile (see `forget_places`), or else the one
@@ -915,6 +923,7 @@ impl Connection {
         let mut connection = Self {
             session,
             players,
+            secondaries_read: false,
             staff,
             clubs,
             nationals,
@@ -1842,11 +1851,41 @@ impl Connection {
         self.next_id - 1
     }
 
+    /// Reads every player's secondary nationalities into his summary, once, for the filters that ask for them
+    /// (`PlayerFilter::nation_secondary`); a player whose ties cannot be read keeps none, so no filter over him is
+    /// widened. Ties changed since are taken by reading them again (`forget_secondaries`).
+    fn read_secondaries(&mut self) {
+        if self.secondaries_read {
+            return;
+        }
+        let session = &self.session;
+        fill_secondary_nations(&mut self.players, |player| {
+            secondary_nation_names(session.relations(player).unwrap_or_default())
+        });
+        self.secondaries_read = true;
+    }
+
+    /// Forgets the secondary nationalities read into the summaries, after a tie was changed or undone, so the next
+    /// filter that asks for them reads them again.
+    fn forget_secondaries(&mut self) {
+        if !self.secondaries_read {
+            return;
+        }
+        self.secondaries_read = false;
+        let uids: Vec<u32> = self.players.iter().map(|player| player.uid).collect();
+        for uid in uids {
+            self.players.update(uid, |player| player.secondary_nations.clear());
+        }
+    }
+
     /// The players, staff or clubs a search and its filter select, as edit targets with names.
-    fn select(&self, entity: Entity, query: &str, filters: Filters) -> Vec<(Target, String)> {
+    fn select(&mut self, entity: Entity, query: &str, filters: Filters) -> Vec<(Target, String)> {
         match entity {
             Entity::Player => {
                 let filter = filters.player_filter.unwrap_or_default();
+                if filter.player.asks_secondary_nation() {
+                    self.read_secondaries();
+                }
                 let hits = self.players.search(query).into_iter().filter(|p| filter.matches(p));
                 hits.map(|p| (p.target(), p.name.clone())).collect()
             }
@@ -2066,6 +2105,10 @@ impl Connection {
     /// (0 for none).
     fn log_tie(&mut self, done: RelationSet) -> LoggedChange {
         let tie = done.before.as_ref().or(done.after.as_ref()).map_or(Tie::Nationality, |relation| relation.tie);
+        // Only a change of a secondary nationality is what the nation filter matches on: read them again when next asked.
+        if tie_changes_secondaries(tie) {
+            self.forget_secondaries();
+        }
         let field = match tie {
             Tie::Nationality => "tie.nationality",
             Tie::TrainedInNation => "tie.trainedInNation",
@@ -2813,7 +2856,17 @@ impl Connection {
             Some(Undo::Cohesion(cohesion)) => self.session.undo_cohesion(&cohesion)?,
             Some(Undo::Tactics(tactics)) => self.session.undo_tactics(&tactics)?,
             Some(Undo::Retirement(retirement)) => self.session.undo_retirement(&retirement)?,
-            Some(Undo::Tie(tie)) => self.session.undo_relation(&tie)?,
+            Some(Undo::Tie(tie)) => {
+                self.session.undo_relation(&tie)?;
+                if tie
+                    .before
+                    .as_ref()
+                    .or(tie.after.as_ref())
+                    .is_none_or(|relation| tie_changes_secondaries(relation.tie))
+                {
+                    self.forget_secondaries();
+                }
+            }
             Some(Undo::Clause(clause)) => self.session.undo_clause(&clause)?,
             Some(Undo::Staff(logged)) => {
                 self.session.undo_staff_change(&logged.done)?;
@@ -4149,9 +4202,12 @@ fn search_players(
     filter: Option<PlayerListFilter>,
     order: Option<PlayerOrder>,
 ) -> Result<Page<fmlibre_core::PlayerSummary>, Failure> {
-    let guard = state.0.lock()?;
-    let connection = guard.as_ref().ok_or_else(not_connected)?;
+    let mut guard = state.0.lock()?;
+    let connection = guard.as_mut().ok_or_else(not_connected)?;
     let filter = filter.unwrap_or_default();
+    if filter.player.asks_secondary_nation() {
+        connection.read_secondaries();
+    }
     Ok(page(
         &connection.players,
         &query,
@@ -4588,6 +4644,9 @@ async fn export_players(
 ) -> Result<ExportReport, Failure> {
     export_list(app, "players", format, move |connection, header, out| {
         let filter = filter.unwrap_or_default();
+        if filter.player.asks_secondary_nation() {
+            connection.read_secondaries();
+        }
         let mut hits = connection.players.search(&query);
         hits.retain(|player| filter.matches(player));
         if let Some(order) = order {
@@ -4663,7 +4722,7 @@ async fn export_list(
     app: tauri::AppHandle,
     what: &'static str,
     format: ExportFormat,
-    write: impl FnOnce(&Connection, &ExportHeader, &mut std::io::BufWriter<std::fs::File>) -> std::io::Result<Exported>
+    write: impl FnOnce(&mut Connection, &ExportHeader, &mut std::io::BufWriter<std::fs::File>) -> std::io::Result<Exported>
     + Send
     + 'static,
 ) -> Result<ExportReport, Failure> {
@@ -4672,8 +4731,8 @@ async fn export_list(
         let folder = folder.ok_or_else(|| Failure::new("export.noFolder", "There is no folder to export to."))?;
         let failed = |err: std::io::Error| export_failure(&folder, err);
         let state = app.state::<AppState>();
-        let guard = state.0.lock()?;
-        let connection = guard.as_ref().ok_or_else(not_connected)?;
+        let mut guard = state.0.lock()?;
+        let connection = guard.as_mut().ok_or_else(not_connected)?;
         let header = ExportHeader {
             writer: format!("FMLibreEditor {}", app.package_info().version),
             game: connection.session.game.name(),
@@ -7380,6 +7439,14 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_nationality_tie_invalidates_the_secondary_nationalities() {
+        assert!(tie_changes_secondaries(Tie::Nationality));
+        for tie in [Tie::TrainedInNation, Tie::TrainedAtClub, Tie::WorkPermit] {
+            assert!(!tie_changes_secondaries(tie), "{tie:?}");
+        }
+    }
 
     #[test]
     fn release_all_leaves_the_board_and_reports_what_went_wrong() {

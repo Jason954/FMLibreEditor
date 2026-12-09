@@ -734,6 +734,7 @@ mod tests {
             nation: None,
             nation_uid: None,
             nation_address: 0,
+            secondary_nations: Vec::new(),
             club: None,
             club_uid: None,
             positions: positions.to_vec(),

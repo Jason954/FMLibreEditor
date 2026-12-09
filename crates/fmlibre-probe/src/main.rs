@@ -19,7 +19,8 @@ use fmlibre_core::{
     ProfileNotes, Purpose, STAFF_ATTRIBUTE_GROUPS, SUPPORTER_MIX, SUPPORTER_TRAITS, Scale, ScanOptions, ScoutOrder,
     ScoutRequest, Season, Session, SessionError, SponsorshipReadError, SquadRule, StaffIndex, Target, Tie, TieTarget,
     TransferShares, date_line, diagnostics_report, finance_line, find_game, job_name, layout_line, manager_line,
-    nations, profile_text, retirement_line, saves_loaded_line, scan_object_arrays, sort_players,
+    nations, profile_text, retirement_line, saves_loaded_line, scan_object_arrays, secondary_nation_names,
+    sort_players,
 };
 #[cfg(target_os = "macos")]
 use fmlibre_mem::MachImage;
@@ -4048,7 +4049,13 @@ fn players(
 ) -> Result<()> {
     let (filter, order) = args.parse()?;
     let started = Instant::now();
-    let index = PlayerIndex::new(session.players()?);
+    let mut everyone = session.players()?;
+    if filter.asks_secondary_nation() {
+        for player in &mut everyone {
+            player.secondary_nations = secondary_nation_names(session.relations(player).unwrap_or_default());
+        }
+    }
+    let index = PlayerIndex::new(everyone);
     let elapsed = started.elapsed();
     let mut hits = index.search(text.unwrap_or(""));
     hits.retain(|p| filter.matches(p));
@@ -4107,6 +4114,9 @@ struct PlayerFilterArgs {
     /// Part of the nation's name.
     #[arg(long)]
     nation: Option<String>,
+    /// Also match part of a secondary nationality's name.
+    #[arg(long)]
+    nation_secondary: bool,
     /// Part of the club's name.
     #[arg(long)]
     club: Option<String>,
@@ -4182,6 +4192,7 @@ impl PlayerFilterArgs {
             min_current_ability: self.min_ca,
             min_potential_ability: self.min_pa,
             nation: self.nation.clone(),
+            nation_secondary: self.nation_secondary,
             club: self.club.clone(),
             club_uid: None,
             free_agents: self.free_agents,

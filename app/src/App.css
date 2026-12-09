@@ -1225,6 +1225,67 @@ input::placeholder {
   min-width: 0;
 }
 
+/* The nation filter's small "2" at the end of its input: pressed, the filter also matches a secondary
+   nationality, and the button is filled with the accent so its state shows at a glance. Its group label
+   sits over one full-width line, not the three columns Age's min and max use. */
+.filter-fields .filter-field[role="group"].nation-field-group {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.nation-field {
+  position: relative;
+  display: flex;
+}
+
+.filter-fields .nation-field input {
+  padding-right: 2rem;
+}
+
+.filter-fields .nation-toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) * 0.6);
+  cursor: pointer;
+}
+
+.filter-fields .nation-toggle:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.filter-fields .nation-toggle[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.filter-fields .nation-toggle[aria-pressed="true"]:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.filter-fields .nation-toggle:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+}
+
 /* League names run long ("Indonesian Championship Group II"): the club list's league gets two cells where the bar
    has room for three (the bar is the container, see `.club-filter-bar`), and one where it has not. */
 .club-filter-bar {

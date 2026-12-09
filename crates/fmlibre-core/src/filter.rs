@@ -69,6 +69,9 @@ pub struct PlayerFilter {
     pub min_potential_ability: Option<i16>,
     /// Part of the nation's name, accents and case ignored.
     pub nation: Option<String>,
+    /// Also matches part of a secondary nationality's name, accents and case ignored; with no `nation` it
+    /// changes nothing.
+    pub nation_secondary: bool,
     /// Part of the club's name, accents and case ignored.
     pub club: Option<String>,
     /// Only players of the club with this UID, e.g. those a player can swap with.
@@ -90,6 +93,12 @@ pub struct PlayerFilter {
 }
 
 impl PlayerFilter {
+    /// Whether the filter asks for secondary nationalities: only alongside a non-blank `nation`, since without one
+    /// the flag changes nothing.
+    pub fn asks_secondary_nation(&self) -> bool {
+        self.nation_secondary && self.nation.as_deref().is_some_and(|nation| !nation.trim().is_empty())
+    }
+
     pub fn matches(&self, p: &PlayerSummary) -> bool {
         let position = match self.position.as_deref() {
             Some(key) => {
@@ -97,12 +106,15 @@ impl PlayerFilter {
             }
             None => true,
         };
+        let nation = contains(p.nation.as_deref(), self.nation.as_deref())
+            || (self.nation_secondary
+                && p.secondary_nations.iter().any(|name| contains(Some(name.as_str()), self.nation.as_deref())));
         position
             && self.min_age.is_none_or(|min| p.age.is_some_and(|age| age >= min))
             && self.max_age.is_none_or(|max| p.age.is_some_and(|age| age <= max))
             && self.min_current_ability.is_none_or(|min| p.current_ability >= min)
             && self.min_potential_ability.is_none_or(|min| p.potential_ability >= min)
-            && contains(p.nation.as_deref(), self.nation.as_deref())
+            && nation
             && contains(p.club.as_deref(), self.club.as_deref())
             && self.club_uid.is_none_or(|uid| p.club_uid == Some(uid))
             && (!self.free_agents || p.club.is_none())
@@ -336,6 +348,7 @@ mod tests {
             age,
             nation: Some("Türkiye".to_owned()),
             nation_uid: None,
+            secondary_nations: Vec::new(),
             club: club.map(str::to_owned),
             club_uid: None,
             positions: Vec::new(),
@@ -496,6 +509,48 @@ mod tests {
         assert!(!at(1306).matches(&free));
         assert!(!StaffFilter { min_age: Some(30), ..StaffFilter::default() }.matches(&free));
         assert!(!StaffFilter { nation: Some("türk".to_owned()), ..StaffFilter::default() }.matches(&free));
+    }
+
+    #[test]
+    fn secondary_nation() {
+        let other = player("Other", None, 100, None, 1);
+        let mut player = player("Arda", Some(19), 140, Some("Fenerbahçe"), 18);
+        player.secondary_nations = vec!["Nederland".to_owned(), "Côte d'Ivoire".to_owned()];
+        let by = |nation: &str, nation_secondary: bool| PlayerFilter {
+            nation: Some(nation.to_owned()),
+            nation_secondary,
+            ..PlayerFilter::default()
+        };
+        // A secondary nationality matches only while the filter asks for it, accents and case ignored either way.
+        assert!(!by("nederland", false).matches(&player) && by("nederland", true).matches(&player));
+        assert!(!by("ivoire", false).matches(&player) && by("ivoire", true).matches(&player));
+        // The primary nationality matches either way, folded as it does now.
+        assert!(by("turkiye", false).matches(&player) && by("turkiye", true).matches(&player));
+        // With no nation asked for, the flag changes nothing.
+        let only_secondary = PlayerFilter { nation_secondary: true, ..PlayerFilter::default() };
+        assert!(only_secondary.matches(&player) && only_secondary.matches(&other));
+        // The other filters still hold over a secondary match.
+        let listed = PlayerFilter { nation_secondary: true, free_agents: true, ..by("nederland", true) };
+        assert!(!listed.matches(&player));
+    }
+
+    #[test]
+    fn secondary_nations_are_asked_for_only_with_a_nation() {
+        let filter = |nation: Option<&str>, nation_secondary: bool| PlayerFilter {
+            nation: nation.map(str::to_owned),
+            nation_secondary,
+            ..PlayerFilter::default()
+        };
+        assert!(filter(Some("Poland"), true).asks_secondary_nation());
+        assert!(!filter(Some("Poland"), false).asks_secondary_nation());
+        // Blank is no nation: the read would not change what the filter matches.
+        assert!(!filter(None, true).asks_secondary_nation());
+        assert!(!filter(Some("   "), true).asks_secondary_nation());
+        // A missing flag in an older message means no secondary nationalities, and the flag does not ask without one.
+        let sent: PlayerListFilter = serde_json::from_str(r#"{"nation":"Poland"}"#).unwrap();
+        assert!(!sent.player.nation_secondary && !sent.player.asks_secondary_nation());
+        let sent: PlayerListFilter = serde_json::from_str(r#"{"nation":"Poland","nationSecondary":true}"#).unwrap();
+        assert!(sent.player.nation_secondary && sent.player.asks_secondary_nation());
     }
 
     #[test]

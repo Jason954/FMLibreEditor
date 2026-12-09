@@ -31,6 +31,10 @@ pub struct PlayerSummary {
     /// Address of the nation object, which the nation field points at.
     #[serde(skip)]
     pub nation_address: u64,
+    /// The names of his secondary nationalities (see `Session::relations`), read for the list's filter only when
+    /// one asks for them; empty until then, and never sent to the window.
+    #[serde(skip)]
+    pub secondary_nations: Vec<String>,
     pub club: Option<String>,
     /// The club's UID, e.g. for its logo.
     pub club_uid: Option<u32>,
@@ -117,6 +121,15 @@ impl PlayerSummary {
 
 /// Players with a search index over their names.
 pub type PlayerIndex = SearchIndex<PlayerSummary>;
+
+/// Fills each player's secondary nationalities from `names`, which reads them (see `Session::relations`), so that a
+/// filter can match them; a player `names` gives none for is left with none.
+pub fn fill_secondary_nations(players: &mut PlayerIndex, mut names: impl FnMut(&PlayerSummary) -> Vec<String>) {
+    let filled: Vec<(u32, Vec<String>)> = players.iter().map(|player| (player.uid, names(player))).collect();
+    for (uid, names) in filled {
+        players.update(uid, |player| player.secondary_nations = names);
+    }
+}
 
 /// Reads every player in the players array; ages are computed for `today`. Only reads memory.
 pub fn read_players(
@@ -206,6 +219,7 @@ pub fn read_players(
             nation_uid: nation.as_ref().and(nation_uid),
             nation,
             nation_address: nation_ptr,
+            secondary_nations: Vec::new(),
             club_uid: club.as_ref().and(club_uid),
             club,
             positions: natural_positions(&position_ratings),
@@ -341,6 +355,7 @@ mod tests {
             potential_ability: 150,
             position_ratings: [1; POSITIONS.len()],
             nation_address: 0,
+            secondary_nations: Vec::new(),
             attributes: vec![attribute; ATTRIBUTE_GROUPS.iter().map(|(_, keys)| keys.len()).sum()],
             transfer_listed: false,
             loan_listed: false,
@@ -350,6 +365,22 @@ mod tests {
             address,
             shift: 0,
         }
+    }
+
+    #[test]
+    fn secondary_nationalities_are_filled_from_their_names() {
+        let mut players = PlayerIndex::new(vec![summary(7, 0x1000, 120, 10), summary(8, 0x1000, 120, 10)]);
+        fill_secondary_nations(
+            &mut players,
+            |player| {
+                if player.uid == 7 { vec!["Nederland".to_owned()] } else { Vec::new() }
+            },
+        );
+        assert_eq!(players.get(7).unwrap().secondary_nations, ["Nederland"]);
+        assert!(players.get(8).unwrap().secondary_nations.is_empty());
+        // Reading again replaces what was there, including with none.
+        fill_secondary_nations(&mut players, |_| Vec::new());
+        assert!(players.iter().all(|player| player.secondary_nations.is_empty()));
     }
 
     #[test]

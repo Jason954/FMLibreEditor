@@ -1028,6 +1028,8 @@ export const es: Strings = {
     filters: {
       toggle: "Filtros",
       toggleActive: (count) => (count === 1 ? "Filtros, 1 activo" : `Filtros, ${count} activos`),
+      nationSecondary: "Coincidir también la nacionalidad secundaria",
+      nationSecondaryActive: "Nacionalidad secundaria incluida",
       clear: "Borrar",
       any: "Cualquiera",
       position: "Posición",
