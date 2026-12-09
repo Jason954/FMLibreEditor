@@ -3636,6 +3636,40 @@ export const es: Strings = {
     link: "Novedades",
     command: "Novedades de esta versión",
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "La actualización del 9 de diciembre se reconoce en Game Pass, Steam y Mac, y todo funciona en ella como antes.",
+        },
+        {
+          title: "Ritmo de progresión.",
+          text: "Elige ×2, ×3, ×5 o ×10 para un jugador en su pestaña Progresión, para un equipo en su pestaña Plantilla o para los jugadores de un país en el perfil de su selección: mientras la aplicación está abierta, cada subida de su habilidad cuenta esas veces.",
+        },
+        {
+          title: "Cláusulas de próxima venta.",
+          text: "El contrato de un jugador muestra los porcentajes de su próxima venta que se deben a otros clubes, y las finanzas de un club, los que se le deben y los que llevan sus jugadores. Al preparar un traspaso, puedes dar al club vendedor un porcentaje de la próxima venta o de sus beneficios.",
+        },
+        {
+          title: "Datos del club.",
+          text: "El perfil de un club muestra su asistencia, que puedes cambiar, sus rivalidades y sus ingresos y gastos partida por partida.",
+        },
+        {
+          title: "Personal.",
+          text: "Evita la retirada que el juego planea para un miembro del personal, dale un puesto en uno de los equipos juveniles de su club o cambia su fecha de nacimiento. Los nombres de la pestaña Personal de un club abren su perfil, y la edición masiva de allí abarca a todo el personal.",
+        },
+        {
+          title: "Lista de jugadores.",
+          text: "Un filtro listo de Promesas, un filtro de jugadores generados, el valor como columna para ordenar y filtrar, y un filtro de país que también busca la segunda nacionalidad. El perfil de un jugador muestra la personalidad que le da el juego.",
+        },
+        {
+          title: "Otras novedades.",
+          text: "Cambia la regla de suplentes de una liga en la pestaña Competiciones, consulta el ranking mundial y los capitanes de las selecciones y usa la aplicación en portugués de Portugal. Ojeo conoce todos los roles de la pantalla de tácticas.",
+        },
+        {
+          title: "Correcciones.",
+          text: "El margen salarial de Ojeo es el presupuesto salarial que le queda al club en el juego, sus valoraciones usan el separador decimal de tu idioma, y el diálogo de traspaso avisa cuando una cesión llevaría a un jugador a su tercer club de la temporada, que el juego anula.",
+        },
+      ],
       "0.5.6": [
         {
           title: "No destituible.",

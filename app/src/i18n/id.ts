@@ -3473,6 +3473,40 @@ export const id: Strings = {
     link: "Yang baru",
     command: "Yang baru di versi ini",
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "Pembaruan 9 Desember dikenali di Game Pass, Steam, dan Mac, dan semuanya berjalan seperti sebelumnya.",
+        },
+        {
+          title: "Kecepatan perkembangan.",
+          text: "Pilih ×2, ×3, ×5, atau ×10 untuk pemain di tab Perkembangan, untuk tim di tab Skuad, atau untuk pemain suatu negara di profil tim nasionalnya: selama aplikasi terbuka, setiap kenaikan kemampuan mereka dihitung sebanyak itu.",
+        },
+        {
+          title: "Klausul jual kembali.",
+          text: "Kontrak pemain menunjukkan bagian dari penjualan berikutnya yang menjadi hak klub lain, dan keuangan klub menunjukkan bagian yang menjadi haknya serta yang dibawa pemainnya. Saat mengatur transfer, kamu bisa memberi klub penjual persentase penjualan berikutnya atau keuntungannya.",
+        },
+        {
+          title: "Detail klub.",
+          text: "Profil klub menunjukkan jumlah penonton (bisa kamu ubah), rivalitasnya, serta pemasukan dan pengeluarannya per pos.",
+        },
+        {
+          title: "Staf.",
+          text: "Cegah pensiun yang direncanakan game untuk anggota staf, beri dia tugas di salah satu tim muda klubnya, atau ubah tanggal lahirnya. Nama di tab Staf klub membuka profilnya, dan Edit massal di sana mencakup seluruh staf.",
+        },
+        {
+          title: "Daftar pemain.",
+          text: "Filter Wonderkid siap pakai, filter newgen, nilai sebagai kolom yang bisa diurutkan dan difilter, dan filter negara yang juga bisa mencocokkan kewarganegaraan kedua. Profil pemain menunjukkan kepribadian yang diberikan game kepadanya.",
+        },
+        {
+          title: "Hal baru lainnya.",
+          text: "Ubah aturan pemain pengganti sebuah liga di tab Kompetisi, lihat peringkat dunia dan kapten tim nasional, dan gunakan aplikasi dalam bahasa Portugis Eropa. Pemanduan Bakat mengenal semua peran di layar taktik.",
+        },
+        {
+          title: "Perbaikan.",
+          text: "Sisa ruang gaji di Pemanduan Bakat kini adalah anggaran gaji yang tersisa di game, penilaiannya memakai pemisah desimal bahasamu, dan dialog transfer memberi tahu jika peminjaman akan membawa pemain ke klub ketiganya dalam semusim, yang dibatalkan game.",
+        },
+      ],
       "0.5.6": [
         {
           title: "Tidak Bisa Dipecat.",

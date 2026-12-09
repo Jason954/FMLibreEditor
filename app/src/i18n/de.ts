@@ -3703,6 +3703,40 @@ export const de: Strings = {
     link: "Neuigkeiten",
     command: "Neu in dieser Version",
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "Das Update vom 9. Dezember wird auf Game Pass, Steam und Mac erkannt, und alles funktioniert darauf wie zuvor.",
+        },
+        {
+          title: "Entwicklungstempo.",
+          text: "Wählen Sie ×2, ×3, ×5 oder ×10 für einen Spieler unter „Entwicklung“, für eine Mannschaft unter „Kader“ oder für die Spieler einer Nation im Profil ihres Nationalteams: Solange die App offen ist, zählt jeder Anstieg ihrer Fähigkeit so oft.",
+        },
+        {
+          title: "Weiterverkaufsklauseln.",
+          text: "Der Vertrag eines Spielers zeigt die Anteile an seinem nächsten Verkauf, die Vereinen zustehen, und die Finanzen eines Vereins die, die ihm zustehen, und die, die seine Spieler tragen. Bei einem arrangierten Transfer können Sie dem abgebenden Verein eine Beteiligung am Weiterverkauf oder am Gewinn geben.",
+        },
+        {
+          title: "Vereinsdetails.",
+          text: "Das Profil eines Vereins zeigt seine Zuschauerzahl, die Sie ändern können, seine Rivalen und seine Einnahmen und Ausgaben Posten für Posten.",
+        },
+        {
+          title: "Mitarbeiter.",
+          text: "Verhindern Sie das Karriereende, das das Spiel für einen Mitarbeiter plant, geben Sie ihm eine Aufgabe bei einer Jugendmannschaft seines Vereins oder ändern Sie sein Geburtsdatum. Namen unter „Mitarbeiter“ eines Vereins öffnen Profile, und die Massenbearbeitung dort erfasst alle Mitarbeiter.",
+        },
+        {
+          title: "Spielerliste.",
+          text: "Ein fertiger Filter „Wunderkinder“, ein Filter für generierte Spieler, der Wert als Spalte zum Sortieren und Filtern und ein Nationenfilter, der auch die zweite Staatsangehörigkeit erfasst. Das Profil eines Spielers zeigt die Persönlichkeit, die ihm das Spiel gibt.",
+        },
+        {
+          title: "Außerdem neu.",
+          text: "Ändern Sie die Wechselregel einer Liga unter „Wettbewerbe“, sehen Sie Weltrangliste und Kapitäne der Nationalteams und nutzen Sie die App auf europäischem Portugiesisch. Scouting kennt jede Rolle des Taktikbildschirms.",
+        },
+        {
+          title: "Korrekturen.",
+          text: "Der Gehaltsspielraum im Scouting ist das Gehaltsbudget, das im Spiel noch übrig ist, seine Wertungen nutzen das Dezimaltrennzeichen Ihrer Sprache, und der Transferdialog sagt, wenn eine Leihe einen Spieler zu seinem dritten Verein der Saison brächte, was das Spiel abbricht.",
+        },
+      ],
       "0.5.6": [
         {
           title: "Kein Rauswurf.",
