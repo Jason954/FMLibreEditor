@@ -128,7 +128,7 @@ async function throughTheSquad({ app, report, club, team, player }) {
     await app.shot("development-squad");
 
     // His profile's Development tab, from his name in the squad.
-    const name = `[...${tab}.querySelectorAll(".squad-grid .name-text, .squad-grid .col-name")].find((c) => c.textContent.includes(${JSON.stringify(player.name)}))`;
+    const name = `[...${tab}.querySelectorAll(".squad-grid .squad-name button.name-link")].find((b) => b.textContent === ${JSON.stringify(player.name)})`;
     await app.click(name, player.name);
     const popup = `document.querySelector(".modal-backdrop .profile.popup")`;
     await app.waitFor(`${popup}?.querySelector(".profile-tabs [role=tab]")`, "his profile", 20000);
