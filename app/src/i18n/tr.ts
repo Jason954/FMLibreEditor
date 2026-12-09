@@ -906,6 +906,7 @@ export const tr: Strings = {
     clauseExpiresAfter: (days) => `imzadan ${format(days)} gün sonra sona erer`,
     clauseProfitShare: (percent, amount) => `${amount} üzeri kârdan ${percent}`,
     clauseWage: (amount) => `haftalık ${amount}`,
+    saleShareTitle: (club) => `Bir sonraki transferinde ${club} kulübüne ödenecek`,
     moraleTitle: "Oyundaki Genel Mutluluk: 10'da Memnun, 11'de Biraz Mutlu, 15 ve 20'de Aşırı Mutlu",
     jadednessTitle:
       "Maç oynamaktan ne kadar yıprandığı: -500 tamamen dinlenmiş demektir; yükseldikçe dinlenmesi gerekir",
@@ -1153,6 +1154,9 @@ export const tr: Strings = {
     noFinances: "FM, finansı yalnızca oynanan liglerdeki kulüpler için tutar.",
     freeze: "Parayı dondur",
     freezeNote: "Uygulama açık ve oyuna bağlıyken bakiye düşmez; gelirler yine eklenir",
+    sellOnClauses: "Satıştan yüzde maddeleri",
+    sellOnOwed: "Kulübe ödenecek",
+    sellOnCarried: "Diğer kulüplere ödenecek",
 
     // Club info
     stadium: "Stadyum",

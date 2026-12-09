@@ -912,6 +912,7 @@ export const es: Strings = {
       days === 1 ? "vence 1 día después de la firma" : `vence ${format(days)} días después de la firma`,
     clauseProfitShare: (percent, amount) => `${percent} del beneficio por encima de ${amount}`,
     clauseWage: (amount) => `${amount} a la semana`,
+    saleShareTitle: (club) => `Para ${club} en su próximo traspaso`,
     moraleTitle:
       "La felicidad general en el juego: satisfecho con 10, algo feliz con 11, extremadamente feliz con 15 y 20",
     jadednessTitle:
@@ -1169,6 +1170,9 @@ export const es: Strings = {
     noFinances: "FM solo guarda las finanzas de los clubes de las ligas en juego.",
     freeze: "Congelar el dinero",
     freezeNote: "El saldo no baja mientras la aplicación esté abierta y conectada; los ingresos siguen contando",
+    sellOnClauses: "Cláusulas de próxima venta",
+    sellOnOwed: "Para el club",
+    sellOnCarried: "Para otros clubes",
 
     // Estadio
     stadium: "Estadio",

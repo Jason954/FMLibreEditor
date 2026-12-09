@@ -33,6 +33,7 @@ mod mass;
 mod medical;
 mod names;
 mod national;
+mod next_sale;
 mod object_pool;
 mod own_memory;
 mod players;
@@ -116,6 +117,7 @@ pub use national::{
     FederationMember, NationDetails, NationalIndex, NationalSide, NationalTeamSummary, NationalUnavailable,
     OTHER_KINDS, SENIOR_KIND, WorldRanking,
 };
+pub use next_sale::{ClubSaleShares, NextSale, NextSaleError, OWED, OwedClubs, PAID, SaleShare};
 pub use object_pool::ObjectPool;
 pub use players::{Nation, PLAYABLE_RATING, PlayerIndex, PlayerSummary, is_woman, nations, read_players};
 pub use prize_money::{

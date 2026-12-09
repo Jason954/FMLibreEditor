@@ -33,6 +33,7 @@ use fmlibre_core::{
     CompetitionSubstitutes, SUBSTITUTION_RULES, SubstitutionChange, SubstitutionError, SubstitutionRule, offered,
     substitution_rule,
 };
+use fmlibre_core::{NextSaleError, SaleShare};
 use fmlibre_mem::{Process, find_processes, is_current_process_elevated, list_modules};
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, State};
@@ -4569,6 +4570,52 @@ fn club_sponsorships(state: State<'_, AppState>, club: u32) -> Result<ClubSponso
     }
 }
 
+/// The sell-on clauses that concern the club `club`, as the game's Finances > Clauses page lists them: the shares of
+/// players' next sales the club is owed, each with the player, who plays elsewhere, and those its own players carry,
+/// each with the club owed; by the players' names. Empty where the editor cannot read them on this version of the game.
+/// Read from the game each time: the chunks of the one pool that keeps them, and no scan. Only reads.
+#[tauri::command]
+fn club_sale_shares(state: State<'_, AppState>, club: u32) -> Result<ClubSaleShares, Failure> {
+    let guard = state.0.lock()?;
+    let connection = guard.as_ref().ok_or_else(not_connected)?;
+    let summary = connection.clubs.get(club).ok_or_else(|| not_found(Entity::Club, club))?;
+    let found = match connection.session.club_sale_shares(summary, &connection.players) {
+        Ok(found) => found,
+        Err(NextSaleError::Memory(err)) => return Err(err.into()),
+        Err(NextSaleError::Unknown | NextSaleError::Unread) => return Ok(ClubSaleShares::default()),
+    };
+    // A share of a player the lists no longer hold, one who has retired, is left out: there is no one to name.
+    let rows = |shares: Vec<SaleShare>| {
+        let mut rows: Vec<ClubSaleShare> = shares
+            .into_iter()
+            .filter_map(|share| {
+                connection.players.get(share.player_uid).map(|player| ClubSaleShare { player: player.clone(), share })
+            })
+            .collect();
+        rows.sort_by(|a, b| a.player.name.cmp(&b.player.name));
+        rows
+    };
+    Ok(ClubSaleShares { owed: rows(found.owed), carried: rows(found.carried) })
+}
+
+/// The sell-on clauses that concern a club (see `club_sale_shares`).
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+struct ClubSaleShares {
+    /// The shares the club is owed, of players it sold.
+    owed: Vec<ClubSaleShare>,
+    /// The shares its players carry, owed to other clubs.
+    carried: Vec<ClubSaleShare>,
+}
+
+/// A share of a player's next sale, with the player, for his name, his club and his profile.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ClubSaleShare {
+    player: PlayerSummary,
+    share: SaleShare,
+}
+
 /// A club's sponsorship deals, or why the app shows none on this version of the game.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -7492,6 +7539,7 @@ pub fn run() {
             club_leagues,
             league_prizes,
             club_sponsorships,
+            club_sale_shares,
             set_league_prizes,
             competition_substitutes,
             set_competition_substitutes,

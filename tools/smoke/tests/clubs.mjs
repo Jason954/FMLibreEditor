@@ -1,8 +1,8 @@
-// The clubs' finances, their attendance, rivals and income and expenditure by item, their sponsorship deals and the club
-// list's filters. The clubs of the leagues being played keep
+// The clubs' finances, their attendance, rivals and income and expenditure by item, their sponsorship deals, their
+// sell-on clauses and the club list's filters. The clubs of the leagues being played keep
 // their finances, which look real and read as the probe reads them (a finance record laid out otherwise leaves every
 // club's finances unread, and no check before a write fails for it). Their sponsorship deals (#114) read as the probe
-// reads them, and the club's Overview lists them. The filters: the nation a club is from, the league its first team
+// reads them, and the club's Overview lists them; so do its sell-on clauses (#334). The filters: the nation a club is from, the league its first team
 // plays in this season and its reputation. The best known clubs have a nation and a league (where the layout misplaced
 // them they would have none); each filter keeps to what it asks, through the commands and in the list; a mass edit plans
 // for the clubs the list shows. Writes nothing: the mass edit is only planned.
@@ -188,6 +188,89 @@ async function sponsorships({ app, report, probe }) {
 }
 
 /**
+ * The shares `fmlibre-probe next-sale --club UID` reads, those the club is owed and those its players carry, as
+ * "UID:percent:fee" keys (the fee "-" for a share of the whole fee); a player the lists do not hold is left out, as the
+ * app leaves him out.
+ */
+function probeShares(probe, uid) {
+  const found = { owed: [], carried: [] };
+  let list = null;
+  for (const line of probe.run(["next-sale", "--club", uid]).split(/\r?\n/)) {
+    if (line.startsWith("Owed to the club")) list = found.owed;
+    else if (line.startsWith("Carried by its players")) list = found.carried;
+    const row = list && line.match(/^\s+(\d+)\s+(.+?)\s{2,}.*?(\d+)% of the (?:next fee|profit over £([\d,]+))\s*$/);
+    if (row && !/^UID \d+$/.test(row[2])) list.push(`${row[1]}:${row[3]}:${row[4] ? row[4].replace(/,/g, "") : "-"}`);
+  }
+  return found;
+}
+
+/** A share of `club_sale_shares` as `probeShares` keys it. */
+const shareKey = ({ player, share }) => `${player.uid}:${share.percentage}:${share.over ?? "-"}`;
+
+const SELL_ON = `${VIS}(".profile:not(.popup)")?.querySelector(".sell-on")`;
+
+/**
+ * The sell-on clauses (#334) of the first of the user's clubs and the best known men's clubs to have any: those the club
+ * is owed and those its players carry, as the probe's `next-sale --club` reads them, a player's profile listing his,
+ * and the club's Overview listing them all under its finances. Skipped where no such club has any (or the build's layout
+ * does not place them).
+ */
+async function sellOnClauses({ app, report, probe }) {
+  const human = await humanClubs(app);
+  const best = (await app.must("search_clubs", { query: "", limit: 20, filter: { women: false } })).rows;
+  const clubs = best.filter((c) => !human.includes(c.uid));
+  for (const uid of [...human].reverse()) {
+    const own = best.find((c) => c.uid === uid) ??
+      (await app.must("search_clubs", { query: String(uid), limit: 5 })).rows.find((c) => c.uid === uid);
+    if (own) clubs.unshift(own);
+  }
+  let found = null;
+  for (const club of clubs) {
+    const view = await app.must("club_sale_shares", { club: club.uid });
+    if (view.owed.length + view.carried.length > 0) {
+      found = { club, view };
+      break;
+    }
+  }
+  if (!found) {
+    report.skip("the sell-on clauses", `none of ${clubs.length} clubs has any, or this build's layout does not place them`);
+    return;
+  }
+  const { club, view } = found;
+  const seen = probeShares(probe, club.uid);
+  const sorted = (keys) => JSON.stringify([...keys].sort());
+  report.check(`the probe reads the shares ${club.name} is owed as the app does`,
+    sorted(view.owed.map(shareKey)) === sorted(seen.owed), seen.owed.join(", ") || "none");
+  report.check(`and those its players carry`,
+    sorted(view.carried.map(shareKey)) === sorted(seen.carried), seen.carried.join(", ") || "none");
+  report.check("each with a club owed and a percentage",
+    [...view.owed, ...view.carried].every(({ share }) => share.clubUid > 0 && share.percentage >= 1 && share.percentage <= 100));
+  const first = view.carried[0] ?? view.owed[0];
+  const details = await app.must("player_details", { uid: first.player.uid });
+  report.check(`${first.player.name}'s profile lists his share`,
+    (details.saleShares ?? []).some((share) => share.clubUid === first.share.clubUid && share.percentage === first.share.percentage),
+    JSON.stringify(details.saleShares));
+
+  await app.openClub(club.name, club.uid);
+  const tab = `[...document.querySelectorAll(".profile-tabs [role=tab]")].filter(${SHOWN}).find((t) => t.textContent.trim() === "Overview")`;
+  await app.click(tab, "the Overview tab");
+  await app.waitFor(SELL_ON, `${club.name}'s sell-on clauses`, 60000);
+  const total = view.owed.length + view.carried.length;
+  const folded = await app.js(`({ open: ${SELL_ON}.open, count: ${SELL_ON}.querySelector("summary .group-aside")?.textContent })`);
+  report.check("its Overview folds them under its finances, the heading counting them",
+    folded.open === false && Number(String(folded.count).replace(/\D/g, "")) === total, JSON.stringify(folded));
+  await app.click(`${SELL_ON}.querySelector("summary")`, "the heading of the sell-on clauses");
+  const rows = await app.js(`[...${SELL_ON}.querySelectorAll("dl")].map((list) => list.querySelectorAll(".stat").length)`);
+  const expected = [view.owed.length, view.carried.length].filter((count) => count > 0);
+  report.check("opened, it lists them: those the club is owed, then those its players carry",
+    (await app.js(`${SELL_ON}.open`)) === true && JSON.stringify(rows) === JSON.stringify(expected),
+    `${rows.join(" + ")} rows`);
+  await app.js(`${SELL_ON}.scrollIntoView({ block: "start" })`);
+  await app.shot("club-sell-on");
+  await app.press("Escape");
+}
+
+/**
  * The linked teams (#254): a B team is a club of its own to the game, whose senior team its parent club lists apart
  * from its own teams. The squad of the best known club that lists one shows it after the club's own teams, as the
  * probe's `linked-teams` reads it, with the players that club's own squad lists; and its Squad tab has a button for it,
@@ -260,6 +343,7 @@ export async function run({ app, report, probe }) {
   await finances({ app, report, probe });
   await clubDetails({ app, report, probe });
   await sponsorships({ app, report, probe });
+  await sellOnClauses({ app, report, probe });
   await linkedTeams({ app, report, probe });
 
   // The best known men's clubs all have a nation, and nearly all a league this season, of a nation.

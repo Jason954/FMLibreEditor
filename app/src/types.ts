@@ -1095,6 +1095,37 @@ export interface PlayerDetails extends PlayerSummary {
   loan: LoanDetails | null;
   /** The club he left when he last moved, and the day; null where the editor does not read it. */
   lastClub: { uid: number; name: string | null; left: FmDate | null } | null;
+  /**
+   * The shares of his next sale that clubs are owed, the sell-on clauses of the game's Finances > Clauses page; null
+   * where the editor cannot read them on this version of the game.
+   */
+  saleShares: SaleShare[] | null;
+}
+
+/** A share of a player's next sale that a club is owed: the game pays it to the club when he is next sold. */
+export interface SaleShare {
+  playerUid: number;
+  /** The club owed. */
+  clubUid: number;
+  club: string | null;
+  /** The share, in percent. */
+  percentage: number;
+  /** For a share of the profit, the fee it is measured from, in pounds; null for a share of the whole fee. */
+  over: number | null;
+}
+
+/** A share of a player's next sale, with the player, as a club's finances list it (`club_sale_shares`). */
+export interface ClubSaleShare {
+  player: PlayerSummary;
+  share: SaleShare;
+}
+
+/** The sell-on clauses that concern a club (`club_sale_shares`): empty where the editor cannot read them. */
+export interface ClubSaleShares {
+  /** The shares the club is owed, of players it sold. */
+  owed: ClubSaleShare[];
+  /** The shares its players carry, owed to other clubs. */
+  carried: ClubSaleShare[];
 }
 
 /**

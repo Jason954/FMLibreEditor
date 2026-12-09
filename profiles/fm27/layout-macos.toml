@@ -64,6 +64,12 @@ injuries = 0xF0           # pointer to the injury record; null for a player who 
 # 144,244,816, Cole Palmer 154,739,659, Florian Wirtz 122,385,266; 335 young players read -1.
 transfer_value = 0x22C
 asking_price = 0x230      # i32, pounds; -1 when not set
+# u32 pounds: what his last move cost, as the game keeps it; 0 once he moved for no fee (see layout.toml), 8 bytes
+# earlier than on Windows as the asking price is. Read on Steam build 27154886 (Apple silicon, the Arsenal save of 18
+# July 2027): of the 60 shares of the profit that 17 of the best known clubs are owed by players who left them last, 23
+# read the share's own fee here, such as Aaron Ramsdale's 18,000,000 (Arsenal to Southampton) and Cole Palmer's
+# 40,000,000 (Manchester City to Chelsea); the others are near it, as on Windows, where add-ons paid since count.
+last_fee = 0x23C
 home_reputation = 0x256   # u16
 current_reputation = 0x258
 world_reputation = 0x25A
@@ -802,3 +808,19 @@ day = 0x4C                    # the day it is played on: [u16 day of the year, f
 subs_rule = 0x3E              # u8, the rule's number
 competition_entry = 0x20      # pointer to the match's entry
 entry_competition = 0x18      # in the entry: pointer to the competition (db::COMP)
+
+# The shares of a player's next sale that clubs are owed (see layout.toml), laid out as on Windows. Read on Steam build
+# 27154886 (Apple silicon, the Arsenal save of 18 July 2027): 1,913 of them, 1,818 owed, 666 of those shares of the
+# profit. Arsenal is owed 14, among them Aaron Ramsdale's 15% of the profit over £18,000,000 (Southampton) and Noni
+# Madueke's 20% over £38,752,122 (Liverpool), and its players carry 11, such as Riccardo Calafiori's 10% to Bologna. The
+# editor uses an object only where the player's UID is there twice and the club pointer leads to a db::CLUB, and shows
+# none where the first it reads are not.
+[next_sale]
+class = "db::NEXT_SALE_PERCENTAGE_INFO"
+size = 0x28
+player = 0x08
+player_again = 0x0C
+club = 0x10
+fee = 0x18
+state = 0x20
+percentage = 0x22

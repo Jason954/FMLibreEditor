@@ -46,6 +46,8 @@ import type {
   League,
   LeaguePrizes,
   ClubSponsorships,
+  ClubSaleShares,
+  SaleShare,
   Sponsorship,
   LeaguePrizesSet,
   PrizeInput,
@@ -465,6 +467,7 @@ function details(player: PlayerSummary): PlayerDetails {
     retires: retiresOf(player.uid),
     loan: loanOf(player),
     lastClub: null,
+    saleShares: mockSaleShares().filter((share) => share.playerUid === player.uid),
     // Drawn last, so that the values above come out as before.
     morale: Math.round(7 + next() * 10),
   });
@@ -4350,6 +4353,52 @@ function mockLeague(club: ClubSummary): CompetitionPrizes | null {
   return league;
 }
 
+/** The shares of next sales the fixture players carry, made the first time they are asked for (see `mockSaleShares`). */
+let saleShares: SaleShare[] | null = null;
+
+/**
+ * The shares of next sales the fixture players carry (#334): every seventh player with a club owes one to the next
+ * fixture club after his, a share of his whole next fee or, every other time, of the profit over the fee he was bought
+ * for. So each men's club is owed some and its players carry some.
+ */
+function mockSaleShares(): SaleShare[] {
+  saleShares ??= players
+    .filter((player, at) => player.clubUid !== null && at % 7 === 1)
+    .flatMap((player, at) => {
+      const index = clubs.findIndex((club) => club.uid === player.clubUid);
+      const owed = clubs[(index + 2) % clubs.length];
+      return owed.uid === player.clubUid
+        ? []
+        : [
+            {
+              playerUid: player.uid,
+              clubUid: owed.uid,
+              club: owed.name,
+              percentage: [20, 5, 30, 50, 15, 10, 40, 25][at % 8],
+              over: at % 2 === 0 ? null : 1_000_000 * (3 + (at % 9)) + 207_536,
+            },
+          ];
+    });
+  return saleShares;
+}
+
+/** `club_sale_shares`: the shares a fixture club is owed, and those its players carry, by the players' names. */
+function mockClubSaleShares(club: number): ClubSaleShares {
+  const row = (share: SaleShare) => {
+    const player = players.find((p) => p.uid === share.playerUid);
+    return player ? [{ player, share }] : [];
+  };
+  const byName = (a: { player: PlayerSummary }, b: { player: PlayerSummary }) => a.player.name.localeCompare(b.player.name);
+  const all = mockSaleShares();
+  return {
+    owed: all.filter((share) => share.clubUid === club).flatMap(row).sort(byName),
+    carried: all
+      .filter((share) => share.clubUid !== club && players.find((p) => p.uid === share.playerUid)?.clubUid === club)
+      .flatMap(row)
+      .sort(byName),
+  };
+}
+
 /** `club_sponsorships`: made-up deals, as the game's Sponsorship screen names them; the first club's list is empty. */
 function mockSponsorships(uid: number): ClubSponsorships {
   if (clubs[0]?.uid === uid) {
@@ -5356,6 +5405,8 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return mockLeagues((args?.filter ?? {}) as ClubFilter) as T;
     case "club_sponsorships":
       return mockSponsorships(Number(args?.club)) as T;
+    case "club_sale_shares":
+      return mockClubSaleShares(Number(args?.club)) as T;
     case "league_prizes":
       return mockLeaguePrizes(Number(args?.club)) as T;
     case "set_league_prizes":

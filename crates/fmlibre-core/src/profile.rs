@@ -91,6 +91,43 @@ pub struct Layout {
     /// The game's matches (see `fixtures.rs`); only in the layouts they have been checked in.
     #[serde(default)]
     pub fixture: Option<FixtureLayout>,
+    /// The shares of players' next sales that clubs are owed (see `next_sale.rs`); only in the layouts they have been
+    /// placed in.
+    #[serde(default)]
+    pub next_sale: Option<NextSaleLayout>,
+}
+
+/// How the game keeps a share of a player's next sale that a club is owed, a sell-on clause: an object of one class
+/// (found by its name, see [`crate::rtti`]) in the slots of one of the game's pools (see `next_sale.rs` and
+/// docs/recon/fm27-transfers.md).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NextSaleLayout {
+    /// The class, as written in C++.
+    pub class: String,
+    /// Bytes per object: the slots of the pool that keeps them.
+    pub size: u64,
+    /// The player's UID, a `u32`, kept twice.
+    pub player: u64,
+    pub player_again: u64,
+    /// Pointer to the club owed (`db::CLUB`).
+    pub club: u64,
+    /// `u32` pounds: the fee a share of the profit is measured from; 0 or `0xFFFFFFFF` for a share of the whole fee.
+    pub fee: u64,
+    /// `u8`: `0xFF` while the share is owed.
+    pub state: u64,
+    /// `u8`: the share, in percent.
+    pub percentage: u64,
+}
+
+impl NextSaleLayout {
+    /// One past the last byte the editor reads of an object.
+    pub fn end(&self) -> u64 {
+        [self.player + 4, self.player_again + 4, self.club + 8, self.fee + 4, self.state + 1, self.percentage + 1]
+            .into_iter()
+            .max()
+            .unwrap_or(0)
+    }
 }
 
 /// A match the game has arranged, a friendly or a cup tie too: an object of one class (`class`, found by its name: see
@@ -865,6 +902,10 @@ pub struct PlayerLayout {
     pub last_club: Option<u64>,
     #[serde(default)]
     pub left_last_club: Option<u64>,
+    /// `u32` pounds: what his last move cost, as the game keeps it; 0 once he moved for no fee. A loan leaves it as it
+    /// was. Unset where the layout has not placed it.
+    #[serde(default)]
+    pub last_fee: Option<u64>,
     pub height: u64,
     /// `i32` pounds: his transfer value, which the game shows in the player's currency as a range starting at it
     /// while his club's scouts do not know him well; 300,000,000 when he is not for sale. Unset where the layout has
@@ -941,7 +982,12 @@ impl PlayerLayout {
         ];
         let single_bytes =
             self.attributes.values().chain(&self.gender).chain(&self.made_by_game).map(|offset| offset + 1);
-        let value = self.transfer_value.map(|offset| offset + 4).into_iter().chain(self.city_of_birth.map(|o| o + 8));
+        let value = self
+            .transfer_value
+            .map(|offset| offset + 4)
+            .into_iter()
+            .chain(self.city_of_birth.map(|o| o + 8))
+            .chain(self.last_fee.map(|o| o + 4));
         fields.into_iter().chain(single_bytes).chain(value).max().unwrap_or(0)
     }
 
@@ -2415,6 +2461,23 @@ mod tests {
         };
         assert_eq!(fixture(&parse(WINDOWS)), (Some(0x3E), Some(0x20), Some(0x18)));
         assert_eq!(fixture(&parse(MACOS)), fixture(&parse(WINDOWS)));
+    }
+
+    #[test]
+    fn next_sale_offsets() {
+        let windows: Layout = parse(WINDOWS);
+        let windows = windows.next_sale.expect("the shares of next sales");
+        let places = (windows.size, windows.player, windows.club, windows.fee, windows.state, windows.percentage);
+        assert_eq!(places, (0x28, 0x08, 0x10, 0x18, 0x20, 0x22));
+        assert_eq!(windows.end(), 0x23);
+        // Laid out on the Mac as on Windows (Steam build 27154886, Apple silicon).
+        let mac: Layout = parse(MACOS);
+        assert_eq!(mac.next_sale, Some(windows));
+        // A player's last fee, which tells a share of one who has moved on for no fee: 8 bytes earlier on the Mac, as
+        // the asking price before it and the match sharpness after it.
+        let windows_player = parse::<Layout>(WINDOWS).player;
+        assert_eq!((windows_player.last_fee, mac.player.last_fee), (Some(0x244), Some(0x23C)));
+        assert_eq!(windows_player.asking_price - mac.player.asking_price, 8);
     }
 
     /// The app shows the prize money only on the builds it was read and checked on (#123): no others until someone has.
