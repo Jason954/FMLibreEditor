@@ -179,6 +179,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "このバージョンでは次回移籍金の配分に対応していません。",
   "move.profitShare": () => "売却益の配分は1〜50%で入力してください。",
   "move.profitShareLayout": () => "このバージョンでは次回売却益の配分に対応していません。",
+  "move.bothShares": () => "ゲームが支払う次回売却時の配分は1つだけです。次回移籍金の配分か次回売却益の配分のどちらか一方を入力してください。",
   "move.outOfRange": (p) => `${p.value} は${field(p.field)}として無効な値です。${p.min}〜${p.max} の範囲で入力してください。`,
   "move.changed": () => `その後、ゲームが該当するメモリを変更しました。${reload}。`,
   "move.notApplied": () => "メモリに書き込みましたが、読み戻すと別の値が入っていました。",
@@ -2169,6 +2170,7 @@ export const ja: Strings = {
     profitShareTip: "次の移籍金が今回の移籍金を上回った分から、元のクラブがこの割合を受け取ります。",
     profitShareSummary: (percent: number) => `次回売却益の${percent}%`,
     profitShareInvalid: "売却益の配分は1〜50%で入力してください。",
+    oneShare: "ゲームが支払う配分は2つのうち1つだけです。こちらを使うにはもう一方を空にしてください。",
     arrangeFee: (amount: string) => `移籍金 ${amount}、当日にゲームが支払います`,
     arrangeContract: (wage: string, expires: string) => `契約：週${wage}、${expires}まで`,
     arrangeDoes: [

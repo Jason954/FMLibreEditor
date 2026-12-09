@@ -146,6 +146,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "Esta versão do jogo não permite dar uma parte da próxima venda.",
   "move.profitShare": () => "Introduza uma percentagem do lucro entre 1 e 50.",
   "move.profitShareLayout": () => "Esta versão do jogo não permite partilhar o lucro da próxima transferência.",
+  "move.bothShares": () => "O jogo paga apenas uma percentagem da próxima transferência: indique a da transferência ou a do lucro, não as duas.",
   "move.outOfRange": (p) => `${p.value} não é um valor válido para ${field(p.field)}: aceita de ${p.min} a ${p.max}.`,
   "loan.end": (p) => `O empréstimo tem de terminar depois da chegada dele e, no máximo, junto com o contrato: de ${dayText(p.earliest)} a ${dayText(p.latest)}.`,
   "loan.noModel": () =>
@@ -2514,6 +2515,7 @@ export const ptPT: Strings = {
     profitShareTip: "Se a próxima transferência render mais do que a atual, o clube vendedor recebe esta parte da diferença.",
     profitShareSummary: (percent: number) => `${percent}% do lucro da próxima transferência`,
     profitShareInvalid: "Introduza uma percentagem do lucro entre 1 e 50.",
+    oneShare: "O jogo paga apenas uma das duas percentagens: esvazie a outra para usar esta.",
     arrangeFee: (amount: string) => `Valor ${amount}, pago pelo jogo no dia`,
     arrangeContract: (wage: string, expires: string) => `Contrato: ${wage} por semana, até ${expires}`,
     arrangeDoes: [

@@ -387,6 +387,8 @@ pub enum MoveError {
     },
     /// This build does not place the profit percentage in the payment record.
     ProfitShareLayout,
+    /// A share of the next sale and a share of the profit on it, both: the game pays one, the share of the profit.
+    BothShares,
     /// The player has a move agreed, or an offer the selling club or he has yet to answer.
     DealUnderWay,
     /// A loan must end after the day he joins, and no later than his contract: between these days, as numbers like
@@ -561,6 +563,9 @@ impl fmt::Display for MoveError {
             MoveError::SellOnLayout => f.write_str("this game build does not support a share of the next sale"),
             MoveError::ProfitShare { percent } => write!(f, "the profit share must be between 1% and 50%, got {percent}%"),
             MoveError::ProfitShareLayout => f.write_str("this game build does not support a share of the profit on the next sale"),
+            MoveError::BothShares => f.write_str(
+                "the game pays one share of the next sale: give a share of the fee or one of the profit, not both",
+            ),
             MoveError::DealUnderWay => f.write_str("the player already has a move agreed, or an offer not yet answered"),
             MoveError::LoanEnd { earliest, latest } => write!(
                 f,
@@ -648,6 +653,7 @@ impl Coded for MoveError {
             MoveError::SellOnLayout => "move.sellOnLayout",
             MoveError::ProfitShare { .. } => "move.profitShare",
             MoveError::ProfitShareLayout => "move.profitShareLayout",
+            MoveError::BothShares => "move.bothShares",
             MoveError::DealUnderWay => "arrange.underWay",
             MoveError::LoanEnd { .. } => "loan.end",
             MoveError::NoLoanModel => "loan.noModel",

@@ -1023,6 +1023,10 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
     contract?.expires ? formatDate(contract.expires) : null,
   );
 
+  // The game pays one share of the next sale (where an offer holds both, the share of the profit alone): while one input
+  // holds something, the other is off.
+  const sellOnGiven = sellOnText !== "" || badSellOnInput;
+  const profitShareGiven = profitShareText !== "" || badProfitShareInput;
   const shareInputs = [
     {
       key: "sell-on",
@@ -1033,6 +1037,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
       percent: sellOn,
       value: sellOnText,
       invalid: invalidSellOn,
+      off: profitShareGiven && !sellOnGiven,
       setValue: setSellOnText,
       setBadInput: setBadSellOnInput,
     },
@@ -1045,6 +1050,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
       percent: profitShare,
       value: profitShareText,
       invalid: invalidProfitShare,
+      off: sellOnGiven && !profitShareGiven,
       setValue: setProfitShareText,
       setBadInput: setBadProfitShareInput,
     },
@@ -1387,7 +1393,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
                           ? { status: "same" }
                           : { status: "changed", value: share.percent };
                       return (
-                        <div key={share.key} className="move-term" data-tip={share.tip}>
+                        <div key={share.key} className="move-term" data-tip={share.off ? text.oneShare : share.tip}>
                           <label htmlFor={id(share.key)}>{share.label}</label>
                           <span className="move-money">
                             <input
@@ -1399,6 +1405,7 @@ function MoveDialog({ player, kind, contract, onMoved, onClose }: MoveDialogProp
                               step={1}
                               value={share.value}
                               readOnly={moving}
+                              disabled={share.off}
                               aria-invalid={share.invalid || undefined}
                               aria-describedby={share.invalid ? id(share.key + "-note") : undefined}
                               onChange={(e) => {

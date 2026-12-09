@@ -310,8 +310,8 @@ enum Command {
         /// The fee in pounds.
         #[arg(long, default_value_t = 0)]
         fee: i64,
-        /// The selling club's share of the next sale, from 1 to 50 percent.
-        #[arg(long, value_name = "PERCENT")]
+        /// The selling club's share of the next sale, from 1 to 50 percent. Not with --profit-share: the game pays one.
+        #[arg(long, value_name = "PERCENT", conflicts_with = "profit_share")]
         sell_on: Option<u8>,
         /// The selling club’s share of the profit on the next sale, from 1 to 50 percent.
         #[arg(long, value_name = "PERCENT")]

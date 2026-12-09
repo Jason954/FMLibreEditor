@@ -344,6 +344,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "Diese Spielversion unterstützt keine Weiterverkaufsbeteiligung.",
   "move.profitShare": () => "Gib eine Gewinnbeteiligung von 1 bis 50 % ein.",
   "move.profitShareLayout": () => "Diese Spielversion unterstützt keine Gewinnbeteiligung beim Weiterverkauf.",
+  "move.bothShares": () => "Das Spiel zahlt nur eine der beiden Beteiligungen: Geben Sie eine Beteiligung am Weiterverkauf oder eine Gewinnbeteiligung an, nicht beides.",
   "move.outOfRange": (p) =>
     `${p.value} ist kein gültiger Wert für ${field(p.field)}: Erlaubt sind ${p.min} bis ${p.max}.`,
   "move.changed": () => `Das Spiel hat diesen Speicher inzwischen geändert; ${reload}.`,
@@ -2321,6 +2322,7 @@ export const de: Strings = {
     profitShareTip: "Der abgebende Verein erhält diesen Anteil an dem Betrag, um den die nächste Ablöse die heutige übersteigt.",
     profitShareSummary: (percent: number) => `${percent} % des Gewinns beim Weiterverkauf`,
     profitShareInvalid: "Gib eine Gewinnbeteiligung von 1 bis 50 % ein.",
+    oneShare: "Das Spiel zahlt nur eine der beiden Beteiligungen: Leeren Sie das andere Feld, um dieses zu nutzen.",
     arrangeFee: (amount) => `Ablöse ${amount}, am Tag vom Spiel bezahlt`,
     arrangeContract: (wage, expires) => `Vertrag: ${wage} pro Woche bis ${expires}`,
     arrangeDoes: [

@@ -174,6 +174,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "Versi game ini tidak mendukung bagian dari penjualan berikutnya.",
   "move.profitShare": () => "Masukkan persentase keuntungan dari 1 hingga 50.",
   "move.profitShareLayout": () => "Versi game ini tidak mendukung bagi hasil keuntungan penjualan berikutnya.",
+  "move.bothShares": () => "Game hanya membayar satu bagian dari penjualan berikutnya: isi persentase penjualan atau persentase keuntungan, bukan keduanya.",
   "move.outOfRange": (p) => `${p.value} bukan nilai ${field(p.field)} yang valid: harus dari ${p.min} sampai ${p.max}.`,
   "move.changed": () => `Game sudah mengubah memori ini sejak itu; ${reload}.`,
   "move.notApplied": () => "Sudah ditulis ke memori, tetapi yang terbaca kembali berbeda.",
@@ -2155,6 +2156,7 @@ export const id: Strings = {
     profitShareTip: "Klub penjual mendapat bagian ini dari kelebihan harga jual berikutnya atas harga sekarang.",
     profitShareSummary: (percent: number) => `${percent}% dari keuntungan penjualan berikutnya`,
     profitShareInvalid: "Masukkan persentase keuntungan dari 1 hingga 50.",
+    oneShare: "Game hanya membayar salah satu dari dua persentase: kosongkan yang lain untuk memakai yang ini.",
     arrangeFee: (amount: string) => `Biaya ${amount}, dibayar game pada hari itu`,
     arrangeContract: (wage: string, expires: string) => `Kontrak: ${wage} per minggu sampai ${expires}`,
     arrangeDoes: [

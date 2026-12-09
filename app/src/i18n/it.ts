@@ -340,6 +340,7 @@ const errors: ErrorTexts = {
   "move.sellOnLayout": () => "Questa versione del gioco non supporta la percentuale sulla prossima cessione.",
   "move.profitShare": () => "Inserisci una percentuale sul guadagno da 1 a 50.",
   "move.profitShareLayout": () => "Questa versione del gioco non supporta la quota sul guadagno della prossima cessione.",
+  "move.bothShares": () => "Il gioco paga una sola percentuale sulla prossima cessione: indica quella sul totale o quella sul guadagno, non entrambe.",
   "move.outOfRange": (p) => `${p.value} non è un valore valido per ${field(p.field)}: accetta da ${p.min} a ${p.max}.`,
   "move.changed": () => `Il gioco ha cambiato quella memoria nel frattempo; ${reload}.`,
   "move.notApplied": () => "La memoria è stata scritta, ma rileggendola contiene altro.",
@@ -2284,6 +2285,7 @@ export const it: Strings = {
     profitShareTip: "Se il prossimo prezzo supera quello attuale, il club cedente riceve questa quota della differenza.",
     profitShareSummary: (percent: number) => `${percent}% del guadagno sulla prossima cessione`,
     profitShareInvalid: "Inserisci una percentuale sul guadagno da 1 a 50.",
+    oneShare: "Il gioco paga solo una delle due percentuali: svuota l'altra per usare questa.",
     arrangeFee: (amount) => `Costo ${amount}, pagato dal gioco quel giorno`,
     arrangeContract: (wage, expires) => `Contratto: ${wage} a settimana fino al ${expires}`,
     arrangeDoes: [
