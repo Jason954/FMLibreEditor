@@ -621,7 +621,7 @@ export const ptBR: Strings = {
     state_of_development: "Estado de desenvolvimento",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Orçamento de transferências",
-    "finance.wage_budget": "Orçamento salarial",
+    "finance.wage_budget": "Orçamento salarial (gasto)",
     "finance.total_wage_budget": "Orçamento salarial total",
     "stadium.capacity": "Capacidade do estádio",
     "stadium.name": "Nome do estádio",
@@ -3761,7 +3761,7 @@ export const ptBR: Strings = {
       injuryProof: "Propensão a lesões 1, condição física natural 20, resistência de pelo menos 15, lesões curadas.",
       longCareer:
         "Sem aposentadoria planejada, mais três anos de contrato, condição física natural 20, profissionalismo de pelo menos 18.",
-      richClub: "Saldo, orçamento de transferências e orçamentos salariais até o nível dos clubes mais ricos.",
+      richClub: "Saldo, orçamento de transferências e orçamento salarial até o nível dos clubes mais ricos.",
       topFacilities: "As cinco instalações em 20.",
     },
     tooOld: (oldest: number) => `Para jogadores de ${oldest} anos ou menos`,

@@ -690,7 +690,7 @@ export const id: Strings = {
     state_of_development: "Tingkat perkembangan",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Anggaran transfer",
-    "finance.wage_budget": "Anggaran gaji",
+    "finance.wage_budget": "Anggaran gaji (pengeluaran)",
     "finance.total_wage_budget": "Total anggaran gaji",
     "stadium.capacity": "Kapasitas stadion",
     "stadium.name": "Nama stadion",

@@ -803,7 +803,7 @@ export const fr: Strings = {
     state_of_development: "État de développement",
     "finance.balance": "Solde",
     "finance.transfer_budget": "Budget transferts",
-    "finance.wage_budget": "Budget salarial",
+    "finance.wage_budget": "Budget salarial (dépenses)",
     "finance.total_wage_budget": "Budget salarial total",
     "stadium.capacity": "Capacité du stade",
     "stadium.name": "Nom du stade",
@@ -3591,7 +3591,7 @@ export const fr: Strings = {
       longCareer:
         "Plus de retraite prévue, contrat de trois ans de plus au moins, qualités physiques naturelles à 20, " +
         "professionnalisme à 18 au moins.",
-      richClub: "Solde, budget transferts et budgets salariaux au niveau des clubs les plus riches.",
+      richClub: "Solde, budget transferts et budget salarial au niveau des clubs les plus riches.",
       topFacilities: "Les cinq infrastructures à 20.",
     },
     tooOld: (oldest: number) => `Pour les joueurs de ${oldest} ans ou moins`,

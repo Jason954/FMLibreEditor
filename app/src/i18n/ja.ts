@@ -709,7 +709,7 @@ export const ja: Strings = {
     state_of_development: "発展状況",
     "finance.balance": "残高",
     "finance.transfer_budget": "移籍予算",
-    "finance.wage_budget": "給与予算",
+    "finance.wage_budget": "給与予算（支出）",
     "finance.total_wage_budget": "給与予算の総額",
     "stadium.capacity": "スタジアム収容人数",
     "stadium.name": "スタジアム名",

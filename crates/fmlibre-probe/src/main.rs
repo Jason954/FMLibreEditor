@@ -7133,18 +7133,15 @@ fn scout(
     let uid = club.or_else(|| human.first().copied()).context("no club given and no human manager with a club")?;
     let club = clubs.get(uid).with_context(|| format!("no club with UID {uid}"))?;
     let finances = session.club_details(club)?.and_then(|details| details.finances);
-    let buyer = Buyer {
-        club,
-        transfer_budget: finances.map(|f| i64::from(f.transfer_budget)),
-        wage_budget: finances.map(|f| i64::from(f.wage_budget)),
-    };
+    let buyer = Buyer::new(club, finances);
     let name = |uid: Option<u32>| uid.and_then(|uid| players.get(uid)).map_or("-", |p| p.name.as_str());
     println!(
-        "{}: transfer budget {:?}, wage budget {:?}, wage room {:?} a week",
+        "{}: transfer budget {:?}, wage budget {:?}, wage spending {:?}, wage room {:?} a week",
         club.name,
         buyer.transfer_budget,
         buyer.wage_budget,
-        session.wage_room(&buyer, &players)
+        buyer.wage_spending,
+        buyer.wage_room()
     );
 
     if tactics {
@@ -7823,8 +7820,8 @@ fn club(session: &Session, uid: u32) -> Result<()> {
     println!("  facilities     {}", facilities.join(", "));
     match &d.finances {
         Some(f) => println!(
-            "  finances       balance £{}, transfer budget £{}, wage budget £{} p/w (total £{}), ticket £{:.0}",
-            f.balance, f.transfer_budget, f.wage_budget, f.total_wage_budget, f.ticket_price
+            "  finances       balance £{}, transfer budget £{}, wage budget £{} p/w (spending £{}), ticket £{:.0}",
+            f.balance, f.transfer_budget, f.total_wage_budget, f.wage_budget, f.ticket_price
         ),
         None => println!("  finances       not kept for this club"),
     }
