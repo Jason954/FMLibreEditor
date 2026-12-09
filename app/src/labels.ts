@@ -342,6 +342,9 @@ export const recipeText = strings.recipes;
 /** A player's development: the Development tab of his profile, the note under his abilities, a squad's changes. */
 export const progressText = strings.progress;
 
+/** Development speed: the select in the Development tab, a squad and a national team (see `DevelopmentSpeed`). */
+export const developmentText = strings.development;
+
 /** The command palette and the keyboard shortcuts (see `CommandPalette` and `shortcuts.ts`). */
 export const paletteText = strings.palette;
 

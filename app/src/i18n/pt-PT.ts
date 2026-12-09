@@ -1843,6 +1843,7 @@ export const ptPT: Strings = {
       stadiums: (names: string) => `Nomes de estádios: ${names}`,
       boosted: (names: string) => `Reforço para o jogo: ${names}`,
       putBack: (names: string) => `Fim do reforço: ${names}`,
+      development: (names: string) => `Velocidade de evolução: ${names}`,
       putBackTitle: "Atributos de volta ao que eram",
       /** After the first few names. */
       more: (count: number) => `e mais ${format(count)}`,
@@ -3812,6 +3813,27 @@ export const ptPT: Strings = {
    * The command palette (`CommandPalette`): one box that finds players, staff, clubs and the app's commands. The
    * keyboard shortcuts (`shortcuts.ts`) take their key names from here.
    */
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Velocidade de evolução",
+    normal: "Normal",
+    times: (speed: number) => `×${speed}`,
+    mixed: "Misto",
+    title: "Cada aumento de CA dado pelo jogo vale tantas vezes, até à POT, com a app aberta",
+    info: {
+      label: "Como funciona a velocidade de evolução?",
+      note:
+        "Quando o jogo aumenta a capacidade atual de um jogador, a app multiplica o aumento pela velocidade, até ao " +
+        "potencial dele. O jogo distribui-o pelos atributos no passo de evolução seguinte, cerca de uma vez por mês. " +
+        "Funciona com a app aberta e ligada e é memorizado para este jogo gravado.",
+    },
+    set: (count: number, speed: number) => `Velocidade de evolução ×${speed} para ${playerCount(count)}`,
+    normalAgain: (count: number) => `Evolução normal para ${playerCount(count)}`,
+    tagTitle: (speed: number) => `Evolui ${speed} vezes mais depressa com a app aberta`,
+    nationLabel: "Velocidade de evolução dos jogadores",
+    nationTitle: (count: number) => `Vale para ${playerCount(count)} da nação no jogo, onde quer que joguem`,
+  },
+
   palette: {
     button: "Pesquisar",
     title: "Pesquisar ou executar um comando",

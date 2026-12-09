@@ -1748,6 +1748,7 @@ export const it: Strings = {
       stadiums: (names) => `Nomi degli stadi: ${names}`,
       boosted: (names) => `Potenziati per la partita: ${names}`,
       putBack: (names) => `Potenziamento finito: ${names}`,
+      development: (names) => `Ritmo di sviluppo: ${names}`,
       putBackTitle: "Attributi tornati com'erano",
       more: (count) => `e altri ${format(count)}`,
       waiting: (count) =>
@@ -3555,6 +3556,27 @@ export const it: Strings = {
     offTitle: "Nessuna registrazione per questo salvataggio",
     offText:
       "L'app tiene le registrazioni per un salvataggio in cui controlli un allenatore, su una versione del gioco i cui dati superano i suoi controlli.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Ritmo di sviluppo",
+    normal: "Normale",
+    times: (speed) => `×${speed}`,
+    mixed: "Misto",
+    title: "Ogni aumento di AA dato dal gioco conta altrettante volte, fino ad AP, con l'app aperta",
+    info: {
+      label: "Come funziona il ritmo di sviluppo?",
+      note:
+        "Quando il gioco aumenta l'abilità attuale di un giocatore, l'app moltiplica l'aumento per il ritmo, fino al " +
+        "suo potenziale. Il gioco lo distribuisce sui suoi attributi al successivo passo di sviluppo, circa una volta " +
+        "al mese. Funziona con l'app aperta e collegata e viene ricordato per questo salvataggio.",
+    },
+    set: (count, speed) => `Ritmo di sviluppo ×${speed} per ${playerCount(count)}`,
+    normalAgain: (count) => `Sviluppo normale per ${playerCount(count)}`,
+    tagTitle: (speed) => `Si sviluppa ${speed} volte più in fretta con l'app aperta`,
+    nationLabel: "Ritmo di sviluppo dei suoi giocatori",
+    nationTitle: (count) => `Riguarda ${playerCount(count)} della nazione nel gioco, ovunque giochino`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

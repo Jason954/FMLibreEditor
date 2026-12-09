@@ -1696,6 +1696,7 @@ export const ko: Strings = {
       stadiums: (names) => `경기장 이름: ${names}`,
       boosted: (names) => `경기용 강화: ${names}`,
       putBack: (names) => `강화 종료: ${names}`,
+      development: (names) => `성장 속도: ${names}`,
       putBackTitle: "능력치가 원래대로 돌아왔습니다",
       more: (count) => `외 ${format(count)}개`,
       waiting: (count) =>
@@ -3427,6 +3428,25 @@ export const ko: Strings = {
     offTitle: "이 저장 파일에는 기록이 없습니다",
     offText:
       "앱은 직접 조종하는 감독이 있는 저장 파일에서, 데이터가 앱의 검사를 통과하는 게임 버전일 때 기록을 남깁니다.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "성장 속도",
+    normal: "보통",
+    times: (speed) => `×${speed}`,
+    mixed: "혼합",
+    title: "게임이 올려 주는 현재 능력 상승분이 앱이 켜져 있는 동안 PA까지 이 배수로 적용됩니다",
+    info: {
+      label: "성장 속도는 어떻게 작동하나요?",
+      note:
+        "게임이 선수의 현재 능력을 올리면 앱이 그 상승분에 속도를 곱해 잠재력까지 반영합니다. 게임은 다음 성장 단계(월 1회 정도)에 능력치로 나눕니다. 앱이 켜져 있고 연결된 동안만 작동하며, 이 세이브에 대해 기억됩니다.",
+    },
+    set: (count, speed) => `${playerCount(count)}의 성장 속도를 ×${speed}로 설정했습니다`,
+    normalAgain: (count) => `${playerCount(count)}의 성장을 보통으로 되돌렸습니다`,
+    tagTitle: (speed) => `앱이 켜져 있는 동안 ${speed}배 빠르게 성장합니다`,
+    nationLabel: "소속 선수 성장 속도",
+    nationTitle: (count) => `게임 속 이 국가의 ${playerCount(count)}에게 적용(소속팀 무관)`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

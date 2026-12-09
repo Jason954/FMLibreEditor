@@ -193,7 +193,17 @@ export interface Refrozen {
   boosted: string[];
   /** The players whose attributes went back as they were, the day of their boost being over. */
   putBack: string[];
+  /** The players whose development is sped up again (see `set_development_speed`). */
+  development: string[];
   waiting: number;
+}
+
+
+/** How the players of a nation develop (see `nation_development`): how many the lists hold, and how many of them have
+ * each development speed the app gives, by speed; those at the game's own pace are left out. */
+export interface NationDevelopment {
+  players: number;
+  speeds: Record<string, number>;
 }
 
 /** What freezing a player holds: his attributes, his energy and match sharpness ("fitness"), or his position ratings. */
@@ -1467,6 +1477,8 @@ export interface SquadPlayer extends PlayerSummary {
   positionsFrozen: boolean;
   /** Whether his attributes are at their best until the game's day is over (see `boost_team`). */
   boosted: boolean;
+  /** His development speed, when the app speeds it up (see `set_development_speed`); null at the game's own pace. */
+  developmentSpeed: number | null;
 }
 
 /** A team's two captaincies. */
