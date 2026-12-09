@@ -1521,12 +1521,14 @@ const BUILDS: &[&str] = &[
     include_str!("../../../profiles/fm27/gamepass-0.9.2435.0.toml"),
     include_str!("../../../profiles/fm27/gamepass-0.9.2524.0.toml"),
     include_str!("../../../profiles/fm27/gamepass-0.9.2562.0.toml"),
+    include_str!("../../../profiles/fm27/gamepass-0.9.2667.0.toml"),
     include_str!("../../../profiles/fm27/steam-26227640.toml"),
     include_str!("../../../profiles/fm27/steam-26340721.toml"),
     include_str!("../../../profiles/fm27/steam-26385295.toml"),
     include_str!("../../../profiles/fm27/steam-26577676.toml"),
     include_str!("../../../profiles/fm27/steam-26620374.toml"),
     include_str!("../../../profiles/fm27/steam-26797085.toml"),
+    include_str!("../../../profiles/fm27/steam-27154886.toml"),
     include_str!("../../../profiles/fm27/steam-26227640-macos-x86_64.toml"),
     include_str!("../../../profiles/fm27/steam-26227640-macos-arm64.toml"),
     include_str!("../../../profiles/fm27/steam-26340721-macos-x86_64.toml"),
@@ -2100,6 +2102,49 @@ mod tests {
         assert_eq!(update.tactics_manager, update.retirement_manager.map(|rva| rva + 0xD0));
         assert_eq!(update.training_manager, steam.training_manager.map(|rva| rva + 0x18));
         assert_eq!(update.layout, steam.layout);
+        // The update of 9 December 2026 on Game Pass (0.9.2667.0, FM 27.2.0): the arrays and every static elsewhere,
+        // the managers' statics not as far from the players pair as before (the probe found each by its pointer), the
+        // date and the national teams' arrays as far; the objects laid out as in 0.9.2524.0 and 0.9.2562.0 but for a
+        // human manager's club in the training manager's object, 0x20 further on.
+        let fingerprint = PluginFingerprint::Pe { size_of_image: 0x1758_7000, link_timestamp: 0x6B13_23E5 };
+        let fm272 = profile_for(fingerprint).expect("Game Pass 0.9.2667.0 profile");
+        assert_eq!((fm272.storefront, fm272.package_version.as_deref()), (Storefront::GamePass, Some("0.9.2667.0")));
+        assert_eq!(fm272.arrays.players, 0x545_ECF8);
+        assert_eq!(
+            (fm272.arrays.staff, fm272.arrays.clubs),
+            (fm272.arrays.players + 0x48, fm272.arrays.players + 0x1B8)
+        );
+        assert_eq!(fm272.current_date, Some(0x540_19E0));
+        assert_eq!(fm272.retirement_manager, Some(fm272.arrays.players - 0xD148));
+        assert_eq!(fm272.game_ui, Some(fm272.arrays.players + 0xBC0));
+        assert_eq!(fm272.tactics_manager, fm272.retirement_manager.map(|rva| rva + 0xB0));
+        assert_eq!(fm272.training_manager, Some(0x544_E420));
+        let national = fm272.national_teams.expect("the national teams' arrays");
+        assert_eq!((national.men, national.women), (fm272.arrays.players + 0xA8, fm272.arrays.players + 0xC0));
+        assert_eq!((fm272.prize_money, fm272.sponsorships, fm272.squad_rules), (true, true, true));
+        let mut moved = fm272.layout.clone();
+        assert_eq!(moved.0.remove("familiarity").and_then(|fields| fields.get("club").copied()), Some(0x98));
+        assert_eq!(moved, profile.layout);
+        // The same update on Steam (build 27154886): every static elsewhere, the game's own object as far past the
+        // players pair and the tactics manager's static as far past the retirement manager's as on Game Pass; the
+        // objects laid out as there.
+        let fingerprint = PluginFingerprint::Pe { size_of_image: 0x17FC_C000, link_timestamp: 0x6B13_2166 };
+        let steam272 = profile_for(fingerprint).expect("Steam build 27154886 profile");
+        assert_eq!((steam272.storefront, steam272.package_version.as_deref()), (Storefront::Steam, None));
+        assert_eq!(steam272.arrays.players, 0x58D_86C8);
+        assert_eq!(
+            (steam272.arrays.staff, steam272.arrays.clubs),
+            (steam272.arrays.players + 0x48, steam272.arrays.players + 0x1B8)
+        );
+        assert_eq!(steam272.current_date, Some(0x588_3560));
+        assert_eq!(steam272.retirement_manager, Some(steam272.arrays.players - 0xBEA8));
+        assert_eq!(steam272.game_ui, Some(steam272.arrays.players + 0xBC0));
+        assert_eq!(steam272.tactics_manager, steam272.retirement_manager.map(|rva| rva + 0xB0));
+        assert_eq!(steam272.training_manager, Some(0x58C_9090));
+        let national = steam272.national_teams.expect("the national teams' arrays");
+        assert_eq!((national.men, national.women), (steam272.arrays.players + 0xA8, steam272.arrays.players + 0xC0));
+        assert_eq!((steam272.prize_money, steam272.sponsorships, steam272.squad_rules), (true, true, true));
+        assert_eq!(steam272.layout, fm272.layout);
         // The Windows layout walks MSVC's maps; the Mac's does not say, and walks libc++'s.
         let familiarity = layout.familiarity.as_ref().expect("the Windows layout places familiarity");
         assert_eq!((familiarity.tree, layout.tactics.as_ref().map(|t| t.tree)), (Tree::Msvc, Some(Tree::Msvc)));
@@ -2286,11 +2331,13 @@ mod tests {
                 "FM27 0.9.2435.0 (Game Pass)",
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26385295 (27.0.1)",
                 "FM27 Steam build 26577676",
                 "FM27 Steam build 26620374",
                 "FM27 Steam build 26797085",
+                "FM27 Steam build 27154886",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Intel)",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
                 "FM27 Steam build 26577676 (macOS, Intel)",
@@ -2384,6 +2431,7 @@ mod tests {
                 "FM27 0.9.2435.0 (Game Pass)",
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26340721 (27.0.0, macOS, Apple silicon)",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
@@ -2392,6 +2440,7 @@ mod tests {
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
+                "FM27 Steam build 27154886",
             ]
         );
     }
@@ -2399,7 +2448,8 @@ mod tests {
     /// The app shows a club's sponsorship deals only on the builds they were read on (#114): the Windows build the
     /// issue's reports are from, the three Mac builds they were matched to the game's screen on, Game Pass 0.9.2524.0,
     /// where the deals of 90 clubs were read, 0.9.2562.0, which reads them as 0.9.2524.0 does, and Steam build
-    /// 26797085 on Windows, the same FM 27.1.1, matched to the game's screen.
+    /// 26797085 on Windows, the same FM 27.1.1, matched to the game's screen. Of FM 27.2.0, Game Pass 0.9.2667.0 was
+    /// matched to the game's screen, and Steam build 27154886 read the same save's deals alike.
     #[test]
     fn sponsorships_are_shown_only_on_the_builds_they_were_checked_on() {
         let mut checked: Vec<String> =
@@ -2410,11 +2460,13 @@ mod tests {
             [
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085",
-                "FM27 Steam build 26797085 (macOS, Apple silicon)"
+                "FM27 Steam build 26797085 (macOS, Apple silicon)",
+                "FM27 Steam build 27154886"
             ]
         );
         assert!(layout_for(27).is_some_and(|layout| layout.sponsorship.is_some()));
@@ -2424,7 +2476,9 @@ mod tests {
     /// screens: Game Pass 0.9.2524.0, where the Süper Lig's were changed and seen in the game, and the Apple silicon
     /// half of Steam build 26620374, where the Premier League's were, and of build 26797085, where they read the same
     /// on the same save. The Intel halves were not run. Game Pass 0.9.2562.0 read the same save's rules as 0.9.2524.0
-    /// did, and Steam build 26797085 on Windows, the same FM 27.1.1, was matched to the game's screens.
+    /// did, and Steam build 26797085 on Windows, the same FM 27.1.1, was matched to the game's screens. Of FM 27.2.0,
+    /// Game Pass 0.9.2667.0's Serie A rules were matched to its Competition Stages page, and Steam build 27154886 read
+    /// the same save's rules alike.
     #[test]
     fn squad_rules_are_shown_only_on_the_builds_they_were_checked_on() {
         let checked: Vec<String> =
@@ -2434,7 +2488,9 @@ mod tests {
             [
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26797085",
+                "FM27 Steam build 27154886",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)"
             ]
@@ -2462,8 +2518,10 @@ mod tests {
             [
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26620374",
                 "FM27 Steam build 26797085",
+                "FM27 Steam build 27154886",
                 "FM27 (Epic Games Store)"
             ]
         );
@@ -2504,6 +2562,30 @@ mod tests {
                 "{}",
                 profile.name
             );
+            let (f, g) = (
+                laid.familiarity.as_ref().expect("the layout places familiarity"),
+                layout.familiarity.as_ref().expect("the layout places familiarity"),
+            );
+            assert_eq!(
+                (f.club, f.managers, f.players, f.person, f.history),
+                (at("familiarity", "club", g.club), g.managers, g.players, g.person, g.history),
+                "{}",
+                profile.name
+            );
+        }
+        // The update of 9 December 2026 moved a human manager's club in the training manager's object 0x20 on, past two
+        // more maps: only its profiles say so.
+        let familiarity_moved: Vec<String> = built_in_profiles()
+            .filter(|profile| profile.layout.0.get("familiarity").is_some_and(|fields| fields.contains_key("club")))
+            .map(|profile| profile.name)
+            .collect();
+        assert_eq!(familiarity_moved, ["FM27 0.9.2667.0 (Game Pass)", "FM27 Steam build 27154886"]);
+        #[cfg(windows)]
+        for name in &familiarity_moved {
+            let profile = built_in_profiles().find(|profile| &profile.name == name).expect("a profile");
+            let laid = layout_of(27, &profile.layout).expect("FM27 layout");
+            assert_eq!(laid.familiarity.map(|f| f.club), Some(0x98), "{name}");
+            assert_eq!(layout.familiarity.as_ref().map(|f| f.club), Some(0x78));
         }
         // On Windows: the new builds' places, 4 and 8 bytes past the old ones.
         #[cfg(windows)]
@@ -2610,7 +2692,7 @@ mod tests {
     #[test]
     fn every_override_is_a_field_a_check_guards() {
         // The field, and what keeps it from being read from the wrong place.
-        const GUARDED: [(&str, &str, &str); 3] = [
+        const GUARDED: [(&str, &str, &str); 4] = [
             ("club_finance", "corporate", "finances_look_real: the whole record looks real, corporate facilities 1-20"),
             (
                 "tactics",
@@ -2618,6 +2700,11 @@ mod tests {
                 "Session::tactic_in_use: the list of a PREPARED_TACTICS_CREATOR_ARRAY, by its vtable",
             ),
             ("tactics", "current", "Session::tactic_in_use: within that list, as far after it as the class keeps it"),
+            (
+                "familiarity",
+                "club",
+                "training_keeper: a human manager's entry is his club's only where it points at it",
+            ),
         ];
         for profile in built_in_profiles() {
             for (section, fields) in &profile.layout.0 {

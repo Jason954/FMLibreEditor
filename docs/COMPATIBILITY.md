@@ -36,6 +36,7 @@ works from the release after it.
 
 | Version | Prize money | Sponsorship deals | Squad rules | National teams |
 | --- | --- | --- | --- | --- |
+| 0.9.2667.0 | yes | yes | yes | yes |
 | 0.9.2562.0 | yes | yes | yes | yes |
 | 0.9.2524.0 | yes | yes | yes | yes |
 | 0.9.2435.0 | yes | – | – | yes |
@@ -46,6 +47,7 @@ works from the release after it.
 
 | Build | Prize money | Sponsorship deals | Squad rules | National teams |
 | --- | --- | --- | --- | --- |
+| 27154886 | yes | yes | yes | yes |
 | 26797085 | yes | yes | yes | yes |
 | 26620374 | yes | – | – | yes |
 | 26577676 | yes | – | – | yes |
