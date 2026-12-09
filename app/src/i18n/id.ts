@@ -879,6 +879,7 @@ export const id: Strings = {
     clauseExpiresAfter: (days: number) => `berakhir ${format(days)} hari setelah tanda tangan`,
     clauseProfitShare: (percent: string, amount: string) => `${percent} dari laba di atas ${amount}`,
     clauseWage: (amount: string) => `${amount} per minggu`,
+    saleShareTitle: (club: string) => `Dibayarkan kepada ${club} pada transfer berikutnya`,
     moraleTitle: "Kebahagiaan keseluruhan di game: puas di 10, sedikit senang di 11, sangat senang di 15 dan 20",
     jadednessTitle:
       "Seberapa letih dia karena bermain: -500 berarti sepenuhnya segar, dan makin tinggi, makin dia butuh istirahat",
@@ -1121,6 +1122,9 @@ export const id: Strings = {
     noFinances: "FM hanya menyimpan keuangan klub di liga yang dimainkan.",
     freeze: "Bekukan uang",
     freezeNote: "Saldo tidak turun selama aplikasi terbuka dan terhubung; pemasukan tetap dihitung",
+    sellOnClauses: "Klausul jual kembali",
+    sellOnOwed: "Untuk klub ini",
+    sellOnCarried: "Untuk klub lain",
 
     stadium: "Stadion",
     capacity: "Kapasitas",

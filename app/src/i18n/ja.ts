@@ -901,6 +901,7 @@ export const ja: Strings = {
     clauseExpiresAfter: (days: number) => `契約から${format(days)}日後に失効`,
     clauseProfitShare: (percent: string, amount: string) => `${amount}を超える利益の${percent}`,
     clauseWage: (amount: string) => `週${amount}`,
+    saleShareTitle: (club: string) => `次回の移籍時に${club}が受け取る`,
     moraleTitle: "ゲームでの総合的な満足度：10で「満足」、11で「やや幸せ」、15と20で「非常に幸せ」",
     jadednessTitle: "試合出場による疲労の蓄積：-500で完全に休養済み、高いほど休養が必要です",
     noInjuries: "負傷なし",
@@ -1144,6 +1145,9 @@ export const ja: Strings = {
     noFinances: "FM はプレー中のリーグに所属するクラブの財務しか保持していません。",
     freeze: "資金を固定",
     freezeNote: "アプリを開いて接続している間、残高は減りません。収入は加算されます",
+    sellOnClauses: "再売却条項",
+    sellOnOwed: "このクラブが受け取る分",
+    sellOnCarried: "他クラブが受け取る分",
 
     // Stadium
     stadium: "スタジアム",

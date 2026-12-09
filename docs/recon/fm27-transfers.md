@@ -282,6 +282,39 @@ In the June 2032 Game Pass save, Rayan Cherki’s £10M transfer from Manchester
 him to Bayern for £30M, Manchester City received £10M, half of the £20M profit, plus £450,000 in solidarity.
 The game’s own offers can hold either share or both.
 
+When the game makes the move, the obligation also becomes an object of its own, a `db::NEXT_SALE_PERCENTAGE_INFO`
+(#334), which the game keeps for years after the offer is gone, in the 0x28-byte slots of one of its pools (see
+`object_pool.rs`). It is what the game's Finances > Clauses page lists as a Sell On Clause. Read on the same save on
+1 July 2032, found by its class name and read through the pool (the probe's `next-sale`, and `instances` before it):
+
+| Offset | Type | Meaning |
+| --- | --- | --- |
+| `+0x08`, `+0x0C` | u32 | the player's UID, twice in every one of them |
+| `+0x10` | ptr | the club owed (`db::CLUB`) |
+| `+0x18` | u32 | pounds: for a share of the profit, the fee it is measured from; 0 or `0xFFFFFFFF` for a share of the whole fee |
+| `+0x1C` | u32 | not known: 0 on most, `0xFFFFFFFF` on some, the fee again on a few |
+| `+0x20` | u8 | `0xFF` while the share is owed; 62 once it was paid on a sale; mostly 1 to 61 on the rest |
+| `+0x22` | u8 | the share, in percent |
+| `+0x23` | u8 | not known: on some that are no longer owed |
+
+The arranged moves of these tests each left one, owed to Manchester City, which read 62 once the onward sale to Bayern
+was made: Anderson 25 % (`+0x18` 0), Doku 20 % (0), Cherki 50 % of the profit (£10,000,000), and Joško Gvardiol, sold
+the same way, 40 % of the profit (£15,000,000). The save held 3,884 of them, 3,235 owed. The five owed that concern
+Empoli, the human manager's club, are what its Clauses page listed as sell-on clauses, and no more: owed to Empoli,
+Edoardo Biondini (Juventus, 20 % of the profit over £5,943,657, which the page words as "Signed for €7M"), Bogdan Popov
+(Raków, 20 % over £652,937, "Signed for €750K") and Gianluca Bicchierini (Parma, 5 % of the next fee); on its own
+players, Filippo Distefano (50 % to Fiorentina) and Stiven Shpendi (30 % to Cesena), whose `+0x18` holds `0xFFFFFFFF`
+and whom the page words as shares of the next fee. The page's other entries, add-ons and instalments of transfers and a
+player's own sell-on clause (contract kinds 8 and 9), are kept elsewhere. A slot the game frees keeps the object's bytes
+after its first word, which then points at the next free slot: eight objects that read 0 at `+0x20` were freed that way
+while the game stood on the same day.
+
+Not known yet: whether a share of the profit still counts once the player has moved on for less than its fee, or for
+none. Of the save's 1,357 owed shares of the profit, 209 belong to players whose last fee (player `+0x244`) is below it.
+Some of those have not moved since (their last club is the one owed, which they left on 13 July 2026, with a fee below
+the share's), and one left Brentford for no fee on the day the save was read. The editor shows every owed share. The
+buyout fee the Clauses page offers for some of them is not stored: the game works it out each time it shows the page.
+
 ### On the Mac
 
 Read on Steam build 26620374, Apple silicon, on the Arsenal save of 16 July 2027, which the game had just loaded:

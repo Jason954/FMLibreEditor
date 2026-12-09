@@ -29,6 +29,7 @@ import {
   type RatingRow,
 } from "./ProfileParts";
 import { ClubStaffTab } from "./ClubStaffTab";
+import { SellOnClauses } from "./SellOnClauses";
 import { SquadTab } from "./SquadTab";
 import {
   FIERCE_RIVALRY,
@@ -206,7 +207,7 @@ function ClubBody({ details, version, panel }: { details: ClubDetails; version: 
     <div className="profile-split" role="tabpanel" id={panel.id} aria-labelledby={panel.labelledBy}>
       <div className="profile-stack">
         <Facilities facilities={details.facilities} />
-        <FinancesGroup club={details.uid} finances={details.finances} />
+        <FinancesGroup club={details.uid} finances={details.finances} version={version} />
         <IncomeAndSpend periods={details.financePeriods} />
         <SponsorshipsGroup club={details.uid} version={version} />
         {details.leagueUid !== null && <LeaguePrizesGroup club={details.uid} version={version} />}
@@ -317,9 +318,9 @@ function SupporterMix({ segments }: { segments: MixSegment[] }) {
 
 /**
  * The club's money; the four amounts the editor can change are inputs while the club is edited, and the money can be
- * frozen.
+ * frozen. Under it, the sell-on clauses that concern the club, where there are any.
  */
-function FinancesGroup({ club, finances }: { club: number; finances: Finances | null }) {
+function FinancesGroup({ club, finances, version }: { club: number; finances: Finances | null; version: number }) {
   return (
     <section className="profile-group">
       <h3>{text.finances}</h3>
@@ -358,6 +359,7 @@ function FinancesGroup({ club, finances }: { club: number; finances: Finances | 
       ) : (
         <p className="note">{text.noFinances}</p>
       )}
+      <SellOnClauses club={club} version={version} />
     </section>
   );
 }

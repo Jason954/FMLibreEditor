@@ -931,6 +931,7 @@ export const ko: Strings = {
     clauseExpiresAfter: (days) => `계약 후 ${format(days)}일 뒤 만료`,
     clauseProfitShare: (percent, amount) => `${amount} 초과 이익의 ${percent}`,
     clauseWage: (amount) => `주급 ${amount}`,
+    saleShareTitle: (club) => `다음 이적 때 ${club}에 지급`,
     moraleTitle: "게임의 전반적인 만족도입니다. 10이면 만족, 11이면 약간 행복, 15와 20이면 매우 행복입니다",
     jadednessTitle: "경기를 뛰며 쌓인 피로입니다. -500은 완전히 회복된 상태이며, 높을수록 휴식이 더 필요합니다",
     noInjuries: "부상 없음",
@@ -1169,6 +1170,9 @@ export const ko: Strings = {
     noFinances: "FM은 플레이 중인 리그의 구단에 대해서만 재정을 보관합니다.",
     freeze: "자금 고정",
     freezeNote: "앱이 열려 있고 연결된 동안 보유 금액이 줄지 않습니다. 수입은 그대로 반영됩니다",
+    sellOnClauses: "이적 조항",
+    sellOnOwed: "이 클럽이 받는 몫",
+    sellOnCarried: "다른 클럽이 받는 몫",
 
     // Stadium
     stadium: "경기장",

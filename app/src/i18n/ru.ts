@@ -948,6 +948,7 @@ export const ru: Strings = {
     clauseExpiresAfter: (days) => `истекает через ${counted(days, "день", "дня", "дней")} после подписания`,
     clauseProfitShare: (percent, amount) => `${percent} от прибыли сверх ${amount}`,
     clauseWage: (amount) => `${amount} в неделю`,
+    saleShareTitle: (club) => `Причитается клубу ${club} при следующем трансфере`,
     moraleTitle: "Общая удовлетворённость в игре: доволен при 10, слегка рад при 11, крайне рад при 15 и 20",
     jadednessTitle: "Насколько он вымотан игрой: -500 — полностью отдохнул, и чем выше, тем больше ему нужен отдых",
     noInjuries: "Нет травм",
@@ -1188,6 +1189,9 @@ export const ru: Strings = {
     noFinances: "FM хранит финансы только для клубов из играемых лиг.",
     freeze: "Заморозить деньги",
     freezeNote: "Баланс не уменьшается, пока приложение открыто и подключено; доходы сохраняются",
+    sellOnClauses: "Условия продажи",
+    sellOnOwed: "Причитается клубу",
+    sellOnCarried: "Причитается другим клубам",
 
     stadium: "Стадион",
     capacity: "Вместимость",

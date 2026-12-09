@@ -802,3 +802,16 @@ day = 0x4C                    # the day it is played on: [u16 day of the year, f
 subs_rule = 0x3E              # u8, the rule's number
 competition_entry = 0x20      # pointer to the match's entry
 entry_competition = 0x18      # in the entry: pointer to the competition (db::COMP)
+
+# The shares of a player's next sale that clubs are owed (see layout.toml), placed as on Windows: not read on a Mac yet.
+# The editor uses an object only where the player's UID is there twice and the club pointer leads to a db::CLUB, and
+# shows none where the first it reads are not.
+[next_sale]
+class = "db::NEXT_SALE_PERCENTAGE_INFO"
+size = 0x28
+player = 0x08
+player_again = 0x0C
+club = 0x10
+fee = 0x18
+state = 0x20
+percentage = 0x22

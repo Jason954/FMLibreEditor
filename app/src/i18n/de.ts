@@ -978,6 +978,7 @@ export const de: Strings = {
       days === 1 ? "endet 1 Tag nach der Unterschrift" : `endet ${format(days)} Tage nach der Unterschrift`,
     clauseProfitShare: (percent, amount) => `${percent} des Gewinns über ${amount}`,
     clauseWage: (amount) => `${amount} pro Woche`,
+    saleShareTitle: (club) => `Steht ${club} bei seinem nächsten Transfer zu`,
     moraleTitle:
       "Die allgemeine Zufriedenheit im Spiel: „Neutral“ bei 10, „Eher zufrieden“ bei 11, äußerst zufrieden bei 15 und 20",
     jadednessTitle:
@@ -1229,6 +1230,9 @@ export const de: Strings = {
     noFinances: "FM führt Finanzen nur für Vereine in den gespielten Ligen.",
     freeze: "Geld einfrieren",
     freezeNote: "Der Kontostand sinkt nicht, solange die App geöffnet und verbunden ist; Einnahmen zählen weiterhin",
+    sellOnClauses: "Weiterverkaufsklauseln",
+    sellOnOwed: "Dem Verein zugesichert",
+    sellOnCarried: "Anderen Vereinen zugesichert",
 
     // Stadion
     stadium: "Stadion",

@@ -558,6 +558,7 @@ fmlibre-probe rules 130286 --current 1 16 --restore  # change rule 1 of this sea
 fmlibre-probe rules 11 --where --sources             # where its lists are, and what each of the nation's records holds
 fmlibre-probe rules 1301394 --current 4 30 --restore # the Champions League's: no record keeps them, so the list alone
 fmlibre-probe sponsorships 2188                      # a club's sponsorship deals: kind, term, amounts (reads only)
+fmlibre-probe next-sale 49056279                    # a player's sell-on clauses, owed or over; --club 1126 for a club's
 fmlibre-probe scan                                   # find arrays of game objects in game_plugin.dll
 fmlibre-probe refs 0x1a5a5396990 --span 0x3c8        # every pointer into an object (holders, lists, squads too)
 fmlibre-probe dump game_plugin.dll+0x1000 --len 0x100

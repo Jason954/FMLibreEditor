@@ -861,6 +861,8 @@ export const en = {
     clauseProfitShare: (percent: string, amount: string) => `${percent} of the profit over ${amount}`,
     /** The wage a clause gives from then on. */
     clauseWage: (amount: string) => `${amount} a week`,
+    /** Hover text of a share of his next sale that a club is owed, listed with his clauses. */
+    saleShareTitle: (club: string) => `Owed to ${club} when he is next sold`,
     moraleTitle: "Overall happiness in the game: content at 10, slightly happy at 11, extremely happy at 15 and 20",
     /** Hover text of jadedness, which the profile shows as stored. */
     jadednessTitle:
@@ -1175,6 +1177,13 @@ export const en = {
     /** Freezing the club's money, while the game can be written to, and what that does. */
     freeze: "Freeze money",
     freezeNote: "The balance does not go down while the app is open and connected; income still counts",
+    /**
+     * The sell-on clauses in the club's finances, as the game's Finances > Clauses page lists them: the shares of
+     * players' next sales the club is owed, and those its own players carry, owed to other clubs.
+     */
+    sellOnClauses: "Sell-on clauses",
+    sellOnOwed: "Owed to the club",
+    sellOnCarried: "Owed to other clubs",
 
     // Stadium
     stadium: "Stadium",

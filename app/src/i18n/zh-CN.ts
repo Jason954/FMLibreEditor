@@ -947,6 +947,8 @@ export const zhCN: Strings = {
     clauseProfitShare: (percent: string, amount: string) => `超过 ${amount} 的利润部分中，${percent}`,
     /** The wage a clause gives from then on. */
     clauseWage: (amount: string) => `每周 ${amount}`,
+    /** Hover text of a share of his next sale that a club is owed, listed with his clauses. */
+    saleShareTitle: (club: string) => `下次转会时归${club}所有`,
     moraleTitle: "游戏中的整体满意度：10 为满意，11 为略感开心，15 和 20 为非常开心",
     /** Hover text of jadedness, which the profile shows as stored. */
     jadednessTitle: "球员因比赛累积的疲劳；-500 表示完全恢复，数值越高越需要休息",
@@ -1251,6 +1253,13 @@ export const zhCN: Strings = {
     /** Freezing the club's money, while the game can be written to, and what that does. */
     freeze: "锁定资金",
     freezeNote: "应用保持打开并连接时，俱乐部余额不会减少；收入仍会正常计入。",
+    /**
+     * The sell-on clauses in the club's finances, as the game's Finances > Clauses page lists them: the shares of
+     * players' next sales the club is owed, and those its own players carry, owed to other clubs.
+     */
+    sellOnClauses: "附属条款",
+    sellOnOwed: "本俱乐部应得",
+    sellOnCarried: "其他俱乐部应得",
 
     // Stadium
     stadium: "球场",

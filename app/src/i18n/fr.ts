@@ -1003,6 +1003,7 @@ export const fr: Strings = {
     clauseExpiresAfter: (count) => `expire ${counted(count, "jour", "jours")} après la signature`,
     clauseProfitShare: (percent, amount) => `${percent} du bénéfice au-delà de ${amount}`,
     clauseWage: (amount) => `${amount} par semaine`,
+    saleShareTitle: (club) => `Dû à ${club} lors de son prochain transfert`,
     moraleTitle:
       "L'état d'esprit général dans le jeu\u00a0: satisfait à 10, plutôt heureux à 11, extrêmement heureux à 15 et 20",
     jadednessTitle:
@@ -1255,6 +1256,9 @@ export const fr: Strings = {
     freeze: "Bloquer l'argent",
     freezeNote:
       "Le solde ne baisse pas tant que l'application est ouverte et connectée\u00a0; les revenus comptent toujours",
+    sellOnClauses: "Clauses de revente",
+    sellOnOwed: "Dus au club",
+    sellOnCarried: "Dus à d'autres clubs",
 
     // Stade
     stadium: "Stade",

@@ -1,7 +1,9 @@
 //! Players, staff or clubs written to a file that a spreadsheet or a script reads: CSV, a row each, or JSON, an object
 //! each. What a profile holds that is worth comparing, across players, staff or clubs and over time. For a player:
 //! abilities, positions, the attributes on the 1–20 scale the game shows (or as stored, when the export asks: see
-//! `ExportHeader::stored_attributes`), personality, reputation, caps, and the contract with its clauses. For a member of staff: the job, abilities, attributes, personality, reputation and the contract. For
+//! `ExportHeader::stored_attributes`), personality, reputation, caps, the contract with its clauses, and the shares of
+//! his next sale that clubs are owed. For a member of staff: the job, abilities, attributes, personality, reputation
+//! and the contract. For
 //! a club: reputation, supporters, facilities, the stadium and the finances. Each with the in-game date they were read
 //! on. Money is in pounds, as the game keeps it. Only reads memory.
 //!
@@ -117,10 +119,13 @@ impl Session {
         out: &mut impl Write,
     ) -> io::Result<Exported> {
         let mut exported = Exported::default();
+        // The shares of the players' next sales, read once for them all (see `next_sale.rs`).
+        let shares = self.owed_sale_shares();
         let details =
             players.iter().filter_map(|player| match read_player_details(&self.process, &self.layout, player) {
-                Ok(Some(details)) => {
+                Ok(Some(mut details)) => {
                     exported.count += 1;
+                    details.sale_shares = shares.as_ref().map(|all| all.get(&player.uid).cloned().unwrap_or_default());
                     Some(details)
                 }
                 _ => {
@@ -284,6 +289,7 @@ fn csv_columns(game_date: Option<FmDate>, stored_attributes: bool) -> Columns<Pl
     columns.contract("loan_listed", |c| c.loan_listed.to_string());
     columns.contract("release_clause_gbp", |c| text(release_clause(c)));
     columns.contract("clauses", clauses_text);
+    columns.add("sell_on_clauses", |d| d.sale_shares.as_deref().map(sale_shares_text).unwrap_or_default());
     columns
 }
 
@@ -573,6 +579,20 @@ struct JsonPlayer<'a> {
     /// Pounds; none when the club has set none.
     asking_price: Option<i32>,
     contract: Option<JsonContract>,
+    /// The shares of his next sale that clubs are owed; none where the editor cannot read them.
+    sell_on_clauses: Option<Vec<JsonSaleShare<'a>>>,
+}
+
+/// A share of a player's next sale that a club is owed.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsonSaleShare<'a> {
+    club: Option<&'a str>,
+    club_uid: u32,
+    /// Percent.
+    percentage: u8,
+    /// For a share of the profit, the fee it is measured from, in pounds; none for a share of the whole fee.
+    profit_over: Option<u32>,
 }
 
 #[derive(Serialize)]
@@ -661,6 +681,17 @@ impl<'a> JsonPlayer<'a> {
                         expires: release_clause_expiry(clause, c.signed).map(iso),
                     })
                     .collect(),
+            }),
+            sell_on_clauses: d.sale_shares.as_ref().map(|shares| {
+                shares
+                    .iter()
+                    .map(|share| JsonSaleShare {
+                        club: share.club.as_deref(),
+                        club_uid: share.club_uid,
+                        percentage: share.percentage,
+                        profit_over: share.over,
+                    })
+                    .collect()
             }),
         }
     }
@@ -909,6 +940,19 @@ fn clause_text(clause: &crate::Clause, signed: Option<FmDate>) -> String {
     }
 }
 
+/// The shares of a player's next sale that clubs are owed, in words, apart by semicolons: "Manchester City: 25% of the
+/// next fee; Real Madrid: 50% of the profit over 10000000 GBP".
+fn sale_shares_text(shares: &[crate::SaleShare]) -> String {
+    let share = |share: &crate::SaleShare| {
+        let club = share.club.clone().unwrap_or_else(|| format!("Club {}", share.club_uid));
+        match share.over {
+            Some(over) => format!("{club}: {}% of the profit over {over} GBP", share.percentage),
+            None => format!("{club}: {}% of the next fee", share.percentage),
+        }
+    };
+    shares.iter().map(share).collect::<Vec<_>>().join("; ")
+}
+
 /// The kind of the sell-on clause whose amount is a threshold: the club that sold the player gets the percentage of
 /// the profit over it.
 const SELL_ON_PROFIT: u16 = 9;
@@ -1102,6 +1146,7 @@ mod tests {
             retirement_known: false,
             retires: None,
             last_club: None,
+            sale_shares: None,
             clause_room: 0,
             loan: None,
         }
@@ -1276,6 +1321,37 @@ mod tests {
         assert_eq!(cell("release_clause_gbp"), "150000000");
         assert_eq!(cell("asking_price_gbp"), "");
         assert_eq!(cell("clauses"), "Minimum fee release clause: 150000000 GBP; Yearly wage rise: 10%");
+        // The shares of his next sale were not read.
+        assert_eq!(cell("sell_on_clauses"), "");
+    }
+
+    #[test]
+    fn sell_on_clauses_in_words_and_in_json() {
+        let share = |club: &str, club_uid, percentage, over| crate::SaleShare {
+            player_uid: 28122642,
+            club_uid,
+            club: Some(club.to_owned()),
+            percentage,
+            over,
+        };
+        let shares = vec![share("Manchester City", 679, 50, Some(10_000_000)), share("Fiorentina", 1129, 25, None)];
+        assert_eq!(
+            sale_shares_text(&shares),
+            "Manchester City: 50% of the profit over 10000000 GBP; Fiorentina: 25% of the next fee"
+        );
+        let mut player = saka();
+        player.sale_shares = Some(shares);
+        let mut out = Vec::new();
+        write_json(&mut out, &header(), [player, saka()].into_iter()).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&String::from_utf8(out).unwrap()).unwrap();
+        let first = &value["players"][0]["sellOnClauses"];
+        assert_eq!(first[0]["club"], "Manchester City");
+        assert_eq!(first[0]["clubUid"], 679);
+        assert_eq!(first[0]["percentage"], 50);
+        assert_eq!(first[0]["profitOver"], 10_000_000);
+        assert!(first[1]["profitOver"].is_null());
+        // Where they could not be read: none, not an empty list.
+        assert!(value["players"][1]["sellOnClauses"].is_null());
     }
 
     #[test]
