@@ -734,7 +734,7 @@ export const zhCN: Strings = {
     state_of_development: "发展状况",
     "finance.balance": "余额",
     "finance.transfer_budget": "转会预算",
-    "finance.wage_budget": "工资预算",
+    "finance.wage_budget": "工资预算（支出）",
     "finance.total_wage_budget": "总工资预算",
     "stadium.capacity": "球场容量",
     "stadium.name": "球场名称",

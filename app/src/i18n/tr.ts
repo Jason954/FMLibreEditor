@@ -712,7 +712,7 @@ export const tr: Strings = {
     state_of_development: "Gelişmişlik durumu",
     "finance.balance": "Bakiye",
     "finance.transfer_budget": "Transfer bütçesi",
-    "finance.wage_budget": "Maaş bütçesi",
+    "finance.wage_budget": "Maaş bütçesi (harcama)",
     "finance.total_wage_budget": "Toplam maaş bütçesi",
     "stadium.capacity": "Stadyum kapasitesi",
     "stadium.name": "Stadyum adı",
@@ -3412,7 +3412,7 @@ export const tr: Strings = {
       injuryProof: "Sakatlık eğilimi 1, doğal kondisyon 20, dayanıklılık en az 15; sakatlıkları iyileşir.",
       longCareer:
         "Planlanan emeklilik kalkar, sözleşme en az 3 yıl sürer, doğal kondisyon 20, profesyonellik en az 18.",
-      richClub: "Bakiye, transfer bütçesi ve maaş bütçeleri en zengin kulüplerin düzeyine çıkar.",
+      richClub: "Bakiye, transfer bütçesi ve maaş bütçesi en zengin kulüplerin düzeyine çıkar.",
       topFacilities: "Beş tesisin hepsi 20 olur.",
     },
     tooOld: (oldest: number) => `${oldest} yaş ve altındaki oyuncular için`,

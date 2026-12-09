@@ -759,7 +759,7 @@ export const it: Strings = {
     state_of_development: "Stato di sviluppo",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Budget trasferimenti",
-    "finance.wage_budget": "Budget stipendi",
+    "finance.wage_budget": "Budget stipendi (spesa)",
     "finance.total_wage_budget": "Budget stipendi complessivo",
     "stadium.capacity": "Capienza dello stadio",
     "stadium.name": "Nome dello stadio",

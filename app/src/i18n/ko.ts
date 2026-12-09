@@ -739,7 +739,7 @@ export const ko: Strings = {
     state_of_development: "발전 상태",
     "finance.balance": "보유 금액",
     "finance.transfer_budget": "이적 예산",
-    "finance.wage_budget": "급료 예산",
+    "finance.wage_budget": "급료 예산(지출)",
     "finance.total_wage_budget": "총 급료 예산",
     "stadium.capacity": "경기장 수용 인원",
     "stadium.name": "경기장 이름",

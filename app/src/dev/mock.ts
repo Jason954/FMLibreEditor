@@ -3931,7 +3931,6 @@ const RECIPES: (RecipeInfo & {
     steps: () => [
       ["finance.balance", "atLeast", 500_000_000],
       ["finance.transfer_budget", "atLeast", 200_000_000],
-      ["finance.wage_budget", "atLeast", 6_000_000],
       ["finance.total_wage_budget", "atLeast", 6_000_000],
     ],
   },

@@ -1917,10 +1917,10 @@ export interface SquadReport {
 /** What `scouting_overview` returns. */
 export interface ScoutingOverview {
   club: ClubSummary;
-  /** Pounds; a week for the wages. */
+  /** Pounds; a week for the wages. The wage budget is the most the club's wages may come to. */
   transferBudget: number | null;
   wageBudget: number | null;
-  /** What the club can still add to its wage bill a week. */
+  /** What the club can still add to its wage bill a week: the wage budget the game has left. */
   wageRoom: number | null;
   report: SquadReport;
   positions: ScoutPosition[];

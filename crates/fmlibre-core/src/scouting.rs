@@ -9,14 +9,14 @@
 //!
 //! Everything here only reads memory.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fmt;
 
 use fmlibre_mem::{Error as MemoryError, is_user_pointer};
 use serde::{Deserialize, Serialize};
 
 use crate::clauses::RELEASE_CLAUSE;
-use crate::clubs::ClubSummary;
+use crate::clubs::{ClubSummary, Finances};
 use crate::coded::Coded;
 use crate::date::FmDate;
 use crate::details::{ATTRIBUTE_GROUPS, Clause, PERSONALITY, read_clauses};
@@ -25,7 +25,6 @@ use crate::index::SearchIndex;
 use crate::players::{PlayerIndex, PlayerSummary, club_uid_of_team};
 use crate::rtti;
 use crate::session::Session;
-use crate::squad::Loan;
 use crate::transfer::PointerList;
 
 /// What a slot holds when nobody fills it.
@@ -1321,9 +1320,30 @@ pub struct Scouted {
 #[derive(Debug, Clone)]
 pub struct Buyer<'a> {
     pub club: &'a ClubSummary,
-    /// Pounds; a week for the wages.
+    /// Pounds; a week for the wages. The wage budget is the most the club's wages may come to (the finance record's
+    /// `total_wage_budget`); the wage spending is what they come to now, as the game counts them against it (its
+    /// `wage_budget`).
     pub transfer_budget: Option<i64>,
     pub wage_budget: Option<i64>,
+    pub wage_spending: Option<i64>,
+}
+
+impl<'a> Buyer<'a> {
+    /// The club as a buyer, with its money when its finances are known.
+    pub fn new(club: &'a ClubSummary, finances: Option<Finances>) -> Self {
+        Buyer {
+            club,
+            transfer_budget: finances.map(|f| i64::from(f.transfer_budget)),
+            wage_budget: finances.map(|f| i64::from(f.total_wage_budget)),
+            wage_spending: finances.map(|f| i64::from(f.wage_budget)),
+        }
+    }
+
+    /// The wages the club can still add a week, pounds: its wage budget less what its wages come to now, the wage
+    /// budget the game has left. Below zero when the club already pays more than its budget.
+    pub fn wage_room(&self) -> Option<i64> {
+        self.wage_budget.zip(self.wage_spending).map(|(budget, spending)| budget - spending)
+    }
 }
 
 /// The attribute weights of a role, by place in [`PlayerSummary::attributes`].
@@ -1545,7 +1565,7 @@ impl Session {
         fitting_players.sort_by(|a, b| rank(b.0, &b.1).total_cmp(&rank(a.0, &a.1)));
         fitting_players.truncate(SHORTLIST);
 
-        let wage_room = self.wage_room(buyer, players);
+        let wage_room = buyer.wage_room();
         let looking = Looking { buyer, clubs, today, wage_room };
         let mut suggestions: Vec<Suggestion> = fitting_players
             .into_iter()
@@ -1588,34 +1608,6 @@ impl Session {
         }
         let team = self.process.read_u64(contract + self.layout.contract.team).ok()?;
         club_uid_of_team(&self.process, &self.layout, team)
-    }
-
-    /// The wages the club can still add a week: its wage budget less what its players earn now, pounds.
-    pub fn wage_room(&self, buyer: &Buyer<'_>, players: &PlayerIndex) -> Option<i64> {
-        buyer.wage_budget.zip(self.wage_bill(buyer.club, players)).map(|(budget, bill)| budget - bill)
-    }
-
-    /// The weekly wages of the players under contract with the club, pounds: those in its teams' lists, the ones it
-    /// has lent out too, but not those it has on loan.
-    fn wage_bill(&self, club: &ClubSummary, players: &PlayerIndex) -> Option<i64> {
-        let p = &self.layout.player;
-        let c = &self.layout.contract;
-        let teams = self.club_teams(club, players).ok()?;
-        let mut counted = HashSet::new();
-        let mut bill = 0i64;
-        for member in teams.iter().flat_map(|team| &team.players) {
-            if member.loan == Some(Loan::In) || !counted.insert(member.uid) {
-                continue;
-            }
-            let Some(player) = players.get(member.uid) else {
-                continue;
-            };
-            let contract = self.process.read_u64(player.address + p.at(p.contract, player.shift)).ok()?;
-            if is_user_pointer(contract) {
-                bill += i64::from(self.process.read_u32(contract + c.wage).ok()? as i32);
-            }
-        }
-        Some(bill)
     }
 
     pub(crate) fn suggestion(
@@ -2011,5 +2003,37 @@ mod tests {
         let asked = ScoutRequest { position: "dr".to_owned(), in_possession: Some("ifb".to_owned()), ..request };
         assert_eq!(Measure::new(&asked).expect("ifb").ip.len(), 1);
         assert!(Measure::new(&ScoutRequest { position: "xx".to_owned(), ..ScoutRequest::default() }).is_err());
+    }
+
+    #[test]
+    fn wage_room_is_the_budget_less_the_spending() {
+        let club = ClubSummary {
+            uid: 1126,
+            name: "Empoli F.C.".to_owned(),
+            short_name: None,
+            women: false,
+            reputation: None,
+            founded: None,
+            nation: None,
+            nation_uid: None,
+            league: None,
+            league_uid: None,
+            league_nation: None,
+            address: 0,
+        };
+        // Empoli on a save of FM 27.1.1: £433,501 a week of wage budget, £396,457 spent now.
+        let finances = |wage_budget, total_wage_budget| Finances {
+            balance: 25_329_954,
+            transfer_budget: 7_195_506,
+            wage_budget,
+            total_wage_budget,
+            ticket_price: 27.0,
+        };
+        let buyer = Buyer::new(&club, Some(finances(396_457, 433_501)));
+        assert_eq!((buyer.wage_budget, buyer.wage_spending), (Some(433_501), Some(396_457)));
+        assert_eq!(buyer.wage_room(), Some(37_044));
+        // A club over its budget has no room; one without finances, none known.
+        assert_eq!(Buyer::new(&club, Some(finances(450_000, 433_501))).wage_room(), Some(-16_499));
+        assert_eq!(Buyer::new(&club, None).wage_room(), None);
     }
 }

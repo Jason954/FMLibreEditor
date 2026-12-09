@@ -633,7 +633,7 @@ export const en = {
     state_of_development: "State of development",
     "finance.balance": "Balance",
     "finance.transfer_budget": "Transfer budget",
-    "finance.wage_budget": "Wage budget",
+    "finance.wage_budget": "Wage budget (spending)",
     "finance.total_wage_budget": "Total wage budget",
     "stadium.capacity": "Stadium capacity",
     "stadium.name": "Stadium name",
@@ -4011,7 +4011,7 @@ export const en = {
       injuryProof: "Injury proneness 1, natural fitness 20, stamina at least 15, injuries healed.",
       longCareer:
         "No planned retirement, three more years of contract, natural fitness 20, professionalism at least 18.",
-      richClub: "Balance, transfer budget and wage budgets up to the level of the richest clubs.",
+      richClub: "Balance, transfer budget and wage budget up to the level of the richest clubs.",
       topFacilities: "All five facilities to 20.",
     },
     /** The note of a recipe that is dimmed: the player is older than `oldest`, or his age is not known. */

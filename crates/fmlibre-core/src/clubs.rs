@@ -452,9 +452,10 @@ pub struct Finances {
     pub balance: i32,
     /// Pounds.
     pub transfer_budget: i32,
-    /// Pounds per week.
+    /// Pounds per week: not a budget but what the club's wages come to now, as the game counts them against
+    /// `total_wage_budget` (#135). The wage budget left is the difference.
     pub wage_budget: i32,
-    /// Pounds per week.
+    /// Pounds per week: the wage budget, the most the club's wages may come to.
     pub total_wage_budget: i32,
     /// Average match ticket, pounds.
     pub ticket_price: f32,

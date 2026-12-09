@@ -6265,10 +6265,10 @@ fn homegrown_rules() -> Vec<u8> {
 #[serde(rename_all = "camelCase")]
 struct ScoutingOverview {
     club: ClubSummary,
-    /// Pounds; a week for the wages.
+    /// Pounds; a week for the wages. The wage budget is the most the club's wages may come to.
     transfer_budget: Option<i64>,
     wage_budget: Option<i64>,
-    /// What the club can still add to its wage bill a week.
+    /// What the club can still add to its wage bill a week: the wage budget the game has left.
     wage_room: Option<i64>,
     report: SquadReport,
     positions: &'static [ScoutPosition],
@@ -6285,14 +6285,10 @@ fn scouting_club(connection: &Connection) -> Result<&ClubSummary, Failure> {
     connection.clubs.get(uid).ok_or_else(|| not_found(Entity::Club, uid))
 }
 
-/// The club as a buyer: its transfer budget and wage budget, pounds, when its finances can be read.
+/// The club as a buyer: its transfer budget, wage budget and wage spending, pounds, when its finances can be read.
 fn scouting_buyer<'a>(connection: &'a Connection, club: &'a ClubSummary) -> Result<Buyer<'a>, Failure> {
     let finances = connection.session.club_details(club)?.and_then(|details| details.finances);
-    Ok(Buyer {
-        club,
-        transfer_budget: finances.map(|f| i64::from(f.transfer_budget)),
-        wage_budget: finances.map(|f| i64::from(f.wage_budget)),
-    })
+    Ok(Buyer::new(club, finances))
 }
 
 /// The Scouting tab's overview, read now. Only reads memory, in well under a second.
@@ -6307,7 +6303,7 @@ fn scouting_overview(state: State<'_, AppState>) -> Result<ScoutingOverview, Fai
         club: club.clone(),
         transfer_budget: buyer.transfer_budget,
         wage_budget: buyer.wage_budget,
-        wage_room: connection.session.wage_room(&buyer, &connection.players),
+        wage_room: buyer.wage_room(),
         report,
         positions: SCOUT_POSITIONS,
         roles: ROLES,
