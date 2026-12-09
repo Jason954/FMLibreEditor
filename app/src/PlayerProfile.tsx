@@ -400,6 +400,7 @@ function ContractGroup({ details, contract }: { details: PlayerDetails; contract
         clauses={contract.clauses}
         room={details.clauseRoom}
         signed={contract.signed}
+        shares={details.saleShares}
       />
       <ConcernList uid={uid} concerns={contract.concerns} />
     </section>

@@ -841,6 +841,8 @@ export const ptPT: Strings = {
     clauseProfitShare: (percent: string, amount: string) => `${percent} do lucro acima de ${amount}`,
     /** The wage a clause gives from then on. */
     clauseWage: (amount: string) => `${amount} por semana`,
+    /** Hover text of a share of his next sale that a club is owed, listed with his clauses. */
+    saleShareTitle: (club: string) => `Vai para ${club} na próxima transferência dele`,
     moraleTitle: "Felicidade geral no jogo: satisfeito com 10, um pouco feliz com 11, extremamente feliz com 15 e 20",
     /** Hover text of jadedness, which the profile shows as stored. */
     jadednessTitle:
@@ -1151,6 +1153,13 @@ export const ptPT: Strings = {
     /** Freezing the club's money, while the game can be written to, and what that does. */
     freeze: "Congelar dinheiro",
     freezeNote: "O saldo não diminui enquanto a app está aberta e ligada; as receitas continuam a valer",
+    /**
+     * The sell-on clauses in the club's finances, as the game's Finances > Clauses page lists them: the shares of
+     * players' next sales the club is owed, and those its own players carry, owed to other clubs.
+     */
+    sellOnClauses: "Cláusulas de venda",
+    sellOnOwed: "Para o clube",
+    sellOnCarried: "Para outros clubes",
 
     // Stadium
     stadium: "Estádio",

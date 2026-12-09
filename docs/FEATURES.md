@@ -119,6 +119,10 @@ it connects again and puts it back. A value you write yourself during the boost 
   capacities: a bigger stadium alone does not bring more fans in.
 - See a club's sponsorship deals in its finances, read only: each deal by the name the game
   gives its kind, what it pays per season and in all, its term, and what a relegation changes.
+- See the sell-on clauses the game keeps, read only, also from sales years ago: in a player's
+  profile, with his contract clauses, which clubs get a share of his next fee and how much; in a
+  club's finances, the shares it is owed and those its players carry, as the game's Finances >
+  Clauses page lists them for your own club. The export has them too.
 - Change how many substitutes a league can name and use in its matches.
 - See and change a competition's squad rules in the Competitions tab: how many foreign
   players a squad may register, how many goalkeepers, how many players in all, and what a
