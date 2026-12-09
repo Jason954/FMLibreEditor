@@ -717,7 +717,7 @@ export const es: Strings = {
     state_of_development: "Estado de desarrollo",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Presupuesto de fichajes",
-    "finance.wage_budget": "Presupuesto salarial",
+    "finance.wage_budget": "Presupuesto salarial (gasto)",
     "finance.total_wage_budget": "Presupuesto salarial total",
     "stadium.capacity": "Aforo del estadio",
     "stadium.name": "Nombre del estadio",
@@ -1705,6 +1705,7 @@ export const es: Strings = {
       stadiums: (names) => `Nombres de estadio: ${names}`,
       boosted: (names) => `Potenciados para el partido: ${names}`,
       putBack: (names) => `Fin de la potenciación: ${names}`,
+      development: (names) => `Ritmo de progresión: ${names}`,
       putBackTitle: "Atributos de vuelta a como eran",
       more: (count) => `y ${format(count)} más`,
       waiting: (count) =>
@@ -3488,7 +3489,7 @@ export const es: Strings = {
       longCareer:
         "Sin retirada prevista, contrato de al menos tres años más, recuperación física a 20, profesionalidad a 18 " +
         "como mínimo.",
-      richClub: "Saldo, presupuesto de fichajes y presupuestos salariales al nivel de los clubes más ricos.",
+      richClub: "Saldo, presupuesto de fichajes y presupuesto salarial al nivel de los clubes más ricos.",
       topFacilities: "Las cinco instalaciones a 20.",
     },
     tooOld: (oldest: number) => `Para jugadores de ${oldest} años o menos`,
@@ -3537,6 +3538,27 @@ export const es: Strings = {
     offTitle: "No hay registros para esta partida",
     offText:
       "La aplicación guarda registros en las partidas en las que controlas a un entrenador y en las versiones del juego cuyos datos superan sus comprobaciones.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Ritmo de progresión",
+    normal: "Normal",
+    times: (speed) => `×${speed}`,
+    mixed: "Mixto",
+    title: "Cada subida de habilidad actual que da el juego cuenta tantas veces, hasta HP, con la app abierta",
+    info: {
+      label: "¿Cómo funciona el ritmo de progresión?",
+      note:
+        "Cuando el juego sube la habilidad actual de un jugador, la app multiplica la subida por el ritmo, hasta su " +
+        "potencial. El juego la reparte entre sus atributos en su siguiente paso de progresión, cada mes más o menos. " +
+        "Funciona con la app abierta y conectada, y se recuerda para esta partida.",
+    },
+    set: (count, speed) => `Ritmo de progresión ×${speed} para ${entityCount("player", count)}`,
+    normalAgain: (count) => `Progresión normal para ${entityCount("player", count)}`,
+    tagTitle: (speed) => `Progresa ${speed} veces más rápido con la app abierta`,
+    nationLabel: "Ritmo de progresión de sus jugadores",
+    nationTitle: (count) => `Abarca a ${entityCount("player", count)} de la nación en el juego, juegue donde juegue`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

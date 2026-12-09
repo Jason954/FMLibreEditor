@@ -621,7 +621,7 @@ export const ptBR: Strings = {
     state_of_development: "Estado de desenvolvimento",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Orçamento de transferências",
-    "finance.wage_budget": "Orçamento salarial",
+    "finance.wage_budget": "Orçamento salarial (gasto)",
     "finance.total_wage_budget": "Orçamento salarial total",
     "stadium.capacity": "Capacidade do estádio",
     "stadium.name": "Nome do estádio",
@@ -1848,6 +1848,7 @@ export const ptBR: Strings = {
       stadiums: (names: string) => `Nomes de estádios: ${names}`,
       boosted: (names: string) => `Reforço para a partida: ${names}`,
       putBack: (names: string) => `Fim do reforço: ${names}`,
+      development: (names: string) => `Velocidade de evolução: ${names}`,
       putBackTitle: "Atributos de volta ao que eram",
       /** After the first few names. */
       more: (count: number) => `e mais ${format(count)}`,
@@ -3761,7 +3762,7 @@ export const ptBR: Strings = {
       injuryProof: "Propensão a lesões 1, condição física natural 20, resistência de pelo menos 15, lesões curadas.",
       longCareer:
         "Sem aposentadoria planejada, mais três anos de contrato, condição física natural 20, profissionalismo de pelo menos 18.",
-      richClub: "Saldo, orçamento de transferências e orçamentos salariais até o nível dos clubes mais ricos.",
+      richClub: "Saldo, orçamento de transferências e orçamento salarial até o nível dos clubes mais ricos.",
       topFacilities: "As cinco instalações em 20.",
     },
     tooOld: (oldest: number) => `Para jogadores de ${oldest} anos ou menos`,
@@ -3817,6 +3818,27 @@ export const ptBR: Strings = {
    * The command palette (`CommandPalette`): one box that finds players, staff, clubs and the app's commands. The
    * keyboard shortcuts (`shortcuts.ts`) take their key names from here.
    */
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Velocidade de evolução",
+    normal: "Normal",
+    times: (speed: number) => `×${speed}`,
+    mixed: "Misto",
+    title: "Cada aumento de HA dado pelo jogo vale tantas vezes, até a POT, com o app aberto",
+    info: {
+      label: "Como funciona a velocidade de evolução?",
+      note:
+        "Quando o jogo aumenta a habilidade atual de um jogador, o app multiplica o aumento pela velocidade, até o " +
+        "potencial dele. O jogo o distribui pelos atributos no próximo passo de evolução, cerca de uma vez por mês. " +
+        "Funciona com o app aberto e conectado e é lembrado para este save.",
+    },
+    set: (count: number, speed: number) => `Velocidade de evolução ×${speed} para ${playerCount(count)}`,
+    normalAgain: (count: number) => `Evolução normal para ${playerCount(count)}`,
+    tagTitle: (speed: number) => `Evolui ${speed} vezes mais rápido com o app aberto`,
+    nationLabel: "Velocidade de evolução dos jogadores",
+    nationTitle: (count: number) => `Vale para ${playerCount(count)} da nação no jogo, onde quer que joguem`,
+  },
+
   palette: {
     button: "Buscar",
     title: "Buscar ou executar um comando",

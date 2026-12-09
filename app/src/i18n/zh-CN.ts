@@ -734,7 +734,7 @@ export const zhCN: Strings = {
     state_of_development: "发展状况",
     "finance.balance": "余额",
     "finance.transfer_budget": "转会预算",
-    "finance.wage_budget": "工资预算",
+    "finance.wage_budget": "工资预算（支出）",
     "finance.total_wage_budget": "总工资预算",
     "stadium.capacity": "球场容量",
     "stadium.name": "球场名称",
@@ -1806,6 +1806,7 @@ export const zhCN: Strings = {
       stadiums: (names: string) => `球场名称：${names}`,
       boosted: (names: string) => `为比赛强化：${names}`,
       putBack: (names: string) => `强化结束：${names}`,
+      development: (names: string) => `成长速度：${names}`,
       putBackTitle: "属性已恢复原样",
       /** After the first few names. */
       more: (count: number) => `以及另外 ${format(count)} 项`,
@@ -3784,6 +3785,25 @@ export const zhCN: Strings = {
     offTitle: "这个存档没有记录",
     offText:
       "只有存档里有你操控的主教练，并且游戏版本的数据通过了应用的检查时，应用才会保存记录。",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "成长速度",
+    normal: "正常",
+    times: (speed: number) => `×${speed}`,
+    mixed: "不一致",
+    title: "游戏给予的每次当前能力提升按此倍数计算，上限为PA，仅在应用打开时有效",
+    info: {
+      label: "成长速度如何运作？",
+      note:
+        "游戏提升球员的当前能力时，应用会把提升幅度乘以该速度，上限为其潜力。游戏会在其下一次成长结算时（约每月一次）分配到各项属性。仅在应用打开并连接时有效，并记录在当前存档中。",
+    },
+    set: (count: number, speed: number) => `已将${playerCount(count)}的成长速度设为 ×${speed}`,
+    normalAgain: (count: number) => `${playerCount(count)}已恢复正常成长`,
+    tagTitle: (speed: number) => `应用打开期间成长速度为 ${speed} 倍`,
+    nationLabel: "其球员的成长速度",
+    nationTitle: (count: number) => `涵盖游戏中该国的${playerCount(count)}，无论效力何处`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

@@ -188,7 +188,7 @@ export function PlayerProfile({ player, version, onClose, comparison, modal }: P
     >
       {details &&
         (shown === "progress" ? (
-          <ProgressTab loaded={progress} panel={panel} />
+          <ProgressTab uid={player.uid} loaded={progress} panel={panel} />
         ) : (
           <ProfileBody details={details} progress={progress?.details} panel={panel} />
         ))}

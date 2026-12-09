@@ -633,7 +633,7 @@ export const en = {
     state_of_development: "State of development",
     "finance.balance": "Balance",
     "finance.transfer_budget": "Transfer budget",
-    "finance.wage_budget": "Wage budget",
+    "finance.wage_budget": "Wage budget (spending)",
     "finance.total_wage_budget": "Total wage budget",
     "stadium.capacity": "Stadium capacity",
     "stadium.name": "Stadium name",
@@ -1887,6 +1887,8 @@ export const en = {
       boosted: (names: string) => `Match boost: ${names}`,
       /** The players whose attributes went back as they were, the day of their boost being over. */
       putBack: (names: string) => `Match boost over: ${names}`,
+      /** The players whose development is sped up again. */
+      development: (names: string) => `Development speed: ${names}`,
       /** The title when nothing more than that is said. */
       putBackTitle: "Attributes back as they were",
       /** After the first few names. */
@@ -4011,7 +4013,7 @@ export const en = {
       injuryProof: "Injury proneness 1, natural fitness 20, stamina at least 15, injuries healed.",
       longCareer:
         "No planned retirement, three more years of contract, natural fitness 20, professionalism at least 18.",
-      richClub: "Balance, transfer budget and wage budgets up to the level of the richest clubs.",
+      richClub: "Balance, transfer budget and wage budget up to the level of the richest clubs.",
       topFacilities: "All five facilities to 20.",
     },
     /** The note of a recipe that is dimmed: the player is older than `oldest`, or his age is not known. */
@@ -4077,6 +4079,38 @@ export const en = {
     offTitle: "No records for this save",
     offText:
       "The app keeps records for a save with a manager of yours, on a version of the game whose data passes its checks.",
+  },
+
+  /**
+   * Development speed (`DevelopmentSpeed`): while the app is connected, each rise of current ability the game gives a
+   * player counts that many times, up to his potential. Set in the Development tab, a squad and a national team.
+   */
+  development: {
+    /** The label of the select. */
+    label: "Development speed",
+    /** The game's own pace, and a speed. */
+    normal: "Normal",
+    times: (speed: number) => `×${speed}`,
+    /** The select over a team whose players have different speeds. */
+    mixed: "Mixed",
+    /** Hover text of the select. */
+    title: "Each rise of current ability the game gives counts this many times, up to PA, while the app is open",
+    /** The (i) after the select. */
+    info: {
+      label: "How does development speed work?",
+      note:
+        "When the game raises a player's current ability, the app multiplies the rise by the speed, up to his " +
+        "potential. The game spreads it over his attributes at his next development step, about once a month. It " +
+        "works while the app is open and connected, and is remembered for this save.",
+    },
+    /** In a squad's result line: what the select did, to `count` players. */
+    set: (count: number, speed: number) => `Development speed ×${speed} for ${playerCount(count)}`,
+    normalAgain: (count: number) => `Normal development for ${playerCount(count)}`,
+    /** Hover text of the tag after a sped-up player's name in a squad. */
+    tagTitle: (speed: number) => `Develops ${speed} times as fast while the app is open`,
+    /** A national team's profile: the select covers every player of the nation, men or women as the team. */
+    nationLabel: "Its players' development speed",
+    nationTitle: (count: number) => `Covers the nation's ${playerCount(count)} in the game, wherever they play`,
   },
 
   /**

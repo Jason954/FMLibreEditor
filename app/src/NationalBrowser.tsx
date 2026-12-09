@@ -8,11 +8,21 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Ability } from "./Ability";
 import { EditableValue } from "./EditControls";
-import { changeLog, nationalProfile, nationalStatus, nationalTeamAction, undoBatch } from "./editing";
+import { DevelopmentSpeedSelect } from "./DevelopmentSpeed";
+import {
+  changeLog,
+  nationalProfile,
+  nationalStatus,
+  nationalTeamAction,
+  nationDevelopment,
+  setNationDevelopmentSpeed,
+  undoBatch,
+} from "./editing";
 import { FilterBar } from "./FilterBar";
 import { describeError, formatNumber } from "./format";
 import {
   choiceLabel,
+  developmentText,
   fieldLabel,
   jobLabel,
   massEditText,
@@ -202,6 +212,7 @@ function NationalProfileView({ team, version, onClose }: NationalProfileViewProp
             <NationSettingsBlock youthRating={youthRating} settings={settings} nation={loaded.details.nation} />
           )}
           {loaded.details.nation && <NationDetailsBlock nation={loaded.details.nation} facts={!nationBlock} />}
+          <NationDevelopmentLine nation={info.nationUid} women={info.women} version={version} />
           {teams.length === 0 || !shown ? (
             <p className="empty">{text.noTeams}</p>
           ) : (
@@ -228,6 +239,77 @@ function NationalProfileView({ team, version, onClose }: NationalProfileViewProp
         </div>
       )}
     </ProfileFrame>
+  );
+}
+
+/**
+ * The development speed of every player of the nation the lists hold, the men or the women as the team is: a speed
+ * picked is given to all of them, wherever they play (see `set_nation_development_speed`). Players the game makes later
+ * are not covered. Nothing until the app has said how many there are, and nothing for a nation without players.
+ */
+function NationDevelopmentLine({ nation, women, version }: { nation: number; women: boolean; version: number }) {
+  const { editable, readOnlyNote, onEdited } = useContext(EditorContext);
+  const [state, setState] = useState<{ players: number; speed: number | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [asked, setAsked] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    nationDevelopment(nation, women).then(
+      ({ players, speeds }) => {
+        const counts = Object.entries(speeds);
+        const sped = counts.reduce((sum, [, count]) => sum + count, 0);
+        // One speed for all of them, the game's own pace for none of them, or different ones.
+        const speed = sped === 0 ? 1 : counts.length === 1 && sped === players ? Number(counts[0][0]) : null;
+        if (current) {
+          setState({ players, speed });
+        }
+      },
+      () => current && setState(null),
+    );
+    return () => {
+      current = false;
+    };
+  }, [nation, women, version, asked]);
+
+  if (!state || state.players === 0) {
+    return null;
+  }
+
+  const change = async (speed: number) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await setNationDevelopmentSpeed(nation, women, speed);
+      setAsked((count) => count + 1);
+      // Nothing in the game has changed, but the squads tag the players: they are read again.
+      onEdited();
+    } catch (e) {
+      setError(describeError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="development-line">
+      <span className="development-pick">
+        <DevelopmentSpeedSelect
+          value={state.speed}
+          label={developmentText.nationLabel}
+          title={editable ? developmentText.nationTitle(state.players) : readOnlyNote}
+          waiting={!editable}
+          busy={busy}
+          onChange={(speed) => void change(speed)}
+        />
+      </span>
+      {error && (
+        <p className="note error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

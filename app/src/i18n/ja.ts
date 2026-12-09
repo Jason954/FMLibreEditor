@@ -709,7 +709,7 @@ export const ja: Strings = {
     state_of_development: "発展状況",
     "finance.balance": "残高",
     "finance.transfer_budget": "移籍予算",
-    "finance.wage_budget": "給与予算",
+    "finance.wage_budget": "給与予算（支出）",
     "finance.total_wage_budget": "給与予算の総額",
     "stadium.capacity": "スタジアム収容人数",
     "stadium.name": "スタジアム名",
@@ -1668,6 +1668,7 @@ export const ja: Strings = {
       stadiums: (names: string) => `スタジアム名：${names}`,
       boosted: (names: string) => `試合用の強化：${names}`,
       putBack: (names: string) => `強化終了：${names}`,
+      development: (names: string) => `成長速度：${names}`,
       putBackTitle: "能力値を元に戻しました",
       more: (count: number) => `ほか${format(count)}件`,
       waiting: (count: number) =>
@@ -3392,6 +3393,25 @@ export const ja: Strings = {
     offTitle: "このセーブの記録はありません",
     offText:
       "アプリが記録を残すのは、あなたが操作する監督がいるセーブで、データがアプリのチェックに通るゲームバージョンの場合です。",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "成長速度",
+    normal: "通常",
+    times: (speed: number) => `×${speed}`,
+    mixed: "混在",
+    title: "ゲームが上げる現在能力の上昇分をPAまで何倍かにします（アプリ起動中のみ）",
+    info: {
+      label: "成長速度はどのように働きますか？",
+      note:
+        "ゲームが選手の現在能力を上げると、アプリはその上昇分を速度倍にし、潜在能力まで反映します。ゲームは次の成長ステップ（月に1回ほど）で能力値に振り分けます。アプリが起動して接続されている間だけ働き、このセーブについて記憶されます。",
+    },
+    set: (count: number, speed: number) => `${playerCount(count)}の成長速度を×${speed}にしました`,
+    normalAgain: (count: number) => `${playerCount(count)}の成長を通常に戻しました`,
+    tagTitle: (speed: number) => `アプリ起動中は${speed}倍の速さで成長します`,
+    nationLabel: "所属選手の成長速度",
+    nationTitle: (count: number) => `ゲーム内のこの国の${playerCount(count)}が対象（所属先は問いません）`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

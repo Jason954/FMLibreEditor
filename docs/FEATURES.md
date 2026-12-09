@@ -136,6 +136,13 @@ the game's time. A profile's **Development** tab draws them over time and
 lists the attributes that changed. A note under his abilities, arrows beside the attributes
 and a club's squad say who gained and who lost over the last year.
 
+**Development speed** (×2, ×3, ×5 or ×10) makes players develop faster: while the app is open,
+each rise of current ability the game gives a player counts that many times, up to his
+potential, and the game spreads it over his attributes at his next development step, about once
+a month. Set it for one player at the head of his Development tab, for a whole team beside the
+freezing boxes of its squad tab, or for every player of a nation in its national team's profile.
+Falls are the game's own and are left alone. The app remembers it for the save.
+
 ## Mass edit, undo and export
 
 - Mass edit many players or staff at once, with a preview, or a club's whole staff from its

@@ -261,8 +261,8 @@ before trusting them.
     after the game's date at least (a new operation of the mass edit's kind, which keeps its day); natural fitness 20
     and professionalism at least 18. It does not freeze his attributes: a freeze is the app's, held only while it is
     open, and would not go back with the recipe's Undo.
-  - Make the club rich: balance at least £500,000,000, transfer budget at least £200,000,000, both wage budgets at
-    least £6,000,000 a week.
+  - Make the club rich: balance at least £500,000,000, transfer budget at least £200,000,000, wage budget at least
+    £6,000,000 a week (not the wage spending, which the game takes from it).
   - Top facilities: training, youth facilities, youth coaching, youth recruitment and corporate facilities at 20.
 
   In the interface they have no tab and no block of their own: a Recipes button at the end of the row of Max

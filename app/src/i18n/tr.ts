@@ -712,7 +712,7 @@ export const tr: Strings = {
     state_of_development: "Gelişmişlik durumu",
     "finance.balance": "Bakiye",
     "finance.transfer_budget": "Transfer bütçesi",
-    "finance.wage_budget": "Maaş bütçesi",
+    "finance.wage_budget": "Maaş bütçesi (harcama)",
     "finance.total_wage_budget": "Toplam maaş bütçesi",
     "stadium.capacity": "Stadyum kapasitesi",
     "stadium.name": "Stadyum adı",
@@ -1682,6 +1682,7 @@ export const tr: Strings = {
       stadiums: (names) => `Stadyum adları: ${names}`,
       boosted: (names) => `Maç için güçlendirme: ${names}`,
       putBack: (names) => `Maç güçlendirmesi bitti: ${names}`,
+      development: (names) => `Gelişim hızı: ${names}`,
       putBackTitle: "Özellikler eski hâline döndü",
       more: (count) => `ve ${format(count)} tane daha`,
       waiting: (count) =>
@@ -3412,7 +3413,7 @@ export const tr: Strings = {
       injuryProof: "Sakatlık eğilimi 1, doğal kondisyon 20, dayanıklılık en az 15; sakatlıkları iyileşir.",
       longCareer:
         "Planlanan emeklilik kalkar, sözleşme en az 3 yıl sürer, doğal kondisyon 20, profesyonellik en az 18.",
-      richClub: "Bakiye, transfer bütçesi ve maaş bütçeleri en zengin kulüplerin düzeyine çıkar.",
+      richClub: "Bakiye, transfer bütçesi ve maaş bütçesi en zengin kulüplerin düzeyine çıkar.",
       topFacilities: "Beş tesisin hepsi 20 olur.",
     },
     tooOld: (oldest: number) => `${oldest} yaş ve altındaki oyuncular için`,
@@ -3458,6 +3459,27 @@ export const tr: Strings = {
     offTitle: "Bu kariyerin gelişimi izlenmiyor",
     offText:
       "Uygulama gelişimi, sizin yönettiğiniz bir menajerin bulunduğu kariyerlerde ve verileri denetimlerinden geçen oyun sürümlerinde izler.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Gelişim hızı",
+    normal: "Normal",
+    times: (speed) => `×${speed}`,
+    mixed: "Karışık",
+    title: "Oyunun verdiği her MY artışı, PY'ye kadar bu kadar katına çıkar; uygulama açıkken çalışır",
+    info: {
+      label: "Gelişim hızı nasıl çalışır?",
+      note:
+        "Oyun bir oyuncunun mevcut yeteneğini artırdığında uygulama bu artışı hız kadar katlar, potansiyeline kadar. " +
+        "Oyun yeni yeteneği oyuncunun bir sonraki gelişim adımında, yaklaşık ayda bir, özelliklerine dağıtır. " +
+        "Uygulama açık ve oyuna bağlıyken çalışır; bu kayıt için hatırlanır.",
+    },
+    set: (count, speed) => `${format(count)} oyuncunun gelişim hızı ×${speed}`,
+    normalAgain: (count) => `${format(count)} oyuncu yeniden normal hızda gelişiyor`,
+    tagTitle: (speed) => `Uygulama açıkken ${speed} kat hızlı gelişir`,
+    nationLabel: "Oyuncularının gelişim hızı",
+    nationTitle: (count) => `Bu ülkenin oyundaki ${format(count)} oyuncusunu kapsar, nerede oynarlarsa oynasınlar`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

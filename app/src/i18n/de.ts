@@ -778,7 +778,7 @@ export const de: Strings = {
     state_of_development: "Entwicklungsstand",
     "finance.balance": "Kontostand",
     "finance.transfer_budget": "Transferbudget",
-    "finance.wage_budget": "Gehaltsbudget",
+    "finance.wage_budget": "Gehaltsbudget (Ausgaben)",
     "finance.total_wage_budget": "Gesamtes Gehaltsbudget",
     "stadium.capacity": "Stadionkapazität",
     "stadium.name": "Stadionname",
@@ -1776,6 +1776,7 @@ export const de: Strings = {
       stadiums: (names) => `Stadionnamen: ${names}`,
       boosted: (names) => `Für das Spiel gestärkt: ${names}`,
       putBack: (names) => `Stärkung vorbei: ${names}`,
+      development: (names) => `Entwicklungstempo: ${names}`,
       putBackTitle: "Attribute wieder wie zuvor",
       more: (count) => (count === 1 ? "und 1 weiterer" : `und ${format(count)} weitere`),
       waiting: (count) =>
@@ -3553,7 +3554,7 @@ export const de: Strings = {
       longCareer:
         "Kein geplantes Karriereende, Vertrag noch mindestens drei Jahre, Grundfitness 20, Professionalität " +
         "mindestens 18.",
-      richClub: "Kontostand, Transferbudget und Gehaltsbudgets auf das Niveau der reichsten Vereine.",
+      richClub: "Kontostand, Transferbudget und Gehaltsbudget auf das Niveau der reichsten Vereine.",
       topFacilities: "Alle fünf Einrichtungen auf 20.",
     },
     tooOld: (oldest: number) => `Für Spieler von höchstens ${oldest} Jahren`,
@@ -3602,6 +3603,28 @@ export const de: Strings = {
     offTitle: "Keine Aufzeichnungen für diesen Spielstand",
     offText:
       "Die App zeichnet bei Spielständen auf, in denen Sie einen Trainer steuern, und bei Spielversionen, deren Daten ihre Prüfungen bestehen.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Entwicklungstempo",
+    normal: "Normal",
+    times: (speed) => `×${speed}`,
+    mixed: "Gemischt",
+    title: "Jeder Zuwachs der Derzeitigen Fähigkeit, den das Spiel gibt, zählt so oft (bis PA), solange die App offen ist",
+    info: {
+      label: "Wie funktioniert das Entwicklungstempo?",
+      note:
+        "Wenn das Spiel die Derzeitige Fähigkeit eines Spielers erhöht, vervielfacht die App den Zuwachs mit dem " +
+        "Tempo, höchstens bis zu seinem Potenzial. Das Spiel verteilt ihn beim nächsten Entwicklungsschritt, etwa " +
+        "einmal im Monat, auf seine Attribute. Es wirkt, solange die App geöffnet und verbunden ist, und wird für " +
+        "diesen Spielstand gemerkt.",
+    },
+    set: (count, speed) => `Entwicklungstempo ×${speed} für ${playerCount(count)}`,
+    normalAgain: (count) => `Normale Entwicklung für ${playerCount(count)}`,
+    tagTitle: (speed) => `Entwickelt sich ${speed}-mal so schnell, solange die App geöffnet ist`,
+    nationLabel: "Entwicklungstempo seiner Spieler",
+    nationTitle: (count) => `Gilt für ${playerCount(count)} der Nation im Spiel, egal wo sie spielen`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

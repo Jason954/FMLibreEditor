@@ -753,7 +753,7 @@ export const ru: Strings = {
     state_of_development: "Уровень развития",
     "finance.balance": "Баланс",
     "finance.transfer_budget": "Трансферный бюджет",
-    "finance.wage_budget": "Зарплатный бюджет",
+    "finance.wage_budget": "Зарплатный бюджет (расходы)",
     "finance.total_wage_budget": "Общий зарплатный бюджет",
     "stadium.capacity": "Вместимость стадиона",
     "stadium.name": "Название стадиона",
@@ -1717,6 +1717,7 @@ export const ru: Strings = {
       stadiums: (names) => `Названия стадионов: ${names}`,
       boosted: (names) => `Усилены на матч: ${names}`,
       putBack: (names) => `Усиление закончилось: ${names}`,
+      development: (names) => `Скорость развития: ${names}`,
       putBackTitle: "Атрибуты снова как были",
       more: (count) => `и ещё ${format(count)}`,
       waiting: (count) =>
@@ -3380,7 +3381,7 @@ export const ru: Strings = {
       longCareer:
         "Завершение карьеры не планируется, контракт ещё минимум на три года, природная форма — 20, " +
         "профессионализм — не ниже 18.",
-      richClub: "Баланс, трансферный и зарплатные бюджеты — до уровня самых богатых клубов.",
+      richClub: "Баланс, трансферный и зарплатный бюджеты — до уровня самых богатых клубов.",
       topFacilities: "Все пять объектов инфраструктуры — 20.",
     },
     tooOld: (oldest: number) => `Для игроков не старше ${counted(oldest, "года", "лет", "лет")}`,
@@ -3422,6 +3423,27 @@ export const ru: Strings = {
     offTitle: "Для этого сохранения записей нет",
     offText:
       "Приложение ведёт записи для сохранения, в котором есть ваш менеджер, на версии игры, данные которой проходят его проверки.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Скорость развития",
+    normal: "Обычная",
+    times: (speed) => `×${speed}`,
+    mixed: "Разная",
+    title: "Каждый прирост ТУ от игры засчитывается столько раз, до ПОТ, пока приложение открыто",
+    info: {
+      label: "Как работает скорость развития?",
+      note:
+        "Когда игра повышает текущий уровень игрока, приложение умножает прирост на скорость, но не выше его " +
+        "потенциала. Игра распределяет его по атрибутам на следующем шаге развития, примерно раз в месяц. Работает, " +
+        "пока приложение открыто и подключено, и запоминается для этого сохранения.",
+    },
+    set: (count, speed) => `Скорость развития ×${speed}: ${playerCount(count)}`,
+    normalAgain: (count) => `Обычное развитие: ${playerCount(count)}`,
+    tagTitle: (speed) => `Развивается в ${speed} раз быстрее, пока приложение открыто`,
+    nationLabel: "Скорость развития его игроков",
+    nationTitle: (count) => `Игроки страны в игре, где бы они ни играли: ${playerCount(count)}`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

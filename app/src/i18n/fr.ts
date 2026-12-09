@@ -803,7 +803,7 @@ export const fr: Strings = {
     state_of_development: "État de développement",
     "finance.balance": "Solde",
     "finance.transfer_budget": "Budget transferts",
-    "finance.wage_budget": "Budget salarial",
+    "finance.wage_budget": "Budget salarial (dépenses)",
     "finance.total_wage_budget": "Budget salarial total",
     "stadium.capacity": "Capacité du stade",
     "stadium.name": "Nom du stade",
@@ -1799,6 +1799,7 @@ export const fr: Strings = {
       stadiums: (names) => `Noms de stade\u00a0: ${names}`,
       boosted: (names) => `Boost pour le match\u00a0: ${names}`,
       putBack: (names) => `Boost terminé\u00a0: ${names}`,
+      development: (names) => `Rythme de progression\u00a0: ${names}`,
       putBackTitle: "Attributs remis comme avant",
       more: (count) => `et ${counted(count, "autre", "autres")}`,
       waiting: (count) =>
@@ -3591,7 +3592,7 @@ export const fr: Strings = {
       longCareer:
         "Plus de retraite prévue, contrat de trois ans de plus au moins, qualités physiques naturelles à 20, " +
         "professionnalisme à 18 au moins.",
-      richClub: "Solde, budget transferts et budgets salariaux au niveau des clubs les plus riches.",
+      richClub: "Solde, budget transferts et budget salarial au niveau des clubs les plus riches.",
       topFacilities: "Les cinq infrastructures à 20.",
     },
     tooOld: (oldest: number) => `Pour les joueurs de ${oldest} ans ou moins`,
@@ -3641,6 +3642,27 @@ export const fr: Strings = {
     offTitle: "Aucun relevé pour cette sauvegarde",
     offText:
       "L'application tient des relevés pour une sauvegarde où vous dirigez un entraîneur, sur une version du jeu dont les données passent ses contrôles.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Rythme de progression",
+    normal: "Normal",
+    times: (speed) => `×${speed}`,
+    mixed: "Mixte",
+    title: "Chaque hausse de niveau actuel donnée par le jeu compte autant de fois, jusqu'à PA, appli ouverte",
+    info: {
+      label: "Comment fonctionne le rythme de progression\u00a0?",
+      note:
+        "Quand le jeu augmente le niveau actuel d'un joueur, l'application multiplie la hausse par le rythme, jusqu'à " +
+        "son potentiel. Le jeu la répartit sur ses attributs à sa prochaine étape de progression, environ une fois " +
+        "par mois. Cela agit tant que l'application est ouverte et connectée, et s'en souvient pour cette partie.",
+    },
+    set: (count, speed) => `Rythme de progression ×${speed} pour ${playerCount(count)}`,
+    normalAgain: (count) => `Progression normale pour ${playerCount(count)}`,
+    tagTitle: (speed) => `Progresse ${speed} fois plus vite, application ouverte`,
+    nationLabel: "Rythme de progression de ses joueurs",
+    nationTitle: (count) => `Couvre ${playerCount(count)} de la nation dans le jeu, où qu'ils jouent`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */

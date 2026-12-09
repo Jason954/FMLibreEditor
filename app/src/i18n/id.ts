@@ -690,7 +690,7 @@ export const id: Strings = {
     state_of_development: "Tingkat perkembangan",
     "finance.balance": "Saldo",
     "finance.transfer_budget": "Anggaran transfer",
-    "finance.wage_budget": "Anggaran gaji",
+    "finance.wage_budget": "Anggaran gaji (pengeluaran)",
     "finance.total_wage_budget": "Total anggaran gaji",
     "stadium.capacity": "Kapasitas stadion",
     "stadium.name": "Nama stadion",
@@ -1650,6 +1650,7 @@ export const id: Strings = {
       stadiums: (names: string) => `Nama stadion: ${names}`,
       boosted: (names: string) => `Diperkuat untuk laga: ${names}`,
       putBack: (names: string) => `Penguatan selesai: ${names}`,
+      development: (names: string) => `Kecepatan perkembangan: ${names}`,
       putBackTitle: "Atribut kembali seperti semula",
       more: (count: number) => `dan ${format(count)} lainnya`,
       waiting: (count: number) =>
@@ -3374,6 +3375,27 @@ export const id: Strings = {
     offTitle: "Tidak ada catatan untuk simpanan ini",
     offText:
       "Aplikasi menyimpan catatan untuk simpanan yang memiliki manajer Anda, pada versi permainan yang datanya lolos pemeriksaan aplikasi.",
+  },
+
+  /** Development speed (see en.ts). */
+  development: {
+    label: "Kecepatan perkembangan",
+    normal: "Normal",
+    times: (speed: number) => `×${speed}`,
+    mixed: "Campuran",
+    title: "Setiap kenaikan CA dari game dihitung sekian kali, hingga PA, selama aplikasi terbuka",
+    info: {
+      label: "Bagaimana kecepatan perkembangan bekerja?",
+      note:
+        "Saat game menaikkan kemampuan saat ini seorang pemain, aplikasi mengalikan kenaikan itu dengan kecepatan, " +
+        "hingga potensinya. Game membaginya ke atribut pada langkah perkembangan berikutnya, sekitar sebulan sekali. " +
+        "Ini bekerja selama aplikasi terbuka dan terhubung, dan diingat untuk save ini.",
+    },
+    set: (count: number, speed: number) => `Kecepatan perkembangan ×${speed} untuk ${playerCount(count)}`,
+    normalAgain: (count: number) => `Perkembangan normal untuk ${playerCount(count)}`,
+    tagTitle: (speed: number) => `Berkembang ${speed} kali lebih cepat selama aplikasi terbuka`,
+    nationLabel: "Kecepatan perkembangan pemainnya",
+    nationTitle: (count: number) => `Mencakup ${playerCount(count)} negara ini di game, di mana pun mereka bermain`,
   },
 
   /** The command palette and the names of the keys in the keyboard shortcuts (see en.ts). */
