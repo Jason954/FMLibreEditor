@@ -1521,6 +1521,7 @@ const BUILDS: &[&str] = &[
     include_str!("../../../profiles/fm27/gamepass-0.9.2435.0.toml"),
     include_str!("../../../profiles/fm27/gamepass-0.9.2524.0.toml"),
     include_str!("../../../profiles/fm27/gamepass-0.9.2562.0.toml"),
+    include_str!("../../../profiles/fm27/gamepass-0.9.2667.0.toml"),
     include_str!("../../../profiles/fm27/steam-26227640.toml"),
     include_str!("../../../profiles/fm27/steam-26340721.toml"),
     include_str!("../../../profiles/fm27/steam-26385295.toml"),
@@ -2100,6 +2101,26 @@ mod tests {
         assert_eq!(update.tactics_manager, update.retirement_manager.map(|rva| rva + 0xD0));
         assert_eq!(update.training_manager, steam.training_manager.map(|rva| rva + 0x18));
         assert_eq!(update.layout, steam.layout);
+        // The update of 9 December 2026 on Game Pass (0.9.2667.0, FM 27.2.0): the arrays and every static elsewhere,
+        // the managers' statics not as far from the players pair as before (the probe found each by its pointer), the
+        // date and the national teams' arrays as far; the objects laid out as in 0.9.2524.0 and 0.9.2562.0.
+        let fingerprint = PluginFingerprint::Pe { size_of_image: 0x1758_7000, link_timestamp: 0x6B13_23E5 };
+        let fm272 = profile_for(fingerprint).expect("Game Pass 0.9.2667.0 profile");
+        assert_eq!((fm272.storefront, fm272.package_version.as_deref()), (Storefront::GamePass, Some("0.9.2667.0")));
+        assert_eq!(fm272.arrays.players, 0x545_ECF8);
+        assert_eq!(
+            (fm272.arrays.staff, fm272.arrays.clubs),
+            (fm272.arrays.players + 0x48, fm272.arrays.players + 0x1B8)
+        );
+        assert_eq!(fm272.current_date, Some(0x540_19E0));
+        assert_eq!(fm272.retirement_manager, Some(fm272.arrays.players - 0xD148));
+        assert_eq!(fm272.game_ui, Some(fm272.arrays.players + 0xBC0));
+        assert_eq!(fm272.tactics_manager, fm272.retirement_manager.map(|rva| rva + 0xB0));
+        assert_eq!(fm272.training_manager, Some(0x544_E420));
+        let national = fm272.national_teams.expect("the national teams' arrays");
+        assert_eq!((national.men, national.women), (fm272.arrays.players + 0xA8, fm272.arrays.players + 0xC0));
+        assert_eq!((fm272.prize_money, fm272.sponsorships, fm272.squad_rules), (true, true, true));
+        assert_eq!(fm272.layout, profile.layout);
         // The Windows layout walks MSVC's maps; the Mac's does not say, and walks libc++'s.
         let familiarity = layout.familiarity.as_ref().expect("the Windows layout places familiarity");
         assert_eq!((familiarity.tree, layout.tactics.as_ref().map(|t| t.tree)), (Tree::Msvc, Some(Tree::Msvc)));
@@ -2286,6 +2307,7 @@ mod tests {
                 "FM27 0.9.2435.0 (Game Pass)",
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26385295 (27.0.1)",
                 "FM27 Steam build 26577676",
@@ -2384,6 +2406,7 @@ mod tests {
                 "FM27 0.9.2435.0 (Game Pass)",
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26340721 (27.0.0, macOS, Apple silicon)",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
@@ -2410,6 +2433,7 @@ mod tests {
             [
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26340721 (27.0.0)",
                 "FM27 Steam build 26385295 (27.0.1, macOS, Apple silicon)",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
@@ -2434,6 +2458,7 @@ mod tests {
             [
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26797085",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)"
@@ -2462,6 +2487,7 @@ mod tests {
             [
                 "FM27 0.9.2524.0 (Game Pass)",
                 "FM27 0.9.2562.0 (Game Pass)",
+                "FM27 0.9.2667.0 (Game Pass)",
                 "FM27 Steam build 26620374",
                 "FM27 Steam build 26797085",
                 "FM27 (Epic Games Store)"
