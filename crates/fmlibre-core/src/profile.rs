@@ -1587,6 +1587,8 @@ const BUILDS: &[&str] = &[
     include_str!("../../../profiles/fm27/steam-26620374-macos-arm64.toml"),
     include_str!("../../../profiles/fm27/steam-26797085-macos-x86_64.toml"),
     include_str!("../../../profiles/fm27/steam-26797085-macos-arm64.toml"),
+    include_str!("../../../profiles/fm27/steam-27154886-macos-x86_64.toml"),
+    include_str!("../../../profiles/fm27/steam-27154886-macos-arm64.toml"),
     include_str!("../../../profiles/fm27/epic-27.1.0.toml"),
 ];
 
@@ -2362,6 +2364,53 @@ mod tests {
         assert_eq!(new_intel.game_ui, Some(new_intel.arrays.players + 0x1AE8));
         assert_eq!(new_intel.layout, intel.layout);
 
+        // The update of 9 December 2026 (Steam build 27154886, 27.2.0.2531741): new UUIDs, and __DATA moved on again
+        // (0x5C000 in the arm64 half, 0x70000 in the Intel one). In the arm64 half the game's own object kept its place
+        // in __DATA; the date and the retirement and tactics managers' statics moved 0x78 more, the training manager's
+        // 0x20 and the arrays 0x100. In the Intel half the date moved 0xD0 more, the retirement manager's static 0xA0,
+        // the arrays 0x150 and the game's own object 0x178: the static is now 0x9840 before the date, and the game's
+        // own object 0x1B10 after the players pair. The objects are laid out as in build 26797085, but for the training
+        // manager's object for a human manager, which keeps his club 0x30 further on: two maps come before it now.
+        let uuid = [0xAC, 0xF6, 0xB3, 0x0F, 0x59, 0x92, 0x35, 0x77, 0xA1, 0x93, 0x25, 0x7A, 0x78, 0xA0, 0x17, 0x35];
+        let arm_2720 = profile_for(PluginFingerprint::MachO { uuid }).expect("the arm64 half of Steam build 27154886");
+        assert_eq!(
+            (arm_2720.arrays.players, arm_2720.arrays.staff, arm_2720.arrays.clubs),
+            (0x580_F0B8, 0x580_F100, 0x580_F270)
+        );
+        let shifted = |rva: Option<u64>, more: u64| rva.map(|rva| rva + 0x5_C000 + more);
+        assert_eq!(arm_2720.arrays.players, new_arm.arrays.players + 0x5_C000 + 0x100);
+        assert_eq!(arm_2720.game_ui, shifted(new_arm.game_ui, 0));
+        assert_eq!(arm_2720.current_date, shifted(new_arm.current_date, 0x78));
+        assert_eq!(arm_2720.retirement_manager, shifted(new_arm.retirement_manager, 0x78));
+        assert_eq!(arm_2720.tactics_manager, shifted(new_arm.tactics_manager, 0x78));
+        assert_eq!(arm_2720.training_manager, shifted(new_arm.training_manager, 0x20));
+        let national = arm_2720.national_teams.expect("the national teams' arrays");
+        assert_eq!((national.men, national.women), (arm_2720.arrays.players + 0xA8, arm_2720.arrays.players + 0xC0));
+        assert_eq!((arm_2720.prize_money, arm_2720.squad_rules, arm_2720.sponsorships), (true, true, true));
+        let mut laid = new_arm.layout.clone();
+        laid.0.entry("familiarity".to_owned()).or_default().insert("club".to_owned(), 0xC8);
+        assert_eq!(arm_2720.layout, laid);
+        // `layout_of` reads the Mac's layout only on a Mac (on Windows, Windows'): `builds_lay_out_what_their_profiles_say`
+        // checks both layouts' places on either system.
+        #[cfg(target_os = "macos")]
+        {
+            let club = |profile: &BuildProfile| {
+                layout_of(27, &profile.layout).and_then(|layout| layout.familiarity).map(|f| f.club)
+            };
+            assert_eq!((club(&new_arm), club(&arm_2720)), (Some(0x98), Some(0xC8)));
+        }
+        let uuid = [0x52, 0x3F, 0x31, 0x9A, 0xC8, 0xDA, 0x3E, 0xCC, 0xAD, 0x7F, 0xBC, 0xCF, 0xAA, 0x17, 0xFE, 0x67];
+        let intel_2720 =
+            profile_for(PluginFingerprint::MachO { uuid }).expect("the Intel half of Steam build 27154886");
+        assert_eq!(
+            (intel_2720.arrays.players, intel_2720.arrays.staff, intel_2720.arrays.clubs),
+            (0x5DB_D488, 0x5DB_D4D0, 0x5DB_D640)
+        );
+        assert_eq!(intel_2720.current_date, Some(0x5D9_D7C0));
+        assert_eq!(intel_2720.retirement_manager, intel_2720.current_date.map(|rva| rva - 0x9840));
+        assert_eq!(intel_2720.game_ui, Some(intel_2720.arrays.players + 0x1B10));
+        assert_eq!(intel_2720.layout, arm_2720.layout);
+
         // On Windows the Launch Preview's date sits with the arrays.
         let fingerprint = PluginFingerprint::Pe { size_of_image: 0x19E6_9000, link_timestamp: 0x6ADF_B11C };
         assert_eq!(profile_for(fingerprint).and_then(|profile| profile.current_date), None);
@@ -2392,6 +2441,8 @@ mod tests {
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085 (macOS, Intel)",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
+                "FM27 Steam build 27154886 (macOS, Intel)",
+                "FM27 Steam build 27154886 (macOS, Apple silicon)",
                 "FM27 (Epic Games Store)",
             ]
         );
@@ -2504,6 +2555,7 @@ mod tests {
                 "FM27 Steam build 26797085",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
                 "FM27 Steam build 27154886",
+                "FM27 Steam build 27154886 (macOS, Apple silicon)",
             ]
         );
     }
@@ -2512,7 +2564,8 @@ mod tests {
     /// issue's reports are from, the three Mac builds they were matched to the game's screen on, Game Pass 0.9.2524.0,
     /// where the deals of 90 clubs were read, 0.9.2562.0, which reads them as 0.9.2524.0 does, and Steam build
     /// 26797085 on Windows, the same FM 27.1.1, matched to the game's screen. Of FM 27.2.0, Game Pass 0.9.2667.0 was
-    /// matched to the game's screen, and Steam build 27154886 read the same save's deals alike.
+    /// matched to the game's screen, Steam build 27154886 on Windows read the same save's deals alike, and its Apple
+    /// silicon half read the same save's deals as build 26797085 did.
     #[test]
     fn sponsorships_are_shown_only_on_the_builds_they_were_checked_on() {
         let mut checked: Vec<String> =
@@ -2529,7 +2582,8 @@ mod tests {
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085",
                 "FM27 Steam build 26797085 (macOS, Apple silicon)",
-                "FM27 Steam build 27154886"
+                "FM27 Steam build 27154886",
+                "FM27 Steam build 27154886 (macOS, Apple silicon)"
             ]
         );
         assert!(layout_for(27).is_some_and(|layout| layout.sponsorship.is_some()));
@@ -2537,11 +2591,11 @@ mod tests {
 
     /// The app shows the competitions' squad rules only on the builds they were read on and matched to the game's
     /// screens: Game Pass 0.9.2524.0, where the Süper Lig's were changed and seen in the game, and the Apple silicon
-    /// half of Steam build 26620374, where the Premier League's were, and of build 26797085, where they read the same
-    /// on the same save. The Intel halves were not run. Game Pass 0.9.2562.0 read the same save's rules as 0.9.2524.0
-    /// did, and Steam build 26797085 on Windows, the same FM 27.1.1, was matched to the game's screens. Of FM 27.2.0,
-    /// Game Pass 0.9.2667.0's Serie A rules were matched to its Competition Stages page, and Steam build 27154886 read
-    /// the same save's rules alike.
+    /// half of Steam build 26620374, where the Premier League's were, and of builds 26797085 and 27154886, where they
+    /// read the same on the same save. The Intel halves were not run. Game Pass 0.9.2562.0 read the same save's rules
+    /// as 0.9.2524.0 did, and Steam build 26797085 on Windows, the same FM 27.1.1, was matched to the game's screens.
+    /// Of FM 27.2.0 on Windows, Game Pass 0.9.2667.0's Serie A rules were matched to its Competition Stages page, and
+    /// Steam build 27154886 read the same save's rules alike.
     #[test]
     fn squad_rules_are_shown_only_on_the_builds_they_were_checked_on() {
         let checked: Vec<String> =
@@ -2555,7 +2609,8 @@ mod tests {
                 "FM27 Steam build 26797085",
                 "FM27 Steam build 27154886",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
-                "FM27 Steam build 26797085 (macOS, Apple silicon)"
+                "FM27 Steam build 26797085 (macOS, Apple silicon)",
+                "FM27 Steam build 27154886 (macOS, Apple silicon)"
             ]
         );
     }
@@ -2563,7 +2618,8 @@ mod tests {
     /// Since the update of 17 November 2026 the club finance record keeps corporate facilities 4 bytes further on, and a
     /// team's tactics their list and the index of the one in use 8 bytes further on: the profiles of its builds say
     /// so, and the layout of a session over one of them has them there; every other build keeps the layout's places,
-    /// and nothing else moves.
+    /// and nothing else moves. Since the update of 9 December 2026 the training manager's object for a human manager
+    /// keeps his club further on: 0x20 on Windows, 0x30 in the Mac halves.
     #[test]
     fn builds_lay_out_what_their_profiles_say() {
         let layout = layout_for(27).expect("FM27 layout");
@@ -2594,7 +2650,9 @@ mod tests {
                 "FM27 Steam build 26620374 (macOS, Intel)",
                 "FM27 Steam build 26620374 (macOS, Apple silicon)",
                 "FM27 Steam build 26797085 (macOS, Intel)",
-                "FM27 Steam build 26797085 (macOS, Apple silicon)"
+                "FM27 Steam build 26797085 (macOS, Apple silicon)",
+                "FM27 Steam build 27154886 (macOS, Intel)",
+                "FM27 Steam build 27154886 (macOS, Apple silicon)"
             ]
         );
         for profile in built_in_profiles() {
@@ -2636,19 +2694,28 @@ mod tests {
                 profile.name
             );
         }
-        // The update of 9 December 2026 moved a human manager's club in the training manager's object 0x20 on, past two
-        // more maps: only its profiles say so.
-        let familiarity_moved: Vec<String> = built_in_profiles()
-            .filter(|profile| profile.layout.0.get("familiarity").is_some_and(|fields| fields.contains_key("club")))
-            .map(|profile| profile.name)
-            .collect();
-        assert_eq!(familiarity_moved, ["FM27 0.9.2667.0 (Game Pass)", "FM27 Steam build 27154886"]);
-        #[cfg(windows)]
-        for name in &familiarity_moved {
-            let profile = built_in_profiles().find(|profile| &profile.name == name).expect("a profile");
-            let laid = layout_of(27, &profile.layout).expect("FM27 layout");
-            assert_eq!(laid.familiarity.map(|f| f.club), Some(0x98), "{name}");
-            assert_eq!(layout.familiarity.as_ref().map(|f| f.club), Some(0x78));
+        // The update of 9 December 2026 moved a human manager's club in the training manager's object past two more
+        // maps: 0x20 on Windows, whose maps (MSVC's) take 16 bytes, and 0x30 on the Mac, whose maps (libc++'s) take 24.
+        // Only its profiles say so.
+        let familiarity_moved = |on_windows: bool| -> Vec<String> {
+            built_in_profiles()
+                .filter(|profile| profile.layout.0.get("familiarity").is_some_and(|fields| fields.contains_key("club")))
+                .filter(|profile| windows(profile) == on_windows)
+                .map(|profile| profile.name)
+                .collect()
+        };
+        assert_eq!(familiarity_moved(true), ["FM27 0.9.2667.0 (Game Pass)", "FM27 Steam build 27154886"]);
+        assert_eq!(
+            familiarity_moved(false),
+            ["FM27 Steam build 27154886 (macOS, Intel)", "FM27 Steam build 27154886 (macOS, Apple silicon)"]
+        );
+        let club_of =
+            |profile: &BuildProfile| profile.layout.0.get("familiarity").and_then(|fields| fields.get("club")).copied();
+        let layout_club = |text: &str| parse::<Layout>(text).familiarity.map(|f| f.club);
+        assert_eq!((layout_club(WINDOWS), layout_club(MACOS)), (Some(0x78), Some(0x98)));
+        for profile in built_in_profiles().filter(|profile| club_of(profile).is_some()) {
+            let moved = if windows(&profile) { 0x78 + 0x20 } else { 0x98 + 0x30 };
+            assert_eq!(club_of(&profile), Some(moved), "{}", profile.name);
         }
         // On Windows: the new builds' places, 4 and 8 bytes past the old ones.
         #[cfg(windows)]
@@ -2729,6 +2796,7 @@ mod tests {
         let new_mac = PluginFingerprint::MachO { uuid: [0; 16] };
         let lent = layout_lender(27, new_mac, Storefront::Steam, built_in_profiles()).expect("a Mac profile");
         assert_eq!(places(&lent), (Some(0x8AD), Some(0x1008), Some(0x1020)), "{}", lent.name);
+        assert_eq!(moved(&lent, "familiarity", "club"), Some(0xC8), "{}", lent.name);
     }
 
     /// A Mach-O fingerprint holds no time, so [`layout_lender`] takes the Mac build listed last for the newest: BUILDS
@@ -2763,11 +2831,7 @@ mod tests {
                 "Session::tactic_in_use: the list of a PREPARED_TACTICS_CREATOR_ARRAY, by its vtable",
             ),
             ("tactics", "current", "Session::tactic_in_use: within that list, as far after it as the class keeps it"),
-            (
-                "familiarity",
-                "club",
-                "training_keeper: a human manager's entry is his club's only where it points at it",
-            ),
+            ("familiarity", "club", "training_keeper: the word there has to be the club's own address"),
         ];
         for profile in built_in_profiles() {
             for (section, fields) in &profile.layout.0 {
