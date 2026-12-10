@@ -5,7 +5,7 @@ import { ClauseList } from "./ClauseList";
 import { CompareToggle } from "./Comparison";
 import { EditableValue, EditInput } from "./EditControls";
 import { call } from "./api";
-import { keepPlaying } from "./editing";
+import { keepPlaying, keepWorking } from "./editing";
 import { describeError, formatDate, formatNumber, formatMoney } from "./format";
 import { ATTRIBUTE_LABELS, editText, profileText, progressText, type AttributeKey } from "./labels";
 import { MedicalGroup } from "./MedicalGroup";
@@ -190,7 +190,7 @@ export function PlayerProfile({ player, version, onClose, comparison, modal }: P
     >
       {details &&
         (shown === "progress" ? (
-          <ProgressTab loaded={progress} panel={panel} />
+          <ProgressTab uid={player.uid} loaded={progress} panel={panel} />
         ) : (
           <ProfileBody details={details} progress={progress?.details} panel={panel} viewing={!locked} />
         ))}
@@ -452,6 +452,7 @@ function ContractGroup({ details, contract }: { details: PlayerDetails; contract
         clauses={contract.clauses}
         room={details.clauseRoom}
         signed={contract.signed}
+        shares={details.saleShares}
       />
       <ConcernList uid={uid} concerns={contract.concerns} />
     </section>
@@ -737,7 +738,16 @@ function CareerGroup({ details }: { details: PlayerDetails }) {
  * The date the game plans the player to retire on, with the button that keeps him playing: his plan comes out of the
  * game's, and he gets the trait to play on as long as possible. Like healing, it asks no question; Changes undoes it.
  */
-function RetirementPlan({ uid, retires }: { uid: number; retires: FmDate | null }) {
+export function RetirementPlan({
+  uid,
+  retires,
+  entity = "player",
+}: {
+  uid: number;
+  retires: FmDate | null;
+  /** A member of staff is kept working the same way, without the trait (see `keepWorking`). */
+  entity?: "player" | "staff";
+}) {
   const { editable, readOnlyNote, onEdited } = useContext(EditorContext);
   const [keeping, setKeeping] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -754,7 +764,7 @@ function RetirementPlan({ uid, retires }: { uid: number; retires: FmDate | null 
     setKeeping(true);
     setError(null);
     try {
-      await keepPlaying(uid);
+      await (entity === "staff" ? keepWorking(uid) : keepPlaying(uid));
       onEdited();
     } catch (e) {
       setError(describeError(e));
@@ -773,7 +783,9 @@ function RetirementPlan({ uid, retires }: { uid: number; retires: FmDate | null 
             disabled={!editable}
             aria-disabled={keeping || undefined}
             aria-busy={keeping || undefined}
-            data-tip={editable ? profileText.keepPlayingTitle : readOnlyNote}
+            data-tip={
+              editable ? (entity === "staff" ? profileText.keepWorkingTitle : profileText.keepPlayingTitle) : readOnlyNote
+            }
             onClick={() => void keep()}
           >
             {keeping ? profileText.keepingPlaying : profileText.keepPlaying}

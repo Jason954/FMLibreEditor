@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use fmlibre_mem::{Module, Process, is_user_pointer};
-use serde::Serialize;
+use serde::{Serialize, Serializer};
 
 use crate::calibrate::ArrayRef;
 use crate::date::FmDate;
@@ -9,6 +9,7 @@ use crate::details::{ATTRIBUTE_GROUPS, Attribute, POSITIONS, Reputation};
 use crate::filter::attribute_keys;
 use crate::index::{Listed, SearchIndex};
 use crate::profile::{Layout, PlayerLayout};
+use crate::scouting::{NOT_FOR_SALE, known_value};
 use crate::text::{Memo, display_name, is_name_like, read_fm_string, read_name_entry};
 use crate::youth_intake::MADE_BY_GAME;
 
@@ -30,6 +31,10 @@ pub struct PlayerSummary {
     /// Address of the nation object, which the nation field points at.
     #[serde(skip)]
     pub nation_address: u64,
+    /// The names of his secondary nationalities (see `Session::relations`), read for the list's filter only when
+    /// one asks for them; empty until then, and never sent to the window.
+    #[serde(skip)]
+    pub secondary_nations: Vec<String>,
     pub club: Option<String>,
     /// The club's UID, e.g. for its logo.
     pub club_uid: Option<u32>,
@@ -51,7 +56,7 @@ pub struct PlayerSummary {
     #[serde(skip)]
     pub loan_listed: bool,
     /// His transfer value in pounds, where the layout places it (see [`PlayerLayout::transfer_value`]).
-    #[serde(skip)]
+    #[serde(flatten, serialize_with = "serialize_transfer_value")]
     pub transfer_value: Option<i32>,
     /// Home, current and world reputation, 0–10000 as stored, for the list's filters.
     #[serde(skip)]
@@ -69,6 +74,17 @@ pub struct PlayerSummary {
     /// How far this object's person block is shifted (see [`PlayerLayout::person_block_shifts`]).
     #[serde(skip)]
     pub shift: u64,
+}
+
+fn serialize_transfer_value<S: Serializer>(raw: &Option<i32>, serializer: S) -> Result<S::Ok, S::Error> {
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct TransferValue {
+        value: Option<i32>,
+        not_for_sale: bool,
+    }
+
+    TransferValue { value: known_value(*raw), not_for_sale: *raw == Some(NOT_FOR_SALE) }.serialize(serializer)
 }
 
 impl Listed for PlayerSummary {
@@ -109,6 +125,15 @@ impl PlayerSummary {
 
 /// Players with a search index over their names.
 pub type PlayerIndex = SearchIndex<PlayerSummary>;
+
+/// Fills each player's secondary nationalities from `names`, which reads them (see `Session::relations`), so that a
+/// filter can match them; a player `names` gives none for is left with none.
+pub fn fill_secondary_nations(players: &mut PlayerIndex, mut names: impl FnMut(&PlayerSummary) -> Vec<String>) {
+    let filled: Vec<(u32, Vec<String>)> = players.iter().map(|player| (player.uid, names(player))).collect();
+    for (uid, names) in filled {
+        players.update(uid, |player| player.secondary_nations = names);
+    }
+}
 
 /// Reads every player in the players array; ages are computed for `today`. Only reads memory.
 pub fn read_players(
@@ -198,6 +223,7 @@ pub fn read_players(
             nation_uid: nation.as_ref().and(nation_uid),
             nation,
             nation_address: nation_ptr,
+            secondary_nations: Vec::new(),
             club_uid: club.as_ref().and(club_uid),
             club,
             positions: natural_positions(&position_ratings),
@@ -338,6 +364,7 @@ mod tests {
             potential_ability: 150,
             position_ratings: [1; POSITIONS.len()],
             nation_address: 0,
+            secondary_nations: Vec::new(),
             attributes: vec![attribute; ATTRIBUTE_GROUPS.iter().map(|(_, keys)| keys.len()).sum()],
             transfer_listed: false,
             loan_listed: false,
@@ -348,6 +375,22 @@ mod tests {
             address,
             shift: 0,
         }
+    }
+
+    #[test]
+    fn secondary_nationalities_are_filled_from_their_names() {
+        let mut players = PlayerIndex::new(vec![summary(7, 0x1000, 120, 10), summary(8, 0x1000, 120, 10)]);
+        fill_secondary_nations(
+            &mut players,
+            |player| {
+                if player.uid == 7 { vec!["Nederland".to_owned()] } else { Vec::new() }
+            },
+        );
+        assert_eq!(players.get(7).unwrap().secondary_nations, ["Nederland"]);
+        assert!(players.get(8).unwrap().secondary_nations.is_empty());
+        // Reading again replaces what was there, including with none.
+        fill_secondary_nations(&mut players, |_| Vec::new());
+        assert!(players.iter().all(|player| player.secondary_nations.is_empty()));
     }
 
     #[test]
@@ -367,6 +410,26 @@ mod tests {
         other.take_values(&summary(7, 0x2000, 140, 15));
         other.take_values(&summary(8, 0x1000, 140, 15));
         assert_eq!((other.current_ability, other.attributes[0]), (120, 10));
+    }
+
+    #[test]
+    fn a_list_row_serializes_the_value_and_keeps_internal_fields_private() {
+        let mut row = summary(7, 0x1000, 120, 10);
+        for (raw, value, not_for_sale) in [
+            (Some(1_000), Some(1_000), false),
+            (Some(0), Some(0), false),
+            (Some(NOT_FOR_SALE), None, true),
+            (Some(-1), None, false),
+            (None, None, false),
+        ] {
+            row.transfer_value = raw;
+            let json = serde_json::to_value(&row).unwrap();
+            assert_eq!(json.get("value"), Some(&serde_json::json!(value)));
+            assert_eq!(json["notForSale"], not_for_sale);
+            for key in ["address", "nationAddress", "shift", "transferValue"] {
+                assert!(json.get(key).is_none(), "unexpected {key}");
+            }
+        }
     }
 
     #[test]

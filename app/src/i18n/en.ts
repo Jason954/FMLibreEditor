@@ -121,6 +121,9 @@ const checkName = (key: string | undefined) => {
 
 /** The commands' own English is kept where it names no field. */
 const errors: ErrorTexts = {
+  "subs.notInLayout": () => "Substitution rules are unavailable.",
+  "subs.notOffered": () => "This substitution rule cannot be selected.",
+  "subs.noSettings": () => "This competition has no started stage with substitution settings.",
   "team.nobodyInjured": () => "Nobody in this team is injured.",
   "team.noCohesion": () =>
     "The editor cannot read this team's cohesion: this version of the game has not been checked for it, or none of its players has an entry for the club.",
@@ -145,6 +148,11 @@ const errors: ErrorTexts = {
   "edit.implausible": (p) => `${field(p.field)} reads ${p.value}, which it cannot hold; it was left alone to be safe.`,
   "edit.notApplied": (p) => `${field(p.field)}: wrote ${p.wrote} but read back ${p.read}.`,
   "edit.conflict": (p) => `${field(p.field)} is now ${p.found}, not ${p.expected}: the game has changed it since.`,
+  "move.sellOn": () => "Enter a percentage from 1 to 50.",
+  "move.sellOnLayout": () => "This game build does not support a share of the next sale.",
+  "move.profitShare": () => "Enter a profit share from 1% to 50%.",
+  "move.profitShareLayout": () => "This game build does not support a share of the profit on the next sale.",
+  "move.bothShares": () => "The game pays one share of the next sale: give a share of the fee or of the profit, not both.",
   "move.outOfRange": (p) => `${p.value} is not a valid ${field(p.field)}: it takes ${p.min} to ${p.max}.`,
   "loan.end": (p) => `The loan must end after he joins, and no later than his contract: from ${dayText(p.earliest)} to ${dayText(p.latest)}.`,
   "loan.noModel": () =>
@@ -176,8 +184,10 @@ const errors: ErrorTexts = {
   "staff.directorTaken": (p) =>
     `${p.name ?? "Someone else"} is the club's director of football already. Give this member of staff another job ` +
     `there, or move ${p.name ?? "that one"} first.`,
+  "staff.team": () => "Choose one of this club's own teams.",
+  "staff.teamJob": () => "This job is only available at the senior team.",
   "staff.managerTaken": (p) =>
-    `${p.name ?? "Someone else"} is the club's manager already. Give this member of staff another job there, or ` +
+    `${p.name ?? "Someone else"} is this team's manager already. Give this member of staff another job there, or ` +
     `move ${p.name ?? "that one"} first.`,
   "staff.yourClub": () =>
     "You manage this club. Give this member of staff another job there: FMLibreEditor never takes your place.",
@@ -624,7 +634,7 @@ export const en = {
     state_of_development: "State of development",
     "finance.balance": "Balance",
     "finance.transfer_budget": "Transfer budget",
-    "finance.wage_budget": "Wage budget",
+    "finance.wage_budget": "Wage budget (spending)",
     "finance.total_wage_budget": "Total wage budget",
     "stadium.capacity": "Stadium capacity",
     "stadium.name": "Stadium name",
@@ -746,6 +756,8 @@ export const en = {
     noRetirement: "The game has not planned his retirement",
     keepPlaying: "Prevent retirement",
     keepingPlaying: "Preventing…",
+    /** The same for a member of staff, who has no such trait. */
+    keepWorkingTitle: "Cancel his planned retirement. The game may plan a new one later.",
     keepPlayingTitle: "Cancel his planned retirement and give him the trait “Will play football as long as possible”",
 
     // Medical (the group's heading is `medical`, below; the names of its values are in `fields`)
@@ -850,6 +862,8 @@ export const en = {
     clauseProfitShare: (percent: string, amount: string) => `${percent} of the profit over ${amount}`,
     /** The wage a clause gives from then on. */
     clauseWage: (amount: string) => `${amount} a week`,
+    /** Hover text of a share of his next sale that a club is owed, listed with his clauses. */
+    saleShareTitle: (club: string) => `Owed to ${club} when he is next sold`,
     moraleTitle: "Overall happiness in the game: content at 10, slightly happy at 11, extremely happy at 15 and 20",
     /** Hover text of jadedness, which the profile shows as stored. */
     jadednessTitle:
@@ -911,6 +925,7 @@ export const en = {
     /** Giving a member of staff another job at their club, under the job in the contract. */
     changeJob: "Change job",
     changeJobTitle: "Give this member of staff another job at their club in the game",
+    staffTeam: "Team",
     newJob: "New job",
     applyJob: "Apply",
     cancelJob: "Cancel",
@@ -960,6 +975,7 @@ export const en = {
       born: "Born",
       currentAbility: "CA",
       potentialAbility: "PA",
+      value: "Value",
       uid: "UID",
     } satisfies Record<PlayerSort | "positions" | "born" | "uid", string>,
     /** Hover text of a column header that sorts the list; `by` is a name from `sortNames`. */
@@ -973,13 +989,18 @@ export const en = {
       nation: "nation",
       club: "club",
       contractExpires: "contract end",
+      value: "value",
     } satisfies Record<PlayerSort, string>,
+    notForSale: "Not for sale",
     /** The filters; the staff list has those that are not about players too (see FilterBar.tsx). */
     filters: {
       /** The button that shows or hides the filters. */
       toggle: "Filters",
       /** Its name for assistive technology while `count` of the filters are in effect. */
       toggleActive: (count: number) => `Filters, ${count} active`,
+      /** The nation filter's small "2" button: its name, and its hover text while it is pressed. */
+      nationSecondary: "Also match secondary nationality",
+      nationSecondaryActive: "Secondary nationality included",
       clear: "Clear",
       /** The entry of the position select that is no filter. */
       any: "Any",
@@ -998,6 +1019,8 @@ export const en = {
       minCurrentAbilityTitle: "Minimum current ability",
       minPotentialAbility: "Min PA",
       minPotentialAbilityTitle: "Minimum potential ability",
+      minValue: "Min value",
+      maxValue: "Max value",
       /** The hint in an empty ability input: what it accepts. */
       abilityPlaceholder: "1–200",
       nation: "Nation",
@@ -1011,7 +1034,6 @@ export const en = {
       newgensTitle: "Players the game made itself",
       newgensOnly: "Only",
       newgensExcluded: "Excluded",
-      value: (symbol: string) => `Value (millions, ${symbol})`,
       reputationHome: "Home reputation",
       reputationCurrent: "Current reputation",
       reputationWorld: "World reputation",
@@ -1049,6 +1071,14 @@ export const en = {
         /** When the name is a new one and `max` filters are saved already. */
         full: (max: number) =>
           `Up to ${max} filters can be saved. Delete one first, or use the name of a saved filter to replace it.`,
+        /** The groups of the select in a list that has ready-made filters (see `ready`): those, and the saved ones. */
+        readyGroup: "Ready-made",
+        savedGroup: "Saved",
+      },
+      /** The ready-made filters of the player list, which the select of the saved filters offers first. */
+      ready: {
+        /** Young players with a great future: 21 or younger, with a potential ability of 150 or more. */
+        wonderkids: "Wonderkids",
       },
     },
   },
@@ -1154,6 +1184,13 @@ export const en = {
     /** Freezing the club's money, while the game can be written to, and what that does. */
     freeze: "Freeze money",
     freezeNote: "The balance does not go down while the app is open and connected; income still counts",
+    /**
+     * The sell-on clauses in the club's finances, as the game's Finances > Clauses page lists them: the shares of
+     * players' next sales the club is owed, and those its own players carry, owed to other clubs.
+     */
+    sellOnClauses: "Sell-on clauses",
+    sellOnOwed: "Owed to the club",
+    sellOnCarried: "Owed to other clubs",
 
     // Stadium
     stadium: "Stadium",
@@ -1194,6 +1231,59 @@ export const en = {
     info: "Club info",
     seasonTickets: "Season tickets",
     socialMedia: "Social media followers",
+
+    // Rivals, attendance, and the club's income and expenditure by period (the names are the game's own)
+    /** Hover text of the attendance rows on the Stadium tab. */
+    attendanceTitle: "How many come to its matches; the game keeps them between the least and the most.",
+    /** The heading of the rivals, the tags of a rivalry the game calls fierce and one it does not, and the hover texts. */
+    rivals: "Rivalries",
+    rivalFierce: "Fierce",
+    rivalOther: "Other",
+    rivalsTitle: "Strength of the rivalry, 1 to 100; the game lists 50 and up.",
+    rivalHiddenTitle: "The game does not list this rivalry.",
+    /** The group of a club's income and expenditure, over the period picked. */
+    incomeAndSpend: "Income and expenditure",
+    periodsLabel: "Period",
+    periods: { thisMonth: "This month", lastMonth: "Last month", thisSeason: "This season", lastSeason: "Last season" },
+    income: "Income",
+    expenditure: "Expenditure",
+    total: "Total",
+    /** What the editor keeps where no row of the game is known yet. */
+    unnamedItems: "Other items",
+    /** The rows of the income and expenditure, by the key of `FinanceItem`. */
+    financeItems: {
+      gate_receipts: "Gate Receipts",
+      season_tickets: "Season Tickets",
+      tv_revenue: "TV Revenue",
+      merchandising: "Merchandising",
+      players_sold: "Players Sold",
+      prize_money: "Prize Money",
+      interest: "Interest",
+      sponsorship: "Sponsorship",
+      match_day_income: "Match Day Income",
+      corporate_facilities: "Corporate Facilities",
+      grants: "Grants",
+      solidarity_payments: "Solidarity Payments",
+      loan_income: "Loan Income",
+      other_income: "Other",
+      player_wages: "Player Wages",
+      staff_wages: "Staff Wages",
+      bonuses: "Bonuses",
+      loyalty_bonuses: "Loyalty Bonuses",
+      transfer_expenditure: "Transfer Expenditure",
+      tax: "Tax",
+      ground_maintenance: "Ground Maintenance",
+      match_day_expenses: "Match Day Expenses",
+      director_emoluments: "Director Emoluments",
+      non_football_costs: "Non-Football Costs",
+      agent_fees: "Agent and Intermediary Fees",
+      youth_setup: "Youth Setup",
+      scouting_costs: "Scouting Costs",
+      travel_costs: "Travel Costs",
+      insurance: "Insurance",
+      loan_fees: "Loan Fees",
+      other_expenditure: "Other",
+    },
   },
 
   /**
@@ -1216,6 +1306,8 @@ export const en = {
     // The action on the whole staff
     /** The name of the group of buttons for assistive technology. */
     actionsLabel: "Actions on the whole staff",
+    /** Hover text of Mass edit beside Release all staff: the mass-edit dialog, for the club's whole staff. */
+    massEditTitle: "Change values of the whole staff, with a preview first",
     /** `count` is how many of the club's staff it releases. */
     releaseAll: (count: number) => (count === 0 ? "Release all staff" : `Release all staff (${format(count)})`),
     releaseAllTitle: "Release all of the club's staff but you and the board; it asks first",
@@ -1234,6 +1326,8 @@ export const en = {
     // The table
     /** The table's name for assistive technology. */
     tableLabel: "The club's staff",
+    /** Hover text of a name in the table. */
+    openProfile: "Open the profile",
     /** The last column: why a member of staff stays when the rest are released (empty for one who leaves). */
     staysColumn: "Stays",
     /** The reasons, short; the hover text has the game's answer in full. */
@@ -1441,6 +1535,9 @@ export const en = {
       nation: "Nation",
       founded: "Federation founded",
       continent: "Continent",
+      /** The world ranking's label, the game's own; its value: the place and the points, "8 · 1,834.00 pts". */
+      ranking: "World ranking",
+      rankingValue: (rank: number, points: string) => `${rank} · ${points} pts`,
       staff: (count: number) => `Federation staff (${format(count)})`,
       noStaff: "No staff of the federation found.",
       job: "Job in the national team",
@@ -1552,6 +1649,16 @@ export const en = {
    * pick. While the game can be written to, the counts can be changed.
    */
   competitions: {
+    /** The label of the competition's substitution rule (the game's own word), and its hover note while it can be changed. */
+    substitutes: "Substitutes",
+    substitutesNote: "The game uses it for this season's league matches; next season's stage takes its rule from the game's files again.",
+    /** In place of the rule, where the editor cannot read it, or the competition's stages hold different ones. */
+    substitutesUnavailable: "Substitution rules are unavailable.",
+    substitutesMixed: "Stages use different rules.",
+    /** A rule, in parts: "9 named, 5 used", then ", in 3 windows" where it limits the stoppages, and ", 3 more in extra time". */
+    substitutesCounts: (n: string, u: string) => `${n} named, ${u} used`,
+    substitutesWindows: (w: string) => `, in ${w} windows`,
+    substitutesExtraTime: (e: string) => `, ${e} more in extra time`,
     /** The tab in the masthead, and the palette's command to go there. */
     nav: "Competitions",
     search: "Search competitions by name, nation or UID",
@@ -1796,6 +1903,8 @@ export const en = {
       boosted: (names: string) => `Match boost: ${names}`,
       /** The players whose attributes went back as they were, the day of their boost being over. */
       putBack: (names: string) => `Match boost over: ${names}`,
+      /** The players whose development is sped up again. */
+      development: (names: string) => `Development speed: ${names}`,
       /** The title when nothing more than that is said. */
       putBackTitle: "Attributes back as they were",
       /** After the first few names. */
@@ -2268,6 +2377,8 @@ export const en = {
       `The ${entityCount[entity](total)} the list shows now (search and filters)`,
     /** After the scope, when the list shows only the first `shown` rows of its `total`. */
     scopeAll: (shown: number) => `That is every match, not only the first ${format(shown)} rows on screen.`,
+    /** The scope of Mass edit in a club's Staff tab: the whole staff of the club named `club`. */
+    scopeClub: (entity: Entity, total: number, club: string) => `The ${entityCount[entity](total)} of ${club}`,
     scopeNone: (entity: Entity) =>
       `No ${entityNouns[entity]} match the search and filters, so there is nothing to change.`,
     /** `limit` is the most one mass edit takes. */
@@ -2468,6 +2579,20 @@ export const en = {
     arrangeChecking: "Checking the transfer… the first time, finding the game's transfers takes a few seconds.",
     /** The day the game makes the move, in the plan. */
     movesOn: (date: string) => `The game makes the move on ${date}`,
+    /**
+     * A share of his next sale for the club he leaves (the game's own words), its hover note, the line the plan shows
+     * for it, and the note under a percentage out of range.
+     */
+    sellOn: "Percentage Of Next Sale",
+    sellOnTip: "The selling club gets this share of the fee when the player is sold again.",
+    sellOnSummary: (percent: number) => `${percent}% of the next sale`,
+    sellOnInvalid: "Enter a percentage from 1 to 50.",
+    profitShare: "Percentage Of Profit From Next Sale",
+    profitShareTip: "The selling club gets this share of the amount by which the next fee exceeds this one.",
+    profitShareSummary: (percent: number) => `${percent}% of the profit on the next sale`,
+    profitShareInvalid: "Enter a profit share from 1% to 50%.",
+    /** On a share's input while the other share holds a percentage: the game pays one of the two. */
+    oneShare: "The game pays one of the two shares: clear the other to use this one.",
     /** The fee in the plan: the game pays it on the day. */
     arrangeFee: (amount: string) => `Fee ${amount}, paid by the game on the day`,
     /** The contract in the plan: the wage per week and the end date, written out. */
@@ -2496,6 +2621,9 @@ export const en = {
     loanWage: (money: string, share: number) => `The club pays ${money} a week (${format(share)}% of his wage)`,
     loanMonthlyFee: (money: string) => `Monthly fee ${money}`,
     loanOption: (money: string) => `Option to buy for ${money}`,
+    /** The club he left this season, when the loan would make a third: in a window the game may call it off. */
+    loanThirdClub: (club: string, date: string) =>
+      `He left ${club} on ${date}. If he played for them this season, the game may call off a loan to a third club in a window; one back to ${club} goes.`,
     /** What arranging the loan does, one line each, in the place of `does`. */
     loanDoes: [
       "Agreed now: the game makes the loan when it reaches its next day",
@@ -3920,7 +4048,7 @@ export const en = {
       injuryProof: "Injury proneness 1, natural fitness 20, stamina at least 15, injuries healed.",
       longCareer:
         "No planned retirement, three more years of contract, natural fitness 20, professionalism at least 18.",
-      richClub: "Balance, transfer budget and wage budgets up to the level of the richest clubs.",
+      richClub: "Balance, transfer budget and wage budget up to the level of the richest clubs.",
       topFacilities: "All five facilities to 20.",
     },
     /** The note of a recipe that is dimmed: the player is older than `oldest`, or his age is not known. */
@@ -3989,6 +4117,38 @@ export const en = {
   },
 
   /**
+   * Development speed (`DevelopmentSpeed`): while the app is connected, each rise of current ability the game gives a
+   * player counts that many times, up to his potential. Set in the Development tab, a squad and a national team.
+   */
+  development: {
+    /** The label of the select. */
+    label: "Development speed",
+    /** The game's own pace, and a speed. */
+    normal: "Normal",
+    times: (speed: number) => `×${speed}`,
+    /** The select over a team whose players have different speeds. */
+    mixed: "Mixed",
+    /** Hover text of the select. */
+    title: "Each rise of current ability the game gives counts this many times, up to PA, while the app is open",
+    /** The (i) after the select. */
+    info: {
+      label: "How does development speed work?",
+      note:
+        "When the game raises a player's current ability, the app multiplies the rise by the speed, up to his " +
+        "potential. The game spreads it over his attributes at his next development step, about once a month. It " +
+        "works while the app is open and connected, and is remembered for this save.",
+    },
+    /** In a squad's result line: what the select did, to `count` players. */
+    set: (count: number, speed: number) => `Development speed ×${speed} for ${playerCount(count)}`,
+    normalAgain: (count: number) => `Normal development for ${playerCount(count)}`,
+    /** Hover text of the tag after a sped-up player's name in a squad. */
+    tagTitle: (speed: number) => `Develops ${speed} times as fast while the app is open`,
+    /** A national team's profile: the select covers every player of the nation, men or women as the team. */
+    nationLabel: "Its players' development speed",
+    nationTitle: (count: number) => `Covers the nation's ${playerCount(count)} in the game, wherever they play`,
+  },
+
+  /**
    * The command palette (`CommandPalette`): one box that finds players, staff, clubs and the app's commands. The
    * keyboard shortcuts (`shortcuts.ts`) take their key names from here.
    */
@@ -4051,6 +4211,40 @@ export const en = {
      * the dialog shows it in English. A release adds its version here (see docs/DEVELOPING.md).
      */
     versions: {
+      "0.5.7": [
+        {
+          title: "FM 27.2.0.",
+          text: "The update of 9 December is known on Game Pass, Steam and Mac, and everything works on it as before.",
+        },
+        {
+          title: "Development speed.",
+          text: "Pick ×2, ×3, ×5 or ×10 for a player in his Development tab, for a team in its Squad tab, or for a nation's players in its national team's profile: while the app is open, each rise of their ability counts that many times.",
+        },
+        {
+          title: "Sell-on clauses.",
+          text: "A player's contract shows the shares of his next sale that clubs are owed, and a club's finances those it is owed and those its players carry. When you arrange a transfer, you can give the selling club a share of the next sale or of its profit.",
+        },
+        {
+          title: "Club details.",
+          text: "A club's profile shows its attendance, which you can change, its rivalries, and its income and expenditure item by item.",
+        },
+        {
+          title: "Staff.",
+          text: "Prevent the retirement the game plans for a member of staff, give him a job at one of his club's youth teams, or change his date of birth. Names in a club's Staff tab open profiles, and Mass edit there covers the whole staff.",
+        },
+        {
+          title: "Player list.",
+          text: "A ready-made Wonderkids filter, a Newgens filter, the value as a column you can sort and filter by, and a nation filter that can match second nationalities. A player's profile shows the personality the game gives him.",
+        },
+        {
+          title: "Also new.",
+          text: "Change a league's substitution rule in the Competitions tab, see national teams' world ranking and captains, and use the app in European Portuguese. Scouting knows every role of the tactics screen.",
+        },
+        {
+          title: "Fixes.",
+          text: "Scouting's wage room is the wage budget the game has left, its ratings use your language's decimal separator, and the Transfer dialog says when a loan would take a player to his third club of the season, which the game calls off.",
+        },
+      ],
       "0.5.6": [
         {
           title: "Unsackable.",

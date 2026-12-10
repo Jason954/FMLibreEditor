@@ -67,9 +67,6 @@ pub struct PlayerFilter {
     pub max_age: Option<u16>,
     pub min_current_ability: Option<u16>,
     pub min_potential_ability: Option<i16>,
-    /// Bounds on the transfer value in pounds. A player the game gives no value, or who is not for sale, keeps to none.
-    pub min_value: Option<i32>,
-    pub max_value: Option<i32>,
     /// Bounds on the home, current and world reputation, 0–10000 as stored.
     pub min_home_reputation: Option<u16>,
     pub max_home_reputation: Option<u16>,
@@ -79,6 +76,9 @@ pub struct PlayerFilter {
     pub max_world_reputation: Option<u16>,
     /// Part of the nation's name, accents and case ignored.
     pub nation: Option<String>,
+    /// Also matches part of a secondary nationality's name, accents and case ignored; with no `nation` it
+    /// changes nothing.
+    pub nation_secondary: bool,
     /// Part of the club's name, accents and case ignored.
     pub club: Option<String>,
     /// Only players of the club with this UID, e.g. those a player can swap with.
@@ -100,6 +100,12 @@ pub struct PlayerFilter {
 }
 
 impl PlayerFilter {
+    /// Whether the filter asks for secondary nationalities: only alongside a non-blank `nation`, since without one
+    /// the flag changes nothing.
+    pub fn asks_secondary_nation(&self) -> bool {
+        self.nation_secondary && self.nation.as_deref().is_some_and(|nation| !nation.trim().is_empty())
+    }
+
     pub fn matches(&self, p: &PlayerSummary) -> bool {
         let position = match self.position.as_deref() {
             Some(key) => {
@@ -107,13 +113,13 @@ impl PlayerFilter {
             }
             None => true,
         };
-        let value = known_value(p.transfer_value);
         let within = |reputation: u16, min: Option<u16>, max: Option<u16>| {
             min.is_none_or(|min| reputation >= min) && max.is_none_or(|max| reputation <= max)
         };
+        let nation = contains(p.nation.as_deref(), self.nation.as_deref())
+            || (self.nation_secondary
+                && p.secondary_nations.iter().any(|name| contains(Some(name.as_str()), self.nation.as_deref())));
         position
-            && self.min_value.is_none_or(|min| value.is_some_and(|value| value >= min))
-            && self.max_value.is_none_or(|max| value.is_some_and(|value| value <= max))
             && within(p.reputation.home, self.min_home_reputation, self.max_home_reputation)
             && within(p.reputation.current, self.min_current_reputation, self.max_current_reputation)
             && within(p.reputation.world, self.min_world_reputation, self.max_world_reputation)
@@ -121,7 +127,7 @@ impl PlayerFilter {
             && self.max_age.is_none_or(|max| p.age.is_some_and(|age| age <= max))
             && self.min_current_ability.is_none_or(|min| p.current_ability >= min)
             && self.min_potential_ability.is_none_or(|min| p.potential_ability >= min)
-            && contains(p.nation.as_deref(), self.nation.as_deref())
+            && nation
             && contains(p.club.as_deref(), self.club.as_deref())
             && self.club_uid.is_none_or(|uid| p.club_uid == Some(uid))
             && (!self.free_agents || p.club.is_none())
@@ -131,6 +137,27 @@ impl PlayerFilter {
             && self.women.is_none_or(|women| p.woman == Some(women))
             && self.made_by_game.is_none_or(|made| p.made_by_game == Some(made))
             && self.attributes.iter().all(|bound| bound.holds(&PLAYER_ATTRIBUTES, &p.attributes))
+    }
+}
+
+/// The app's player list filter, also used to select the players for a mass edit or export.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PlayerListFilter {
+    #[serde(flatten)]
+    pub player: PlayerFilter,
+    /// Inclusive bounds on known transfer values, in pounds.
+    pub min_value: Option<i64>,
+    pub max_value: Option<i64>,
+}
+
+impl PlayerListFilter {
+    pub fn matches(&self, player: &PlayerSummary) -> bool {
+        (self.min_value.is_none() && self.max_value.is_none()
+            || known_value(player.transfer_value).map(i64::from).is_some_and(|value| {
+                self.min_value.is_none_or(|min| value >= min) && self.max_value.is_none_or(|max| value <= max)
+            }))
+            && self.player.matches(player)
     }
 }
 
@@ -154,6 +181,7 @@ pub enum PlayerSort {
     Nation,
     Club,
     ContractExpires,
+    Value,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
@@ -175,6 +203,7 @@ pub fn sort_players(players: &mut [&PlayerSummary], order: PlayerOrder) {
         PlayerSort::Nation => p.nation.as_deref().map(SortKey::Text),
         PlayerSort::Club => p.club.as_deref().map(SortKey::Text),
         PlayerSort::ContractExpires => p.contract_expires.map(|end| SortKey::Number(end.to_number())),
+        PlayerSort::Value => known_value(p.transfer_value).map(|value| SortKey::Number(value.into())),
     });
 }
 
@@ -229,6 +258,8 @@ pub struct StaffFilter {
     pub nation: Option<String>,
     /// Part of the employer's name, accents and case ignored.
     pub club: Option<String>,
+    /// Only the staff of the club with this UID, as its Staff tab lists them, e.g. for a mass edit of them all.
+    pub club_uid: Option<u32>,
     /// Only staff without a contract.
     pub unemployed: bool,
     /// Only contracts ending on or before this date.
@@ -248,6 +279,7 @@ impl StaffFilter {
             && self.min_potential_ability.is_none_or(|min| s.potential_ability >= min)
             && contains(s.nation.as_deref(), self.nation.as_deref())
             && contains(s.club.as_deref(), self.club.as_deref())
+            && self.club_uid.is_none_or(|uid| s.club_uid == Some(uid))
             && (!self.unemployed || s.job.is_none())
             && self.contract_expires_by.is_none_or(|by| s.contract_expires.is_some_and(|end| end <= by))
             && self.women.is_none_or(|women| s.woman == Some(women))
@@ -329,6 +361,7 @@ mod tests {
             age,
             nation: Some("Türkiye".to_owned()),
             nation_uid: None,
+            secondary_nations: Vec::new(),
             club: club.map(str::to_owned),
             club_uid: None,
             positions: Vec::new(),
@@ -350,25 +383,13 @@ mod tests {
     }
 
     #[test]
-    fn value_and_reputation_bounds() {
+    fn reputation_bounds() {
         let mut star = player("Star", Some(25), 160, Some("Club"), 20);
-        star.transfer_value = Some(20_000_000);
         star.reputation = crate::details::Reputation { home: 7000, current: 6000, world: 5000 };
-        let valued = |min_value, max_value| PlayerFilter { min_value, max_value, ..PlayerFilter::default() };
-        assert!(valued(Some(10_000_000), Some(20_000_000)).matches(&star));
-        assert!(!valued(Some(20_000_001), None).matches(&star));
-        assert!(!valued(None, Some(19_999_999)).matches(&star));
         assert!(PlayerFilter { min_world_reputation: Some(5000), ..PlayerFilter::default() }.matches(&star));
         assert!(!PlayerFilter { min_world_reputation: Some(5001), ..PlayerFilter::default() }.matches(&star));
         assert!(!PlayerFilter { max_current_reputation: Some(5999), ..PlayerFilter::default() }.matches(&star));
         assert!(!PlayerFilter { min_home_reputation: Some(7001), ..PlayerFilter::default() }.matches(&star));
-        // No value, or not for sale: in no range of values.
-        for unknown in [None, Some(-1), Some(crate::scouting::NOT_FOR_SALE)] {
-            star.transfer_value = unknown;
-            assert!(!valued(Some(1), None).matches(&star));
-            assert!(!valued(None, Some(i32::MAX)).matches(&star));
-            assert!(PlayerFilter::default().matches(&star));
-        }
     }
 
     fn staff(name: &str, age: Option<u16>, ca: u16, club: Option<&str>, job: Option<u8>) -> StaffSummary {
@@ -500,13 +521,60 @@ mod tests {
             ..StaffFilter::default()
         };
         assert!(!by(2027).matches(&coach) && by(2028).matches(&coach));
+        // A club by its UID: that club's staff only, as its Staff tab lists them.
+        coach.club_uid = Some(1306);
+        let at = |uid| StaffFilter { club_uid: Some(uid), ..StaffFilter::default() };
+        assert!(at(1306).matches(&coach) && !at(602).matches(&coach));
 
         // Without a contract: no club and no end, so only the unemployed filter takes him.
         let free = staff("Ten Hag", None, 150, None, None);
         assert!(StaffFilter { unemployed: true, ..StaffFilter::default() }.matches(&free));
         assert!(!by(2030).matches(&free));
+        assert!(!at(1306).matches(&free));
         assert!(!StaffFilter { min_age: Some(30), ..StaffFilter::default() }.matches(&free));
         assert!(!StaffFilter { nation: Some("türk".to_owned()), ..StaffFilter::default() }.matches(&free));
+    }
+
+    #[test]
+    fn secondary_nation() {
+        let other = player("Other", None, 100, None, 1);
+        let mut player = player("Arda", Some(19), 140, Some("Fenerbahçe"), 18);
+        player.secondary_nations = vec!["Nederland".to_owned(), "Côte d'Ivoire".to_owned()];
+        let by = |nation: &str, nation_secondary: bool| PlayerFilter {
+            nation: Some(nation.to_owned()),
+            nation_secondary,
+            ..PlayerFilter::default()
+        };
+        // A secondary nationality matches only while the filter asks for it, accents and case ignored either way.
+        assert!(!by("nederland", false).matches(&player) && by("nederland", true).matches(&player));
+        assert!(!by("ivoire", false).matches(&player) && by("ivoire", true).matches(&player));
+        // The primary nationality matches either way, folded as it does now.
+        assert!(by("turkiye", false).matches(&player) && by("turkiye", true).matches(&player));
+        // With no nation asked for, the flag changes nothing.
+        let only_secondary = PlayerFilter { nation_secondary: true, ..PlayerFilter::default() };
+        assert!(only_secondary.matches(&player) && only_secondary.matches(&other));
+        // The other filters still hold over a secondary match.
+        let listed = PlayerFilter { nation_secondary: true, free_agents: true, ..by("nederland", true) };
+        assert!(!listed.matches(&player));
+    }
+
+    #[test]
+    fn secondary_nations_are_asked_for_only_with_a_nation() {
+        let filter = |nation: Option<&str>, nation_secondary: bool| PlayerFilter {
+            nation: nation.map(str::to_owned),
+            nation_secondary,
+            ..PlayerFilter::default()
+        };
+        assert!(filter(Some("Poland"), true).asks_secondary_nation());
+        assert!(!filter(Some("Poland"), false).asks_secondary_nation());
+        // Blank is no nation: the read would not change what the filter matches.
+        assert!(!filter(None, true).asks_secondary_nation());
+        assert!(!filter(Some("   "), true).asks_secondary_nation());
+        // A missing flag in an older message means no secondary nationalities, and the flag does not ask without one.
+        let sent: PlayerListFilter = serde_json::from_str(r#"{"nation":"Poland"}"#).unwrap();
+        assert!(!sent.player.nation_secondary && !sent.player.asks_secondary_nation());
+        let sent: PlayerListFilter = serde_json::from_str(r#"{"nation":"Poland","nationSecondary":true}"#).unwrap();
+        assert!(sent.player.nation_secondary && sent.player.asks_secondary_nation());
     }
 
     #[test]
@@ -551,6 +619,64 @@ mod tests {
         let no_age = player("Unknown", None, 100, None, 1);
         assert!(!PlayerFilter { max_age: Some(30), ..PlayerFilter::default() }.matches(&no_age));
         assert!(PlayerFilter { free_agents: true, ..PlayerFilter::default() }.matches(&no_age));
+    }
+
+    #[test]
+    fn value_bounds_match_only_known_values_in_range() {
+        let mut player = player("A", None, 100, None, 1);
+        let filters = [
+            PlayerListFilter::default(),
+            PlayerListFilter { min_value: Some(1_000), ..PlayerListFilter::default() },
+            PlayerListFilter { max_value: Some(2_000), ..PlayerListFilter::default() },
+            PlayerListFilter { min_value: Some(1_000), max_value: Some(2_000), ..PlayerListFilter::default() },
+        ];
+        for (value, expected) in [
+            (Some(0), [true, false, true, false]),
+            (Some(1_000), [true, true, true, true]),
+            (Some(2_000), [true, true, true, true]),
+            (Some(2_001), [true, true, false, false]),
+            (Some(crate::scouting::NOT_FOR_SALE), [true, false, false, false]),
+            (Some(-1), [true, false, false, false]),
+            (None, [true, false, false, false]),
+        ] {
+            player.transfer_value = value;
+            for (filter, matches) in filters.iter().zip(expected) {
+                assert_eq!(filter.matches(&player), matches, "{value:?} with {filter:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn list_filter_reads_value_bounds_alongside_existing_fields() {
+        let filter: PlayerListFilter =
+            serde_json::from_str(r#"{"position":"st","minValue":0,"maxValue":2000}"#).unwrap();
+        let mut striker = player("A", None, 100, None, 18);
+        striker.transfer_value = Some(0);
+        assert_eq!((filter.min_value, filter.max_value), (Some(0), Some(2_000)));
+        assert!(filter.matches(&striker));
+        striker.position_ratings[POSITIONS.iter().position(|&key| key == "st").unwrap()] = 1;
+        assert!(!filter.matches(&striker));
+    }
+
+    #[test]
+    fn sorting_by_value_puts_not_for_sale_and_never_valued_players_last() {
+        let with_value = |name, value| {
+            let mut row = player(name, None, 100, None, 1);
+            row.transfer_value = Some(value);
+            row
+        };
+        let cheap = with_value("Cheap", 0);
+        let expensive = with_value("Expensive", 2_000);
+        let not_for_sale = with_value("Not for sale", crate::scouting::NOT_FOR_SALE);
+        let never_valued = with_value("Never valued", -1);
+        for (ascending, expected) in [
+            (false, ["Expensive", "Cheap", "Not for sale", "Never valued"]),
+            (true, ["Cheap", "Expensive", "Not for sale", "Never valued"]),
+        ] {
+            let mut list = [&not_for_sale, &cheap, &never_valued, &expensive];
+            sort_players(&mut list, PlayerOrder { by: PlayerSort::Value, ascending });
+            assert_eq!(list.map(|p| p.name.as_str()), expected);
+        }
     }
 
     #[test]

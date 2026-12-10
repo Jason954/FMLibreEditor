@@ -237,13 +237,11 @@ export function AgeInputs({ min, max }: { min: InputProps<string>; max: InputPro
 export function RangeInputs({
   label,
   range,
-  step = 1,
   min,
   max,
 }: {
   label: string;
-  range: { min: number; max?: number };
-  step?: number | "any";
+  range: { min: number; max: number };
   min: InputProps<string>;
   max: InputProps<string>;
 }) {
@@ -253,7 +251,7 @@ export function RangeInputs({
       type="number"
       min={range.min}
       max={range.max}
-      step={step}
+      step={1}
       placeholder={placeholder}
       aria-label={name}
       value={input.value}

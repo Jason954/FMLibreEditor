@@ -135,6 +135,11 @@ pub struct PlayerDetails {
     pub clause_room: usize,
     /// Where he is on loan, when he is (see [`crate::Session::loan`]).
     pub loan: Option<crate::loans::LoanDetails>,
+    /// The club he left when he last moved, and the day (see [`crate::Session::last_club`]).
+    pub last_club: Option<crate::loans::LastClub>,
+    /// The shares of his next sale that clubs are owed (see [`crate::Session::player_sale_shares`]): none where the
+    /// editor cannot read them.
+    pub sale_shares: Option<Vec<crate::next_sale::SaleShare>>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize)]
@@ -383,6 +388,8 @@ pub fn read_player_details(
         ties_grow: false,
         retirement_known: false,
         retires: None,
+        last_club: None,
+        sale_shares: None,
         clause_room: 0,
         loan: None,
     }))

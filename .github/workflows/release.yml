@@ -99,6 +99,9 @@ jobs:
       # (the test-signing policy), which Windows does not trust. A version tag is signed with the real certificate
       # (release-signing), each file once the maintainer approves it in SignPath, when the repository variable
       # SIGNPATH_RELEASE_SIGNING is true; until then a tag's files are built unsigned.
+      # SignPath signs a file only if it carries the product name FMLibreEditor and the version each signing request
+      # gives, the app's version (the product-name and product-version rules of the project's artifact configuration
+      # in SignPath).
       - name: Decide how to sign
         id: signing
         shell: bash
@@ -115,6 +118,7 @@ jobs:
             fi
           fi
           echo "policy=$policy" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
           echo "SignPath signing policy: ${policy:-none, the files are built unsigned}"
 
       # Unsigned: `tauri build` builds the interface first (beforeBuildCommand), which the app embeds, then the app and
@@ -183,6 +187,8 @@ jobs:
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: signpath/app-signed
+          parameters: |
+            version: ${{ toJSON(steps.signing.outputs.version) }}
 
       # The updater's signature comes later, over the installer as SignPath returns it.
       - name: Build the installer around the signed app
@@ -217,6 +223,8 @@ jobs:
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: signpath/installer-signed
+          parameters: |
+            version: ${{ toJSON(steps.signing.outputs.version) }}
 
       # As the unsigned build's installer is signed for the updater (see "Build the installer"), with the version in
       # the signature.

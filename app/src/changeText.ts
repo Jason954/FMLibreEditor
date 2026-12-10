@@ -11,10 +11,12 @@ import {
   competitionsText,
   editText,
   leaguePrizesText,
+  moveText,
   fieldLabel,
   jobLabel,
   profileText,
   swapNote,
+  substitutionRuleText,
   teamLabel,
   valueChange,
 } from "./labels";
@@ -77,6 +79,12 @@ function notesOf(change: LoggedChange): string[] {
   if (moved?.fee !== undefined) {
     notes.push(text.fee(formatMoney(moved.fee)));
   }
+  if (moved?.sellOn !== undefined) {
+    notes.push(moveText.sellOnSummary(moved.sellOn));
+  }
+  if (moved?.profitShare !== undefined) {
+    notes.push(moveText.profitShareSummary(moved.profitShare));
+  }
   if (moved?.arranged !== undefined) {
     const day = formatDate(dateFromNumber(moved.arranged));
     notes.push(
@@ -108,6 +116,12 @@ export function changeWords(change: LoggedChange, field: EditField | undefined):
   const unknownObject = change.field === "nation" ? editText.unknownNation : editText.unknownCity;
   const shown = (stored: number) => (field ? shownValue(field, stored) : stored);
 
+  if (change.substitutes) {
+    const { from, to } = change.substitutes;
+    const before = from ? substitutionRuleText(from) :
+      change.old < 0 ? competitionsText.substitutesMixed : competitionsText.substitutesUnavailable;
+    return sides(before, to ? substitutionRuleText(to) : competitionsText.substitutesUnavailable);
+  }
   if (change.moved) {
     return sides(change.moved.from ?? noClub, change.moved.to ?? noClub);
   }
