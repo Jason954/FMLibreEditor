@@ -1092,6 +1092,10 @@ export const zhCN: Strings = {
       newgensTitle: "由游戏自己生成的球员",
       newgensOnly: "仅显示",
       newgensExcluded: "排除",
+      value: (symbol) => `身价（百万，${symbol}）`,
+      reputationHome: "国内声望",
+      reputationCurrent: "当前声望",
+      reputationWorld: "世界声望",
       /** Bounds on attributes, a row each, under the other filters; the staff list has them too. */
       attributes: {
         heading: "属性",

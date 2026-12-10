@@ -4596,10 +4596,25 @@ function holds(bound: AttributeBound, value: number | undefined): boolean {
 
 /** The player filter of the real command: fields that are not set match everyone. */
 function matchesPlayerFilter(p: PlayerSummary, f: PlayerFilter): boolean {
-  // The listings and the attributes are in the profile, made only when a filter asks for them.
-  const needsDetails = f.transferListed || f.loanListed || (f.attributes?.length ?? 0) > 0;
+  // The reputations, listings and attributes are in the profile, made only when a filter asks for them.
+  const reputations = [
+    ["home", f.minHomeReputation, f.maxHomeReputation],
+    ["current", f.minCurrentReputation, f.maxCurrentReputation],
+    ["world", f.minWorldReputation, f.maxWorldReputation],
+  ] as const;
+  const byReputation = reputations.some(([, min, max]) => min !== undefined || max !== undefined);
+  const needsDetails = byReputation || f.transferListed || f.loanListed || (f.attributes?.length ?? 0) > 0;
   const d = needsDetails ? details(p) : null;
+  // A made-up but steady transfer value, as the scouting fixtures have it.
+  const value = Math.round(p.currentAbility ** 3 * 9);
   return (
+    (f.minValue === undefined || value >= f.minValue) &&
+    (f.maxValue === undefined || value <= f.maxValue) &&
+    reputations.every(
+      ([key, min, max]) =>
+        (min === undefined || (d?.reputation[key] ?? 0) >= min) &&
+        (max === undefined || (d?.reputation[key] ?? 0) <= max),
+    ) &&
     (f.position === undefined || p.positions.includes(f.position)) &&
     (f.minAge === undefined || (p.age !== null && p.age >= f.minAge)) &&
     (f.maxAge === undefined || (p.age !== null && p.age <= f.maxAge)) &&

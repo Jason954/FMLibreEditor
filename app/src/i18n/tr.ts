@@ -1023,6 +1023,10 @@ export const tr: Strings = {
       newgensTitle: "Oyunun kendi ürettiği oyuncular",
       newgensOnly: "Yalnızca",
       newgensExcluded: "Hariç",
+      value: (symbol) => `Değer (milyon, ${symbol})`,
+      reputationHome: "Yurt içi itibar",
+      reputationCurrent: "Güncel itibar",
+      reputationWorld: "Dünya itibarı",
       attributes: {
         heading: "Özellikler",
         attribute: "Özellik",

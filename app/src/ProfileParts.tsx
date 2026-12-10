@@ -253,7 +253,7 @@ export interface RatingRow {
   lowerIsBetter?: boolean;
   /** How the value moved lately, shown as a small arrow before it: up or down, and whether that is for the better. */
   trend?: { up: boolean; good: boolean; title: string };
-  /** The value the projection to his potential gives, shown after the value (see `projection.ts`). */
+  /** The value the projection to his potential gives, shown in place of the value (see `projection.ts`). */
   projected?: number;
 }
 
@@ -365,6 +365,9 @@ export function RatingList({ rows }: { rows: RatingRow[] }) {
 
 function RatingItem({ row }: { row: RatingRow }) {
   const editing = useEditableField(row.field);
+  // While projecting, the chip holds the value at his potential, with what he would gain beside it.
+  const gain = row.value === undefined || row.projected === undefined ? 0 : row.projected - row.value;
+  const shown = gain === 0 ? row.value : row.projected;
   return (
     <div className="stat" title={row.title}>
       <dt>{row.label}</dt>
@@ -373,18 +376,18 @@ function RatingItem({ row }: { row: RatingRow }) {
           <EditInput field={row.field} />
         </dd>
       ) : (
-        <dd className={row.value === undefined ? "value" : `value ${tierClass(row.value, row.lowerIsBetter)}`}>
+        <dd className={shown === undefined ? "value" : `value ${tierClass(shown, row.lowerIsBetter)}`}>
           {row.trend && (
             <span className={`trend ${row.trend.good ? "good" : "bad"}`} title={row.trend.title} aria-label={row.trend.title}>
               {row.trend.up ? "▲" : "▼"}
             </span>
           )}
-          {row.value ?? profileText.none}
-          {row.projected !== undefined && row.value !== undefined && (
+          {gain === 0 ? (
+            (row.value ?? profileText.none)
+          ) : (
             <span className="projected">
-              {" → "}
-              <span className={tierClass(row.projected, row.lowerIsBetter)}>{row.projected}</span>
-              <small> {row.projected > row.value ? `+${row.projected - row.value}` : row.projected - row.value}</small>
+              {row.projected}
+              <small> {gain > 0 ? `+${gain}` : gain}</small>
             </span>
           )}
         </dd>

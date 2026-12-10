@@ -690,6 +690,9 @@ impl PlayerSummary {
             "date_of_birth" => self.date_of_birth = FmDate::from_number(value),
             // The nation's name and UID follow from the app's list of nations (see `crate::nations`).
             "nation" => self.nation_address = value as u64,
+            "reputation.home" => self.reputation.home = value as u16,
+            "reputation.current" => self.reputation.current = value as u16,
+            "reputation.world" => self.reputation.world = value as u16,
             "contract.transfer_listed" => self.transfer_listed = value != 0,
             "contract.loan_listed" => self.loan_listed = value != 0,
             _ => {
@@ -1814,6 +1817,7 @@ mod tests {
             transfer_listed: false,
             loan_listed: false,
             transfer_value: None,
+            reputation: crate::details::Reputation { home: 0, current: 0, world: 0 },
             woman: None,
             made_by_game: None,
             address: 0,

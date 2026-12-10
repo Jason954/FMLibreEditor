@@ -997,6 +997,10 @@ export const id: Strings = {
       newgensTitle: "Pemain yang dibuat game sendiri",
       newgensOnly: "Hanya newgen",
       newgensExcluded: "Dikecualikan",
+      value: (symbol) => `Nilai (juta, ${symbol})`,
+      reputationHome: "Reputasi di negeri sendiri",
+      reputationCurrent: "Reputasi saat ini",
+      reputationWorld: "Reputasi dunia",
       attributes: {
         heading: "Atribut",
         attribute: "Atribut",

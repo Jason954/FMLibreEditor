@@ -991,6 +991,10 @@ export const ptPT: Strings = {
       newgensTitle: "Jogadores criados pelo próprio jogo",
       newgensOnly: "Só eles",
       newgensExcluded: "Excluídos",
+      value: (symbol) => `Valor (milhões, ${symbol})`,
+      reputationHome: "Reputação nacional",
+      reputationCurrent: "Reputação atual",
+      reputationWorld: "Reputação mundial",
       /** Bounds on attributes, a row each, under the other filters; the staff list has them too. */
       attributes: {
         heading: "Atributos",

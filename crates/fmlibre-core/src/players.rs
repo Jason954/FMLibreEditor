@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use crate::calibrate::ArrayRef;
 use crate::date::FmDate;
-use crate::details::{ATTRIBUTE_GROUPS, Attribute, POSITIONS};
+use crate::details::{ATTRIBUTE_GROUPS, Attribute, POSITIONS, Reputation};
 use crate::filter::attribute_keys;
 use crate::index::{Listed, SearchIndex};
 use crate::profile::{Layout, PlayerLayout};
@@ -53,6 +53,9 @@ pub struct PlayerSummary {
     /// His transfer value in pounds, where the layout places it (see [`PlayerLayout::transfer_value`]).
     #[serde(skip)]
     pub transfer_value: Option<i32>,
+    /// Home, current and world reputation, 0–10000 as stored, for the list's filters.
+    #[serde(skip)]
+    pub reputation: Reputation,
     /// Whether this is a woman, for the list's filter; unknown where the layout does not place the gender flags.
     #[serde(skip)]
     pub woman: Option<bool>,
@@ -90,8 +93,8 @@ impl Listed for PlayerSummary {
 }
 
 impl PlayerSummary {
-    /// Takes what changes as the game moves on and the records of a career follow (his abilities, transfer value and
-    /// attributes) from `now`, the same player read again from the same object; nothing from another.
+    /// Takes what changes as the game moves on and the records of a career follow (his abilities, transfer value,
+    /// reputation and attributes) from `now`, the same player read again from the same object; nothing from another.
     pub fn take_values(&mut self, now: &PlayerSummary) {
         if now.uid != self.uid || now.address != self.address {
             return;
@@ -99,6 +102,7 @@ impl PlayerSummary {
         self.current_ability = now.current_ability;
         self.potential_ability = now.potential_ability;
         self.transfer_value = now.transfer_value;
+        self.reputation = now.reputation;
         self.attributes.clone_from(&now.attributes);
     }
 }
@@ -205,6 +209,11 @@ pub fn read_players(
             transfer_listed: listing & 1 != 0,
             loan_listed: listing & 2 != 0,
             transfer_value: p.transfer_value.map(|offset| u32_at(offset) as i32),
+            reputation: Reputation {
+                home: u16_at(p.home_reputation),
+                current: u16_at(p.current_reputation),
+                world: u16_at(p.world_reputation),
+            },
             woman: p.gender.map(|offset| is_woman(buf[at(offset)])),
             made_by_game: p.made_by_game.map(|offset| buf[at(offset)] & MADE_BY_GAME != 0),
             address: object,
@@ -333,6 +342,7 @@ mod tests {
             transfer_listed: false,
             loan_listed: false,
             transfer_value: Some(1_000),
+            reputation: Reputation { home: 0, current: 0, world: 0 },
             woman: None,
             made_by_game: None,
             address,

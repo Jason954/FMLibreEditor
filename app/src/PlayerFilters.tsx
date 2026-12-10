@@ -9,10 +9,14 @@ import {
   FilterBar,
   GenderInput,
   NO_PERSON_FILTERS,
+  RangeInputs,
   TextInput,
   toPersonFilter,
+  whole,
   type PersonFilterFields,
 } from "./FilterBar";
+import { currency, toPounds } from "./currency";
+import { currencySymbolOf } from "./format";
 import { playerListText, POSITION_LABELS, type PositionKey } from "./labels";
 import type { PlayerFilter } from "./types";
 
@@ -30,6 +34,15 @@ export type Newgens = "" | "only" | "excluded";
 export interface PlayerFilterFields extends PersonFilterFields {
   /** A position key. */
   position: string;
+  /** Transfer value, in millions of the chosen currency. */
+  minValue: string;
+  maxValue: string;
+  minHomeReputation: string;
+  maxHomeReputation: string;
+  minCurrentReputation: string;
+  maxCurrentReputation: string;
+  minWorldReputation: string;
+  maxWorldReputation: string;
   freeAgents: boolean;
   transferListed: boolean;
   loanListed: boolean;
@@ -39,17 +52,46 @@ export interface PlayerFilterFields extends PersonFilterFields {
 export const NO_PLAYER_FILTERS: PlayerFilterFields = {
   ...NO_PERSON_FILTERS,
   position: "",
+  minValue: "",
+  maxValue: "",
+  minHomeReputation: "",
+  maxHomeReputation: "",
+  minCurrentReputation: "",
+  maxCurrentReputation: "",
+  minWorldReputation: "",
+  maxWorldReputation: "",
   freeAgents: false,
   transferListed: false,
   loanListed: false,
   newgens: "",
 };
 
+const REPUTATION_RANGE = { min: 0, max: 10_000 };
+
+/** The largest transfer value the game keeps, in pounds: what it holds for a player who is not for sale. */
+const MOST_VALUE = 300_000_000;
+
+/** Millions typed in the chosen currency as the pounds the game keeps; nothing for an empty or unreadable input. */
+function toValue(input: string): number | undefined {
+  const millions = Number(input);
+  return input.trim() === "" || !Number.isFinite(millions)
+    ? undefined
+    : Math.min(MOST_VALUE, Math.max(0, toPounds(millions * 1_000_000)));
+}
+
 /** The filter the inputs ask for, or `undefined` while none is in effect. */
 export function toPlayerFilter(fields: PlayerFilterFields): PlayerFilter | undefined {
   const filter: PlayerFilter = {
     ...toPersonFilter(fields),
     position: fields.position || undefined,
+    minValue: toValue(fields.minValue),
+    maxValue: toValue(fields.maxValue),
+    minHomeReputation: whole(fields.minHomeReputation, REPUTATION_RANGE),
+    maxHomeReputation: whole(fields.maxHomeReputation, REPUTATION_RANGE),
+    minCurrentReputation: whole(fields.minCurrentReputation, REPUTATION_RANGE),
+    maxCurrentReputation: whole(fields.maxCurrentReputation, REPUTATION_RANGE),
+    minWorldReputation: whole(fields.minWorldReputation, REPUTATION_RANGE),
+    maxWorldReputation: whole(fields.maxWorldReputation, REPUTATION_RANGE),
     freeAgents: fields.freeAgents || undefined,
     transferListed: fields.transferListed || undefined,
     loanListed: fields.loanListed || undefined,
@@ -58,13 +100,17 @@ export function toPlayerFilter(fields: PlayerFilterFields): PlayerFilter | undef
   return countFilters(filter) > 0 ? filter : undefined;
 }
 
-/** How many filters are in effect; the two ends of the age range count as one, and each attribute bound as one. */
+/** How many filters are in effect; the two ends of a range count as one, and each attribute bound as one. */
 export function countFilters(filter: PlayerFilter | undefined): number {
   if (!filter) {
     return 0;
   }
   const single = [
     filter.position,
+    filter.minValue ?? filter.maxValue,
+    filter.minHomeReputation ?? filter.maxHomeReputation,
+    filter.minCurrentReputation ?? filter.maxCurrentReputation,
+    filter.minWorldReputation ?? filter.maxWorldReputation,
     filter.freeAgents,
     filter.transferListed,
     filter.loanListed,
@@ -126,6 +172,31 @@ export function PlayerFilterBar({
         label={text.minPotentialAbility}
         title={text.minPotentialAbilityTitle}
         {...input("minPotentialAbility")}
+      />
+      <RangeInputs
+        label={text.value(currencySymbolOf(currency))}
+        range={{ min: 0 }}
+        step="any"
+        min={input("minValue")}
+        max={input("maxValue")}
+      />
+      <RangeInputs
+        label={text.reputationHome}
+        range={REPUTATION_RANGE}
+        min={input("minHomeReputation")}
+        max={input("maxHomeReputation")}
+      />
+      <RangeInputs
+        label={text.reputationCurrent}
+        range={REPUTATION_RANGE}
+        min={input("minCurrentReputation")}
+        max={input("maxCurrentReputation")}
+      />
+      <RangeInputs
+        label={text.reputationWorld}
+        range={REPUTATION_RANGE}
+        min={input("minWorldReputation")}
+        max={input("maxWorldReputation")}
       />
       <TextInput label={text.nation} {...input("nation")} />
       <TextInput label={text.club} {...input("club")} />

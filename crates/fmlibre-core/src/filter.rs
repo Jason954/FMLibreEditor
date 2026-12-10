@@ -7,6 +7,7 @@ use crate::clubs::ClubSummary;
 use crate::date::FmDate;
 use crate::details::{ATTRIBUTE_GROUPS, POSITIONS};
 use crate::players::{PLAYABLE_RATING, PlayerSummary};
+use crate::scouting::known_value;
 use crate::staff::{STAFF_ATTRIBUTE_GROUPS, StaffSummary};
 use crate::text::fold;
 
@@ -66,6 +67,16 @@ pub struct PlayerFilter {
     pub max_age: Option<u16>,
     pub min_current_ability: Option<u16>,
     pub min_potential_ability: Option<i16>,
+    /// Bounds on the transfer value in pounds. A player the game gives no value, or who is not for sale, keeps to none.
+    pub min_value: Option<i32>,
+    pub max_value: Option<i32>,
+    /// Bounds on the home, current and world reputation, 0–10000 as stored.
+    pub min_home_reputation: Option<u16>,
+    pub max_home_reputation: Option<u16>,
+    pub min_current_reputation: Option<u16>,
+    pub max_current_reputation: Option<u16>,
+    pub min_world_reputation: Option<u16>,
+    pub max_world_reputation: Option<u16>,
     /// Part of the nation's name, accents and case ignored.
     pub nation: Option<String>,
     /// Part of the club's name, accents and case ignored.
@@ -96,7 +107,16 @@ impl PlayerFilter {
             }
             None => true,
         };
+        let value = known_value(p.transfer_value);
+        let within = |reputation: u16, min: Option<u16>, max: Option<u16>| {
+            min.is_none_or(|min| reputation >= min) && max.is_none_or(|max| reputation <= max)
+        };
         position
+            && self.min_value.is_none_or(|min| value.is_some_and(|value| value >= min))
+            && self.max_value.is_none_or(|max| value.is_some_and(|value| value <= max))
+            && within(p.reputation.home, self.min_home_reputation, self.max_home_reputation)
+            && within(p.reputation.current, self.min_current_reputation, self.max_current_reputation)
+            && within(p.reputation.world, self.min_world_reputation, self.max_world_reputation)
             && self.min_age.is_none_or(|min| p.age.is_some_and(|age| age >= min))
             && self.max_age.is_none_or(|max| p.age.is_some_and(|age| age <= max))
             && self.min_current_ability.is_none_or(|min| p.current_ability >= min)
@@ -321,10 +341,33 @@ mod tests {
             transfer_listed: false,
             loan_listed: false,
             transfer_value: None,
+            reputation: crate::details::Reputation { home: 0, current: 0, world: 0 },
             woman: Some(false),
             made_by_game: Some(false),
             address: 0,
             shift: 0,
+        }
+    }
+
+    #[test]
+    fn value_and_reputation_bounds() {
+        let mut star = player("Star", Some(25), 160, Some("Club"), 20);
+        star.transfer_value = Some(20_000_000);
+        star.reputation = crate::details::Reputation { home: 7000, current: 6000, world: 5000 };
+        let valued = |min_value, max_value| PlayerFilter { min_value, max_value, ..PlayerFilter::default() };
+        assert!(valued(Some(10_000_000), Some(20_000_000)).matches(&star));
+        assert!(!valued(Some(20_000_001), None).matches(&star));
+        assert!(!valued(None, Some(19_999_999)).matches(&star));
+        assert!(PlayerFilter { min_world_reputation: Some(5000), ..PlayerFilter::default() }.matches(&star));
+        assert!(!PlayerFilter { min_world_reputation: Some(5001), ..PlayerFilter::default() }.matches(&star));
+        assert!(!PlayerFilter { max_current_reputation: Some(5999), ..PlayerFilter::default() }.matches(&star));
+        assert!(!PlayerFilter { min_home_reputation: Some(7001), ..PlayerFilter::default() }.matches(&star));
+        // No value, or not for sale: in no range of values.
+        for unknown in [None, Some(-1), Some(crate::scouting::NOT_FOR_SALE)] {
+            star.transfer_value = unknown;
+            assert!(!valued(Some(1), None).matches(&star));
+            assert!(!valued(None, Some(i32::MAX)).matches(&star));
+            assert!(PlayerFilter::default().matches(&star));
         }
     }
 

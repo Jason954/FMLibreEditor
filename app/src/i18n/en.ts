@@ -1011,6 +1011,10 @@ export const en = {
       newgensTitle: "Players the game made itself",
       newgensOnly: "Only",
       newgensExcluded: "Excluded",
+      value: (symbol: string) => `Value (millions, ${symbol})`,
+      reputationHome: "Home reputation",
+      reputationCurrent: "Current reputation",
+      reputationWorld: "World reputation",
       /** Bounds on attributes, a row each, under the other filters; the staff list has them too. */
       attributes: {
         heading: "Attributes",

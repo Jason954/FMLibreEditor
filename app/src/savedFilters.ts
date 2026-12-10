@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { PLAYER_ATTRIBUTES } from "./AttributeFilters";
-import { readPersonFields, textOr } from "./FilterBar";
+import { isNumberText, readPersonFields, textOr } from "./FilterBar";
 import { intlLocale } from "./i18n";
 import { NO_PLAYER_FILTERS, POSITION_ORDER, type PlayerFilterFields } from "./PlayerFilters";
 import { isRecord } from "./restore";
@@ -64,8 +64,17 @@ const POSITION_KEYS: ReadonlySet<string> = new Set(POSITION_ORDER);
 export function readFields(value: unknown): PlayerFilterFields {
   const given = isRecord(value) ? value : {};
   const none = NO_PLAYER_FILTERS;
+  const number = (key: keyof PlayerFilterFields) => textOr(given[key], "", isNumberText);
   return {
     ...readPersonFields(given, PLAYER_ATTRIBUTES),
+    minValue: number("minValue"),
+    maxValue: number("maxValue"),
+    minHomeReputation: number("minHomeReputation"),
+    maxHomeReputation: number("maxHomeReputation"),
+    minCurrentReputation: number("minCurrentReputation"),
+    maxCurrentReputation: number("maxCurrentReputation"),
+    minWorldReputation: number("minWorldReputation"),
+    maxWorldReputation: number("maxWorldReputation"),
     position: textOr(given.position, none.position, (text) => text === "" || POSITION_KEYS.has(text)),
     freeAgents: typeof given.freeAgents === "boolean" ? given.freeAgents : none.freeAgents,
     transferListed: typeof given.transferListed === "boolean" ? given.transferListed : none.transferListed,

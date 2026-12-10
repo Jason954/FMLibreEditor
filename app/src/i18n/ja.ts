@@ -1017,6 +1017,10 @@ export const ja: Strings = {
       newgensTitle: "ゲーム自身が生み出した選手",
       newgensOnly: "これらのみ",
       newgensExcluded: "除外",
+      value: (symbol) => `市場価値（百万、${symbol}）`,
+      reputationHome: "国内評判",
+      reputationCurrent: "現在の評判",
+      reputationWorld: "世界評判",
       attributes: {
         heading: "能力値",
         attribute: "能力値",

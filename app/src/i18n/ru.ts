@@ -1064,6 +1064,10 @@ export const ru: Strings = {
       newgensTitle: "Игроки, созданные самой игрой",
       newgensOnly: "Только они",
       newgensExcluded: "Исключены",
+      value: (symbol) => `Стоимость (млн, ${symbol})`,
+      reputationHome: "Репутация на родине",
+      reputationCurrent: "Текущая репутация",
+      reputationWorld: "Мировая репутация",
       attributes: {
         heading: "Атрибуты",
         attribute: "Атрибут",

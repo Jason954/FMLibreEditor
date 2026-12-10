@@ -1044,6 +1044,10 @@ export const ko: Strings = {
       newgensTitle: "게임이 직접 만들어 낸 선수",
       newgensOnly: "해당 선수만",
       newgensExcluded: "제외",
+      value: (symbol) => `가치 (백만, ${symbol})`,
+      reputationHome: "국내 명성",
+      reputationCurrent: "현재 명성",
+      reputationWorld: "세계 명성",
       attributes: {
         heading: "능력치",
         attribute: "능력치",

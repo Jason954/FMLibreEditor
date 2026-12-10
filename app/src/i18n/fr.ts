@@ -1126,6 +1126,10 @@ export const fr: Strings = {
       newgensTitle: "Joueurs créés par le jeu lui-même",
       newgensOnly: "Uniquement",
       newgensExcluded: "Exclus",
+      value: (symbol) => `Valeur (millions, ${symbol})`,
+      reputationHome: "Réputation à domicile",
+      reputationCurrent: "Réputation actuelle",
+      reputationWorld: "Réputation mondiale",
       attributes: {
         heading: "Attributs",
         attribute: "Attribut",

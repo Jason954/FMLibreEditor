@@ -786,6 +786,16 @@ export interface PersonFilter {
 export interface PlayerFilter extends PersonFilter {
   /** A position key (gk, sw, dl, dc, dr, dm, ml, mc, mr, aml, amc, amr, st, wbl, wbr); rated 15+ there. */
   position?: string;
+  /** Transfer value in pounds; a player without one, or not for sale, keeps to neither bound. */
+  minValue?: number;
+  maxValue?: number;
+  /** Home, current and world reputation, 0–10000 as stored. */
+  minHomeReputation?: number;
+  maxHomeReputation?: number;
+  minCurrentReputation?: number;
+  maxCurrentReputation?: number;
+  minWorldReputation?: number;
+  maxWorldReputation?: number;
   /** Only players of the club with this UID, e.g. those a player can swap with. */
   clubUid?: number;
   /** Only players without a club. */

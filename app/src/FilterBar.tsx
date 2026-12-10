@@ -233,6 +233,43 @@ export function AgeInputs({ min, max }: { min: InputProps<string>; max: InputPro
   );
 }
 
+/** The two ends of a range, side by side under one label. */
+export function RangeInputs({
+  label,
+  range,
+  step = 1,
+  min,
+  max,
+}: {
+  label: string;
+  range: { min: number; max?: number };
+  step?: number | "any";
+  min: InputProps<string>;
+  max: InputProps<string>;
+}) {
+  const id = useId();
+  const end = (input: InputProps<string>, placeholder: string, name: string) => (
+    <input
+      type="number"
+      min={range.min}
+      max={range.max}
+      step={step}
+      placeholder={placeholder}
+      aria-label={name}
+      value={input.value}
+      onChange={(e) => input.onChange(e.currentTarget.value)}
+    />
+  );
+  return (
+    <div className="filter-field" role="group" aria-labelledby={id}>
+      <span id={id}>{label}</span>
+      {end(min, text.minPlaceholder, text.attributes.min(label))}
+      <span aria-hidden="true">–</span>
+      {end(max, text.maxPlaceholder, text.attributes.max(label))}
+    </div>
+  );
+}
+
 /** The least current or potential ability: its short name, the long one as hover text. */
 export function AbilityInput({ label, title, value, onChange }: InputProps<string> & { label: string; title: string }) {
   return (

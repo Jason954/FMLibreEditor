@@ -811,6 +811,7 @@ mod tests {
             transfer_listed: false,
             loan_listed: false,
             transfer_value: None,
+            reputation: crate::details::Reputation { home: 0, current: 0, world: 0 },
             woman: None,
             made_by_game: None,
             address: 0,
